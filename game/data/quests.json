@@ -1,0 +1,335 @@
+{
+  "mq_belong": {
+    "id": "mq_belong",
+    "type": "main",
+    "title": "A Place to Belong",
+    "giver": "Emberreach",
+    "desc": "Kael wakes an outsider in Emberreach. Find a reason to stay — or to go.",
+    "startFlag": null,
+    "doneFlag": null,
+    "reward": null,
+    "steps": [
+      {
+        "text": "Meet Elari in the lake-forest and learn to bond.",
+        "condition": {
+          "kind": "flag",
+          "flag": "metElari"
+        }
+      },
+      {
+        "text": "Clear your name and leave Emberreach by the south gate.",
+        "condition": {
+          "kind": "flag",
+          "flag": "leaveEmberreach"
+        }
+      }
+    ]
+  },
+  "mq_sigils": {
+    "id": "mq_sigils",
+    "type": "main",
+    "title": "The Two Sigils",
+    "giver": "The Circles",
+    "desc": "Two Circles bar the road south. Earn their Sigils to pass.",
+    "startFlag": null,
+    "doneFlag": null,
+    "reward": null,
+    "steps": [
+      {
+        "text": "Earn the Sigil of Stone from Elder Tovak.",
+        "condition": {
+          "kind": "flag",
+          "flag": "sigil1"
+        }
+      },
+      {
+        "text": "Meet the Ashborn Legion on the Long Verge.",
+        "condition": {
+          "kind": "flag",
+          "flag": "metCeris"
+        }
+      },
+      {
+        "text": "Earn the Sigil of the Weft from Elder Sable.",
+        "condition": {
+          "kind": "flag",
+          "flag": "sigil2"
+        }
+      }
+    ]
+  },
+  "mq_remember": {
+    "id": "mq_remember",
+    "type": "main",
+    "title": "What the Ash Remembers",
+    "giver": "Cinderfall Overlook",
+    "desc": "The road ends at the thing that ended the world. Go and look.",
+    "startFlag": null,
+    "doneFlag": null,
+    "reward": null,
+    "steps": [
+      {
+        "text": "Reach the Cinderfall Overlook and witness the Corium.",
+        "condition": {
+          "kind": "flag",
+          "flag": "coriumSeen"
+        }
+      },
+      {
+        "text": "Choose your road at the close of Act 1.",
+        "condition": {
+          "kind": "flag",
+          "flag": "act1done"
+        }
+      }
+    ]
+  },
+  "sq_crossreed": {
+    "id": "sq_crossreed",
+    "type": "side",
+    "title": "The Unclaimed Satchel",
+    "giver": "Crossreed",
+    "desc": "A traveller's satchel was handed in at Crossreed and never claimed.",
+    "startFlag": "sq_crossreed_s",
+    "doneFlag": "sq_crossreed_d",
+    "reward": {
+      "cinders": 120
+    },
+    "steps": [
+      {
+        "text": "Find the unclaimed satchel somewhere in Crossreed.",
+        "condition": {
+          "kind": "flag",
+          "flag": "cr_well"
+        }
+      }
+    ]
+  },
+  "sq_reedhollow": {
+    "id": "sq_reedhollow",
+    "type": "side",
+    "title": "Clean Water",
+    "giver": "Reedhollow",
+    "desc": "The fen runs clean because of the Wyldkin that filter it. Reedhollow wants proof one still lives here.",
+    "startFlag": "sq_reedhollow_s",
+    "doneFlag": "sq_reedhollow_d",
+    "reward": {
+      "item": "reviveember",
+      "count": 1,
+      "cinders": 100
+    },
+    "steps": [
+      {
+        "text": "Bond any Tide-type Wyldkin from the fen or coast.",
+        "condition": {
+          "kind": "caughtAnyOfType",
+          "type": "Tide"
+        }
+      }
+    ]
+  },
+  "sq_voltspire": {
+    "id": "sq_voltspire",
+    "type": "side",
+    "title": "Grid Down",
+    "giver": "Voltspire",
+    "desc": "Quarry Pass toughs have been shaking down Voltspire's salvage crews. The Tinker wants them put in their place.",
+    "startFlag": "sq_voltspire_s",
+    "doneFlag": "sq_voltspire_d",
+    "reward": {
+      "item": "strongorb",
+      "count": 1,
+      "cinders": 150
+    },
+    "steps": [
+      {
+        "text": "Beat Quarryhand Doss on Quarry Pass.",
+        "condition": {
+          "kind": "flag",
+          "flag": "t_doss"
+        }
+      },
+      {
+        "text": "Beat Sparkhand Wick on Quarry Pass.",
+        "condition": {
+          "kind": "flag",
+          "flag": "t_wick"
+        }
+      }
+    ]
+  },
+  "sq_salt": {
+    "id": "sq_salt",
+    "type": "side",
+    "title": "The Tide's Own",
+    "giver": "Tidereach",
+    "desc": "The harbour keeps a record of what the drowned streets hold. The Harbourmaster wants a hunter of the flooded blocks bonded and logged.",
+    "startFlag": "sq_salt_s",
+    "doneFlag": "sq_salt_d",
+    "reward": {
+      "item": "greatersalve",
+      "count": 2,
+      "cinders": 150
+    },
+    "steps": [
+      {
+        "text": "Bond a Sculkfin or Maelkin from the flooded blocks.",
+        "condition": {
+          "kind": "caughtAnyOf",
+          "species": [
+            "sculkfin",
+            "maelkin"
+          ]
+        }
+      }
+    ]
+  },
+  "sq_cael": {
+    "id": "sq_cael",
+    "type": "side",
+    "title": "Echoes in the Vault",
+    "giver": "The Hollow Archive",
+    "desc": "The archive records what the fall tried to erase. It wants the song of a Memory-kin set down before it fades.",
+    "startFlag": "sq_cael_s",
+    "doneFlag": "sq_cael_d",
+    "reward": {
+      "item": "strongorb",
+      "count": 2,
+      "cinders": 150
+    },
+    "steps": [
+      {
+        "text": "Bond an Echoling or Mnemoth for the archive.",
+        "condition": {
+          "kind": "caughtAnyOf",
+          "species": [
+            "echoling",
+            "mnemoth"
+          ]
+        }
+      }
+    ]
+  },
+  "sq_ash": {
+    "id": "sq_ash",
+    "type": "side",
+    "title": "The Western Line",
+    "giver": "Cinderhearth",
+    "desc": "Cinderhearth holds the western line. The Commander wants to know whether a stray can hold a patch of it.",
+    "startFlag": "sq_ash_s",
+    "doneFlag": "sq_ash_d",
+    "reward": {
+      "item": "reviveember",
+      "count": 1,
+      "cinders": 130
+    },
+    "steps": [
+      {
+        "text": "Beat Legion Scout Bram on the Ashen Waste.",
+        "condition": {
+          "kind": "flag",
+          "flag": "t_bram"
+        }
+      },
+      {
+        "text": "Beat Ash-Runner Sela on the Ashen Waste.",
+        "condition": {
+          "kind": "flag",
+          "flag": "t_sela"
+        }
+      }
+    ]
+  },
+  "sq_maren": {
+    "id": "sq_maren",
+    "type": "side",
+    "title": "The Forge-Hand's Request",
+    "giver": "Emberreach",
+    "desc": "Maren's apprentice is trying to mend something that resists ordinary heat. A Stone-type Wyldkin's resilience might help.",
+    "startFlag": "sq_maren_s",
+    "doneFlag": "sq_maren_d",
+    "reward": {
+      "item": "greatersalve",
+      "count": 2,
+      "cinders": 180
+    },
+    "steps": [
+      {
+        "text": "Bond any Stone-type Wyldkin and show it to the Forge-Hand.",
+        "condition": {
+          "kind": "caughtAnyOfType",
+          "type": "Stone"
+        }
+      }
+    ]
+  },
+  "sq_naturalist": {
+    "id": "sq_naturalist",
+    "type": "side",
+    "title": "The Ashvale Survey",
+    "giver": "Crossreed",
+    "desc": "A field researcher is mapping Ashvale's Wyldkin diversity. She needs proof that at least five elemental types still thrive.",
+    "startFlag": "sq_naturalist_s",
+    "doneFlag": "sq_naturalist_d",
+    "reward": {
+      "item": "strongorb",
+      "count": 2,
+      "cinders": 300
+    },
+    "steps": [
+      {
+        "text": "Bond Wyldkin covering at least 5 different elemental types.",
+        "condition": {
+          "kind": "caughtTypeVariety",
+          "count": 5
+        }
+      }
+    ]
+  },
+  "sq_ember": {
+    "id": "sq_ember",
+    "type": "side",
+    "title": "Cinderhearth's Commission",
+    "giver": "Cinderhearth",
+    "desc": "The Legion's supply depot runs hot — Ember-type Wyldkin help keep the generators live. The Clerk wants one bonded and on the rolls.",
+    "startFlag": "sq_ember_s",
+    "doneFlag": "sq_ember_d",
+    "reward": {
+      "item": "reviveember",
+      "count": 2,
+      "cinders": 200
+    },
+    "steps": [
+      {
+        "text": "Bond any Ember-type Wyldkin for the Legion depot.",
+        "condition": {
+          "kind": "caughtAnyOfType",
+          "type": "Ember"
+        }
+      }
+    ]
+  },
+  "sq_trial": {
+    "id": "sq_trial",
+    "type": "side",
+    "title": "The Warden's Trial",
+    "giver": "The Weft",
+    "desc": "A post-Act-1 gauntlet at the Weft: three challengers and the Champion, with no rest between.",
+    "startFlag": "sq_trial_s",
+    "doneFlag": "sq_trial_d",
+    "reward": {
+      "item": "strongorb",
+      "count": 3,
+      "cinders": 500
+    },
+    "steps": [
+      {
+        "text": "Clear the Trial and defeat Champion Aurelia.",
+        "condition": {
+          "kind": "flag",
+          "flag": "championBeaten"
+        }
+      }
+    ]
+  }
+}

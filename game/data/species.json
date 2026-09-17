@@ -1,0 +1,4348 @@
+{
+  "elari": {
+    "id": "elari",
+    "dex": 0,
+    "name": "Elari",
+    "types": [
+      "Memory",
+      "Gale"
+    ],
+    "base": {
+      "hp": 52,
+      "atk": 55,
+      "def": 50,
+      "spd": 68
+    },
+    "catch": 0,
+    "xpYield": 60,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "galeslash"
+      },
+      {
+        "lvl": 1,
+        "move": "memoryflare"
+      },
+      {
+        "lvl": 5,
+        "move": "guardup"
+      },
+      {
+        "lvl": 8,
+        "move": "timeskip"
+      },
+      {
+        "lvl": 12,
+        "move": "windcutter"
+      }
+    ],
+    "evolvesTo": null,
+    "evolvesAtLevel": null,
+    "evolvesFrom": null,
+    "stage": 1,
+    "lineLength": 1,
+    "isFinal": false,
+    "resolution": 64,
+    "legacyShape": "wisp",
+    "dexText": "A moth-wisp Wyldkin bound to memory and the seams of time. It remembers roads not yet walked."
+  },
+  "cindermouse": {
+    "id": "cindermouse",
+    "dex": 1,
+    "name": "Cindermouse",
+    "types": [
+      "Ember"
+    ],
+    "base": {
+      "hp": 39,
+      "atk": 52,
+      "def": 40,
+      "spd": 61
+    },
+    "catch": 190,
+    "xpYield": 48,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "scratch"
+      },
+      {
+        "lvl": 1,
+        "move": "emberspit"
+      },
+      {
+        "lvl": 6,
+        "move": "howl"
+      },
+      {
+        "lvl": 10,
+        "move": "cinderlash"
+      }
+    ],
+    "evolvesTo": "emberat",
+    "evolvesAtLevel": 16,
+    "evolvesFrom": null,
+    "stage": 1,
+    "lineLength": 3,
+    "isFinal": false,
+    "resolution": 32,
+    "legacyShape": "mouse",
+    "dexText": "Nests in warm ash pits. Its whiskers glow when it is afraid."
+  },
+  "emberat": {
+    "id": "emberat",
+    "dex": 2,
+    "name": "Emberat",
+    "types": [
+      "Ember"
+    ],
+    "base": {
+      "hp": 60,
+      "atk": 80,
+      "def": 58,
+      "spd": 84
+    },
+    "catch": 90,
+    "xpYield": 128,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "scratch"
+      },
+      {
+        "lvl": 1,
+        "move": "emberspit"
+      },
+      {
+        "lvl": 1,
+        "move": "cinderlash"
+      },
+      {
+        "lvl": 16,
+        "move": "focus"
+      }
+    ],
+    "evolvesTo": "infernat",
+    "evolvesAtLevel": 32,
+    "evolvesFrom": "cindermouse",
+    "stage": 2,
+    "lineLength": 3,
+    "isFinal": false,
+    "resolution": 32,
+    "legacyShape": "mouse",
+    "dexText": "The grown Cindermouse. Territorial, and hot to the touch."
+  },
+  "cinderhound": {
+    "id": "cinderhound",
+    "dex": 3,
+    "name": "Cinderhound",
+    "types": [
+      "Ember"
+    ],
+    "base": {
+      "hp": 62,
+      "atk": 80,
+      "def": 56,
+      "spd": 78
+    },
+    "catch": 80,
+    "xpYield": 120,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "tackle"
+      },
+      {
+        "lvl": 1,
+        "move": "emberspit"
+      },
+      {
+        "lvl": 8,
+        "move": "howl"
+      },
+      {
+        "lvl": 12,
+        "move": "cinderlash"
+      }
+    ],
+    "evolvesTo": null,
+    "evolvesAtLevel": null,
+    "evolvesFrom": null,
+    "stage": 1,
+    "lineLength": 1,
+    "isFinal": false,
+    "resolution": 32,
+    "legacyShape": "hound",
+    "dexText": "Runs the burn-lines at dusk. Loyal once it decides you are pack."
+  },
+  "bogbloom": {
+    "id": "bogbloom",
+    "dex": 4,
+    "name": "Bogbloom",
+    "types": [
+      "Verdant"
+    ],
+    "base": {
+      "hp": 46,
+      "atk": 48,
+      "def": 54,
+      "spd": 36
+    },
+    "catch": 190,
+    "xpYield": 50,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "tackle"
+      },
+      {
+        "lvl": 1,
+        "move": "vinewhip"
+      },
+      {
+        "lvl": 6,
+        "move": "guardup"
+      },
+      {
+        "lvl": 9,
+        "move": "toxin"
+      },
+      {
+        "lvl": 12,
+        "move": "thornburst"
+      }
+    ],
+    "evolvesTo": "marshmaw",
+    "evolvesAtLevel": 18,
+    "evolvesFrom": null,
+    "stage": 1,
+    "lineLength": 3,
+    "isFinal": false,
+    "resolution": 32,
+    "legacyShape": "bloom",
+    "dexText": "A hardy bloom that took root in poisoned soil and thrived anyway."
+  },
+  "marshmaw": {
+    "id": "marshmaw",
+    "dex": 5,
+    "name": "Marshmaw",
+    "types": [
+      "Verdant",
+      "Tide"
+    ],
+    "base": {
+      "hp": 72,
+      "atk": 68,
+      "def": 74,
+      "spd": 44
+    },
+    "catch": 70,
+    "xpYield": 132,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "vinewhip"
+      },
+      {
+        "lvl": 1,
+        "move": "waterjet"
+      },
+      {
+        "lvl": 1,
+        "move": "thornburst"
+      },
+      {
+        "lvl": 20,
+        "move": "tidalcrash"
+      }
+    ],
+    "evolvesTo": "quagmire",
+    "evolvesAtLevel": 34,
+    "evolvesFrom": "bogbloom",
+    "stage": 2,
+    "lineLength": 3,
+    "isFinal": false,
+    "resolution": 32,
+    "legacyShape": "blob",
+    "dexText": "Filters foul water through its body. Villages downstream owe it their wells."
+  },
+  "puddlepup": {
+    "id": "puddlepup",
+    "dex": 6,
+    "name": "Puddlepup",
+    "types": [
+      "Tide"
+    ],
+    "base": {
+      "hp": 48,
+      "atk": 50,
+      "def": 46,
+      "spd": 58
+    },
+    "catch": 180,
+    "xpYield": 52,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "tackle"
+      },
+      {
+        "lvl": 1,
+        "move": "waterjet"
+      },
+      {
+        "lvl": 5,
+        "move": "howl"
+      },
+      {
+        "lvl": 14,
+        "move": "tidalcrash"
+      }
+    ],
+    "evolvesTo": null,
+    "evolvesAtLevel": null,
+    "evolvesFrom": null,
+    "stage": 1,
+    "lineLength": 1,
+    "isFinal": false,
+    "resolution": 32,
+    "legacyShape": "hound",
+    "dexText": "Keeps a little clean rain cupped in its coat for thirsty travelers."
+  },
+  "gravelkin": {
+    "id": "gravelkin",
+    "dex": 7,
+    "name": "Gravelkin",
+    "types": [
+      "Stone"
+    ],
+    "base": {
+      "hp": 58,
+      "atk": 60,
+      "def": 80,
+      "spd": 26
+    },
+    "catch": 150,
+    "xpYield": 58,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "tackle"
+      },
+      {
+        "lvl": 1,
+        "move": "rocktoss"
+      },
+      {
+        "lvl": 5,
+        "move": "guardup"
+      },
+      {
+        "lvl": 16,
+        "move": "boulderslam"
+      }
+    ],
+    "evolvesTo": null,
+    "evolvesAtLevel": null,
+    "evolvesFrom": null,
+    "stage": 1,
+    "lineLength": 1,
+    "isFinal": false,
+    "resolution": 32,
+    "legacyShape": "rock",
+    "dexText": "Sleeps as a heap of rubble. Steps over one at your peril."
+  },
+  "boltvole": {
+    "id": "boltvole",
+    "dex": 8,
+    "name": "Boltvole",
+    "types": [
+      "Spark"
+    ],
+    "base": {
+      "hp": 42,
+      "atk": 54,
+      "def": 42,
+      "spd": 74
+    },
+    "catch": 170,
+    "xpYield": 54,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "scratch"
+      },
+      {
+        "lvl": 1,
+        "move": "sparkbite"
+      },
+      {
+        "lvl": 6,
+        "move": "glare"
+      },
+      {
+        "lvl": 13,
+        "move": "voltarc"
+      }
+    ],
+    "evolvesTo": null,
+    "evolvesAtLevel": null,
+    "evolvesFrom": null,
+    "stage": 1,
+    "lineLength": 1,
+    "isFinal": false,
+    "resolution": 32,
+    "legacyShape": "mouse",
+    "dexText": "Gnaws on downed power lines. Somehow this charges it rather than kills it."
+  },
+  "dustcrow": {
+    "id": "dustcrow",
+    "dex": 9,
+    "name": "Dustcrow",
+    "types": [
+      "Ash",
+      "Gale"
+    ],
+    "base": {
+      "hp": 46,
+      "atk": 56,
+      "def": 44,
+      "spd": 72
+    },
+    "catch": 160,
+    "xpYield": 56,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "scratch"
+      },
+      {
+        "lvl": 1,
+        "move": "galeslash"
+      },
+      {
+        "lvl": 4,
+        "move": "ashcloud"
+      },
+      {
+        "lvl": 12,
+        "move": "windcutter"
+      }
+    ],
+    "evolvesTo": null,
+    "evolvesAtLevel": null,
+    "evolvesFrom": null,
+    "stage": 1,
+    "lineLength": 1,
+    "isFinal": false,
+    "resolution": 32,
+    "legacyShape": "bird",
+    "dexText": "Circles the ash-flats reading thermals. It has never once been surprised."
+  },
+  "sootmoth": {
+    "id": "sootmoth",
+    "dex": 10,
+    "name": "Sootmoth",
+    "types": [
+      "Ash",
+      "Gale"
+    ],
+    "base": {
+      "hp": 40,
+      "atk": 44,
+      "def": 40,
+      "spd": 64
+    },
+    "catch": 190,
+    "xpYield": 46,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "tackle"
+      },
+      {
+        "lvl": 1,
+        "move": "galeslash"
+      },
+      {
+        "lvl": 5,
+        "move": "ashcloud"
+      },
+      {
+        "lvl": 11,
+        "move": "windcutter"
+      }
+    ],
+    "evolvesTo": null,
+    "evolvesAtLevel": null,
+    "evolvesFrom": null,
+    "stage": 1,
+    "lineLength": 1,
+    "isFinal": false,
+    "resolution": 32,
+    "legacyShape": "moth",
+    "dexText": "Its dull wings hide a pattern that only shows in true darkness."
+  },
+  "glimmermoth": {
+    "id": "glimmermoth",
+    "dex": 11,
+    "name": "Glimmermoth",
+    "types": [
+      "Gale"
+    ],
+    "base": {
+      "hp": 44,
+      "atk": 46,
+      "def": 44,
+      "spd": 68
+    },
+    "catch": 170,
+    "xpYield": 55,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "tackle"
+      },
+      {
+        "lvl": 1,
+        "move": "galeslash"
+      },
+      {
+        "lvl": 6,
+        "move": "glare"
+      },
+      {
+        "lvl": 12,
+        "move": "windcutter"
+      }
+    ],
+    "evolvesTo": null,
+    "evolvesAtLevel": null,
+    "evolvesFrom": null,
+    "stage": 1,
+    "lineLength": 1,
+    "isFinal": false,
+    "resolution": 32,
+    "legacyShape": "moth",
+    "dexText": "Drawn to lamplight and to the hum Elari makes. Nobody knows why the latter."
+  },
+  "ferrospine": {
+    "id": "ferrospine",
+    "dex": 12,
+    "name": "Ferrospine",
+    "types": [
+      "Stone",
+      "Ash"
+    ],
+    "base": {
+      "hp": 66,
+      "atk": 72,
+      "def": 70,
+      "spd": 40
+    },
+    "catch": 85,
+    "xpYield": 122,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "tackle"
+      },
+      {
+        "lvl": 1,
+        "move": "rocktoss"
+      },
+      {
+        "lvl": 8,
+        "move": "ashcloud"
+      },
+      {
+        "lvl": 15,
+        "move": "boulderslam"
+      }
+    ],
+    "evolvesTo": null,
+    "evolvesAtLevel": null,
+    "evolvesFrom": null,
+    "stage": 1,
+    "lineLength": 1,
+    "isFinal": false,
+    "resolution": 32,
+    "legacyShape": "serpent",
+    "dexText": "A serpent grown around scavenged rebar. It rattles a warning before it strikes."
+  },
+  "monolith": {
+    "id": "monolith",
+    "dex": 13,
+    "name": "Monolith",
+    "types": [
+      "Stone"
+    ],
+    "base": {
+      "hp": 92,
+      "atk": 80,
+      "def": 96,
+      "spd": 30
+    },
+    "catch": 30,
+    "xpYield": 210,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "tackle"
+      },
+      {
+        "lvl": 1,
+        "move": "rocktoss"
+      },
+      {
+        "lvl": 1,
+        "move": "guardup"
+      },
+      {
+        "lvl": 1,
+        "move": "boulderslam"
+      }
+    ],
+    "evolvesTo": null,
+    "evolvesAtLevel": null,
+    "evolvesFrom": null,
+    "stage": 1,
+    "lineLength": 1,
+    "isFinal": false,
+    "resolution": 64,
+    "legacyShape": "stone",
+    "dexText": "Elder Tovak's bonded partner. It has stood at the Circle of Stone's gate for forty years."
+  },
+  "verdania": {
+    "id": "verdania",
+    "dex": 14,
+    "name": "Verdania",
+    "types": [
+      "Verdant",
+      "Tide"
+    ],
+    "base": {
+      "hp": 90,
+      "atk": 76,
+      "def": 82,
+      "spd": 58
+    },
+    "catch": 30,
+    "xpYield": 240,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "vinewhip"
+      },
+      {
+        "lvl": 1,
+        "move": "thornburst"
+      },
+      {
+        "lvl": 1,
+        "move": "guardup"
+      },
+      {
+        "lvl": 1,
+        "move": "tidalcrash"
+      }
+    ],
+    "evolvesTo": null,
+    "evolvesAtLevel": null,
+    "evolvesFrom": null,
+    "stage": 1,
+    "lineLength": 1,
+    "isFinal": false,
+    "resolution": 64,
+    "legacyShape": "bloom",
+    "dexText": "Elder Sable's partner. Where it walks, the Weft's gardens follow."
+  },
+  "infernat": {
+    "id": "infernat",
+    "dex": 15,
+    "name": "Infernat",
+    "types": [
+      "Ember"
+    ],
+    "base": {
+      "hp": 80,
+      "atk": 104,
+      "def": 76,
+      "spd": 104
+    },
+    "catch": 30,
+    "xpYield": 200,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "cinderlash"
+      },
+      {
+        "lvl": 1,
+        "move": "emberspit"
+      },
+      {
+        "lvl": 1,
+        "move": "focus"
+      },
+      {
+        "lvl": 32,
+        "move": "magmaburst"
+      }
+    ],
+    "evolvesTo": null,
+    "evolvesAtLevel": null,
+    "evolvesFrom": "emberat",
+    "stage": 3,
+    "lineLength": 3,
+    "isFinal": true,
+    "resolution": 64,
+    "legacyShape": "mouse",
+    "dexText": "The Cindermouse line's final, furious form. It claims the whole burn-line as territory and dares the ash to argue."
+  },
+  "quagmire": {
+    "id": "quagmire",
+    "dex": 16,
+    "name": "Quagmire",
+    "types": [
+      "Verdant",
+      "Tide"
+    ],
+    "base": {
+      "hp": 100,
+      "atk": 88,
+      "def": 92,
+      "spd": 52
+    },
+    "catch": 30,
+    "xpYield": 200,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "tidalcrash"
+      },
+      {
+        "lvl": 1,
+        "move": "thornburst"
+      },
+      {
+        "lvl": 1,
+        "move": "vinewhip"
+      },
+      {
+        "lvl": 34,
+        "move": "bramblewrath"
+      }
+    ],
+    "evolvesTo": null,
+    "evolvesAtLevel": null,
+    "evolvesFrom": "marshmaw",
+    "stage": 3,
+    "lineLength": 3,
+    "isFinal": true,
+    "resolution": 64,
+    "legacyShape": "blob",
+    "dexText": "The Bogbloom line's culmination — an ambling wetland unto itself. Whole small ecosystems ride on its back."
+  },
+  "brinelet": {
+    "id": "brinelet",
+    "dex": 17,
+    "name": "Brinelet",
+    "types": [
+      "Tide"
+    ],
+    "base": {
+      "hp": 44,
+      "atk": 40,
+      "def": 42,
+      "spd": 52
+    },
+    "catch": 180,
+    "xpYield": 52,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "tackle"
+      },
+      {
+        "lvl": 1,
+        "move": "waterjet"
+      },
+      {
+        "lvl": 6,
+        "move": "howl"
+      },
+      {
+        "lvl": 12,
+        "move": "undertow"
+      }
+    ],
+    "evolvesTo": "sculkfin",
+    "evolvesAtLevel": 16,
+    "evolvesFrom": null,
+    "stage": 1,
+    "lineLength": 3,
+    "isFinal": false,
+    "resolution": 32,
+    "legacyShape": "blob",
+    "dexText": "A palm-sized tide-fry that skips through drowned streets, tasting the water for clean channels."
+  },
+  "sculkfin": {
+    "id": "sculkfin",
+    "dex": 18,
+    "name": "Sculkfin",
+    "types": [
+      "Tide"
+    ],
+    "base": {
+      "hp": 60,
+      "atk": 58,
+      "def": 56,
+      "spd": 68
+    },
+    "catch": 80,
+    "xpYield": 122,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "waterjet"
+      },
+      {
+        "lvl": 1,
+        "move": "undertow"
+      },
+      {
+        "lvl": 1,
+        "move": "tackle"
+      },
+      {
+        "lvl": 18,
+        "move": "tidalcrash"
+      }
+    ],
+    "evolvesTo": "maelkin",
+    "evolvesAtLevel": 34,
+    "evolvesFrom": "brinelet",
+    "stage": 2,
+    "lineLength": 3,
+    "isFinal": false,
+    "resolution": 32,
+    "legacyShape": "blob",
+    "dexText": "Grown lean in the flooded blocks. It herds smaller Wyldkin into the current and simply waits."
+  },
+  "maelkin": {
+    "id": "maelkin",
+    "dex": 19,
+    "name": "Maelkin",
+    "types": [
+      "Tide"
+    ],
+    "base": {
+      "hp": 82,
+      "atk": 82,
+      "def": 74,
+      "spd": 88
+    },
+    "catch": 45,
+    "xpYield": 184,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "undertow"
+      },
+      {
+        "lvl": 1,
+        "move": "tidalcrash"
+      },
+      {
+        "lvl": 1,
+        "move": "waterjet"
+      },
+      {
+        "lvl": 34,
+        "move": "undertow"
+      }
+    ],
+    "evolvesTo": null,
+    "evolvesAtLevel": null,
+    "evolvesFrom": "sculkfin",
+    "stage": 3,
+    "lineLength": 3,
+    "isFinal": true,
+    "resolution": 64,
+    "legacyShape": "serpent",
+    "dexText": "The drowned coast's apex hunter. Fishers swear it remembers which streets were once its hunting ground, from before the sea."
+  },
+  "fizzle": {
+    "id": "fizzle",
+    "dex": 20,
+    "name": "Fizzle",
+    "types": [
+      "Spark"
+    ],
+    "base": {
+      "hp": 40,
+      "atk": 46,
+      "def": 38,
+      "spd": 58
+    },
+    "catch": 180,
+    "xpYield": 52,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "scratch"
+      },
+      {
+        "lvl": 1,
+        "move": "sparkbite"
+      },
+      {
+        "lvl": 7,
+        "move": "glare"
+      },
+      {
+        "lvl": 13,
+        "move": "voltarc"
+      }
+    ],
+    "evolvesTo": "arclet",
+    "evolvesAtLevel": 15,
+    "evolvesFrom": null,
+    "stage": 1,
+    "lineLength": 3,
+    "isFinal": false,
+    "resolution": 32,
+    "legacyShape": "mouse",
+    "dexText": "A ball of static that nests in dead junction boxes. Cup it in your hands and your hair stands up for an hour."
+  },
+  "arclet": {
+    "id": "arclet",
+    "dex": 21,
+    "name": "Arclet",
+    "types": [
+      "Spark"
+    ],
+    "base": {
+      "hp": 54,
+      "atk": 64,
+      "def": 50,
+      "spd": 78
+    },
+    "catch": 80,
+    "xpYield": 122,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "sparkbite"
+      },
+      {
+        "lvl": 1,
+        "move": "voltarc"
+      },
+      {
+        "lvl": 1,
+        "move": "glare"
+      },
+      {
+        "lvl": 20,
+        "move": "thunderclap"
+      }
+    ],
+    "evolvesTo": "galvanox",
+    "evolvesAtLevel": 33,
+    "evolvesFrom": "fizzle",
+    "stage": 2,
+    "lineLength": 3,
+    "isFinal": false,
+    "resolution": 32,
+    "legacyShape": "mouse",
+    "dexText": "Skitters along Voltspire's live wires, feeding on current the town can barely spare."
+  },
+  "galvanox": {
+    "id": "galvanox",
+    "dex": 22,
+    "name": "Galvanox",
+    "types": [
+      "Spark"
+    ],
+    "base": {
+      "hp": 74,
+      "atk": 90,
+      "def": 64,
+      "spd": 98
+    },
+    "catch": 45,
+    "xpYield": 184,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "voltarc"
+      },
+      {
+        "lvl": 1,
+        "move": "thunderclap"
+      },
+      {
+        "lvl": 1,
+        "move": "sparkbite"
+      },
+      {
+        "lvl": 33,
+        "move": "thunderclap"
+      }
+    ],
+    "evolvesTo": null,
+    "evolvesAtLevel": null,
+    "evolvesFrom": "arclet",
+    "stage": 3,
+    "lineLength": 3,
+    "isFinal": true,
+    "resolution": 64,
+    "legacyShape": "hound",
+    "dexText": "When the spire's lamps surge and gutter, it is usually Galvanox — drunk on borrowed power, running the rooftops."
+  },
+  "gloamkit": {
+    "id": "gloamkit",
+    "dex": 23,
+    "name": "Gloamkit",
+    "types": [
+      "Umbra"
+    ],
+    "base": {
+      "hp": 46,
+      "atk": 52,
+      "def": 44,
+      "spd": 56
+    },
+    "catch": 150,
+    "xpYield": 56,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "scratch"
+      },
+      {
+        "lvl": 1,
+        "move": "hex"
+      },
+      {
+        "lvl": 6,
+        "move": "shadowveil"
+      },
+      {
+        "lvl": 12,
+        "move": "umbralbite"
+      }
+    ],
+    "evolvesTo": "umbrafang",
+    "evolvesAtLevel": 17,
+    "evolvesFrom": null,
+    "stage": 1,
+    "lineLength": 3,
+    "isFinal": false,
+    "resolution": 32,
+    "legacyShape": "hound",
+    "dexText": "A shy shadow-cub from the Hollow. It lives at the edge of your vision and never once the centre."
+  },
+  "umbrafang": {
+    "id": "umbrafang",
+    "dex": 24,
+    "name": "Umbrafang",
+    "types": [
+      "Umbra"
+    ],
+    "base": {
+      "hp": 62,
+      "atk": 74,
+      "def": 58,
+      "spd": 72
+    },
+    "catch": 70,
+    "xpYield": 128,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "umbralbite"
+      },
+      {
+        "lvl": 1,
+        "move": "hex"
+      },
+      {
+        "lvl": 1,
+        "move": "shadowveil"
+      },
+      {
+        "lvl": 20,
+        "move": "nightfall"
+      }
+    ],
+    "evolvesTo": "duskwarden",
+    "evolvesAtLevel": 36,
+    "evolvesFrom": "gloamkit",
+    "stage": 2,
+    "lineLength": 3,
+    "isFinal": false,
+    "resolution": 32,
+    "legacyShape": "hound",
+    "dexText": "Older gloamkits learn to swallow lamplight. Rooms go dim where they pass, and stay dim a while after."
+  },
+  "duskwarden": {
+    "id": "duskwarden",
+    "dex": 25,
+    "name": "Duskwarden",
+    "types": [
+      "Umbra"
+    ],
+    "base": {
+      "hp": 84,
+      "atk": 94,
+      "def": 78,
+      "spd": 84
+    },
+    "catch": 40,
+    "xpYield": 190,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "nightfall"
+      },
+      {
+        "lvl": 1,
+        "move": "umbralbite"
+      },
+      {
+        "lvl": 1,
+        "move": "shadowveil"
+      },
+      {
+        "lvl": 36,
+        "move": "nightfall"
+      }
+    ],
+    "evolvesTo": null,
+    "evolvesAtLevel": null,
+    "evolvesFrom": "umbrafang",
+    "stage": 3,
+    "lineLength": 3,
+    "isFinal": true,
+    "resolution": 64,
+    "legacyShape": "hound",
+    "dexText": "The Hollow's unasked guardian. It keeps the sealed vault company in the dark and lets nothing living near."
+  },
+  "thornbud": {
+    "id": "thornbud",
+    "dex": 26,
+    "name": "Thornbud",
+    "types": [
+      "Verdant"
+    ],
+    "base": {
+      "hp": 50,
+      "atk": 48,
+      "def": 52,
+      "spd": 38
+    },
+    "catch": 170,
+    "xpYield": 54,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "tackle"
+      },
+      {
+        "lvl": 1,
+        "move": "vinewhip"
+      },
+      {
+        "lvl": 6,
+        "move": "guardup"
+      },
+      {
+        "lvl": 12,
+        "move": "thornburst"
+      }
+    ],
+    "evolvesTo": "bramblehorn",
+    "evolvesAtLevel": 16,
+    "evolvesFrom": null,
+    "stage": 1,
+    "lineLength": 3,
+    "isFinal": false,
+    "resolution": 32,
+    "legacyShape": "bloom",
+    "dexText": "A stubborn thorn-sprout that grips poisoned soil and flatly refuses to let the fall have it."
+  },
+  "bramblehorn": {
+    "id": "bramblehorn",
+    "dex": 27,
+    "name": "Bramblehorn",
+    "types": [
+      "Verdant"
+    ],
+    "base": {
+      "hp": 68,
+      "atk": 66,
+      "def": 72,
+      "spd": 46
+    },
+    "catch": 75,
+    "xpYield": 126,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "vinewhip"
+      },
+      {
+        "lvl": 1,
+        "move": "thornburst"
+      },
+      {
+        "lvl": 1,
+        "move": "guardup"
+      },
+      {
+        "lvl": 18,
+        "move": "bramblewrath"
+      }
+    ],
+    "evolvesTo": "verdethorn",
+    "evolvesAtLevel": 35,
+    "evolvesFrom": "thornbud",
+    "stage": 2,
+    "lineLength": 3,
+    "isFinal": false,
+    "resolution": 32,
+    "legacyShape": "bloom",
+    "dexText": "Its horns are living thornwood. It rams the Fenway's dead trees to clear ground for new green."
+  },
+  "verdethorn": {
+    "id": "verdethorn",
+    "dex": 28,
+    "name": "Verdethorn",
+    "types": [
+      "Verdant"
+    ],
+    "base": {
+      "hp": 90,
+      "atk": 88,
+      "def": 90,
+      "spd": 52
+    },
+    "catch": 40,
+    "xpYield": 188,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "bramblewrath"
+      },
+      {
+        "lvl": 1,
+        "move": "thornburst"
+      },
+      {
+        "lvl": 1,
+        "move": "guardup"
+      },
+      {
+        "lvl": 35,
+        "move": "bramblewrath"
+      }
+    ],
+    "evolvesTo": null,
+    "evolvesAtLevel": null,
+    "evolvesFrom": "bramblehorn",
+    "stage": 3,
+    "lineLength": 3,
+    "isFinal": true,
+    "resolution": 64,
+    "legacyShape": "bloom",
+    "dexText": "A walking thicket. Where it beds down for a season, a grove grows — even here, even now."
+  },
+  "driftling": {
+    "id": "driftling",
+    "dex": 29,
+    "name": "Driftling",
+    "types": [
+      "Gale"
+    ],
+    "base": {
+      "hp": 42,
+      "atk": 44,
+      "def": 40,
+      "spd": 60
+    },
+    "catch": 180,
+    "xpYield": 52,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "tackle"
+      },
+      {
+        "lvl": 1,
+        "move": "galeslash"
+      },
+      {
+        "lvl": 5,
+        "move": "glare"
+      },
+      {
+        "lvl": 12,
+        "move": "windcutter"
+      }
+    ],
+    "evolvesTo": "kitehawk",
+    "evolvesAtLevel": 15,
+    "evolvesFrom": null,
+    "stage": 1,
+    "lineLength": 3,
+    "isFinal": false,
+    "resolution": 32,
+    "legacyShape": "bird",
+    "dexText": "A tuft of down riding thermals it cannot steer, forever surprised by wherever it comes down."
+  },
+  "kitehawk": {
+    "id": "kitehawk",
+    "dex": 30,
+    "name": "Kitehawk",
+    "types": [
+      "Gale"
+    ],
+    "base": {
+      "hp": 56,
+      "atk": 64,
+      "def": 52,
+      "spd": 80
+    },
+    "catch": 80,
+    "xpYield": 122,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "galeslash"
+      },
+      {
+        "lvl": 1,
+        "move": "windcutter"
+      },
+      {
+        "lvl": 1,
+        "move": "glare"
+      },
+      {
+        "lvl": 20,
+        "move": "cyclone"
+      }
+    ],
+    "evolvesTo": "stormcrest",
+    "evolvesAtLevel": 34,
+    "evolvesFrom": "driftling",
+    "stage": 2,
+    "lineLength": 3,
+    "isFinal": false,
+    "resolution": 32,
+    "legacyShape": "bird",
+    "dexText": "A true flyer now. It reads the ash-thermals as dustcrows do, but hunts higher, and colder."
+  },
+  "stormcrest": {
+    "id": "stormcrest",
+    "dex": 31,
+    "name": "Stormcrest",
+    "types": [
+      "Gale"
+    ],
+    "base": {
+      "hp": 76,
+      "atk": 86,
+      "def": 66,
+      "spd": 100
+    },
+    "catch": 45,
+    "xpYield": 184,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "windcutter"
+      },
+      {
+        "lvl": 1,
+        "move": "cyclone"
+      },
+      {
+        "lvl": 1,
+        "move": "galeslash"
+      },
+      {
+        "lvl": 34,
+        "move": "cyclone"
+      }
+    ],
+    "evolvesTo": null,
+    "evolvesAtLevel": null,
+    "evolvesFrom": "kitehawk",
+    "stage": 3,
+    "lineLength": 3,
+    "isFinal": true,
+    "resolution": 64,
+    "legacyShape": "bird",
+    "dexText": "Rides the front of the storms that roll off the basin rim. Its cry is the first warning the towns get."
+  },
+  "echoling": {
+    "id": "echoling",
+    "dex": 32,
+    "name": "Echoling",
+    "types": [
+      "Memory"
+    ],
+    "base": {
+      "hp": 48,
+      "atk": 50,
+      "def": 46,
+      "spd": 60
+    },
+    "catch": 60,
+    "xpYield": 70,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "tackle"
+      },
+      {
+        "lvl": 1,
+        "move": "mindspike"
+      },
+      {
+        "lvl": 8,
+        "move": "timeskip"
+      },
+      {
+        "lvl": 11,
+        "move": "lull"
+      },
+      {
+        "lvl": 14,
+        "move": "memoryflare"
+      }
+    ],
+    "evolvesTo": "mnemoth",
+    "evolvesAtLevel": 30,
+    "evolvesFrom": null,
+    "stage": 1,
+    "lineLength": 2,
+    "isFinal": false,
+    "resolution": 32,
+    "legacyShape": "wisp",
+    "dexText": "A faint after-image of a Wyldkin that may not exist yet. It hums the exact note Elari hums."
+  },
+  "mnemoth": {
+    "id": "mnemoth",
+    "dex": 33,
+    "name": "Mnemoth",
+    "types": [
+      "Memory"
+    ],
+    "base": {
+      "hp": 74,
+      "atk": 76,
+      "def": 68,
+      "spd": 86
+    },
+    "catch": 30,
+    "xpYield": 200,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "memoryflare"
+      },
+      {
+        "lvl": 1,
+        "move": "mindspike"
+      },
+      {
+        "lvl": 1,
+        "move": "timeskip"
+      },
+      {
+        "lvl": 30,
+        "move": "oblivion"
+      }
+    ],
+    "evolvesTo": null,
+    "evolvesAtLevel": null,
+    "evolvesFrom": "echoling",
+    "stage": 2,
+    "lineLength": 2,
+    "isFinal": true,
+    "resolution": 64,
+    "legacyShape": "moth",
+    "dexText": "Kin to Elari, or an echo of it. The Hollow's archivists will not say which, and may not truly know."
+  },
+  "slaglet": {
+    "id": "slaglet",
+    "dex": 34,
+    "name": "Slaglet",
+    "types": [
+      "Stone"
+    ],
+    "base": {
+      "hp": 54,
+      "atk": 52,
+      "def": 64,
+      "spd": 30
+    },
+    "catch": 170,
+    "xpYield": 56,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "tackle"
+      },
+      {
+        "lvl": 1,
+        "move": "rocktoss"
+      },
+      {
+        "lvl": 6,
+        "move": "guardup"
+      },
+      {
+        "lvl": 14,
+        "move": "boulderslam"
+      }
+    ],
+    "evolvesTo": "basaltus",
+    "evolvesAtLevel": 20,
+    "evolvesFrom": null,
+    "stage": 1,
+    "lineLength": 2,
+    "isFinal": false,
+    "resolution": 32,
+    "legacyShape": "rock",
+    "dexText": "A lump of cooled slag with a short temper. Quarry crews learn to step around the grumpy ones."
+  },
+  "basaltus": {
+    "id": "basaltus",
+    "dex": 35,
+    "name": "Basaltus",
+    "types": [
+      "Stone"
+    ],
+    "base": {
+      "hp": 80,
+      "atk": 82,
+      "def": 98,
+      "spd": 36
+    },
+    "catch": 45,
+    "xpYield": 172,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "rocktoss"
+      },
+      {
+        "lvl": 1,
+        "move": "boulderslam"
+      },
+      {
+        "lvl": 1,
+        "move": "guardup"
+      },
+      {
+        "lvl": 22,
+        "move": "boulderslam"
+      }
+    ],
+    "evolvesTo": null,
+    "evolvesAtLevel": null,
+    "evolvesFrom": "slaglet",
+    "stage": 2,
+    "lineLength": 2,
+    "isFinal": true,
+    "resolution": 64,
+    "legacyShape": "stone",
+    "dexText": "A column of fused basalt that walks. It settles across quarry roads and will not, on principle, be hurried."
+  },
+  "cinderkin": {
+    "id": "cinderkin",
+    "dex": 36,
+    "name": "Cinderkin",
+    "types": [
+      "Ember"
+    ],
+    "base": {
+      "hp": 50,
+      "atk": 56,
+      "def": 50,
+      "spd": 44
+    },
+    "catch": 160,
+    "xpYield": 56,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "scratch"
+      },
+      {
+        "lvl": 1,
+        "move": "emberspit"
+      },
+      {
+        "lvl": 6,
+        "move": "rocktoss"
+      },
+      {
+        "lvl": 14,
+        "move": "cinderlash"
+      }
+    ],
+    "evolvesTo": "magmalith",
+    "evolvesAtLevel": 22,
+    "evolvesFrom": null,
+    "stage": 1,
+    "lineLength": 2,
+    "isFinal": false,
+    "resolution": 32,
+    "legacyShape": "rock",
+    "dexText": "A knot of banked coals in a rocky hide. It burrows into ash-pits to sleep off the daylight."
+  },
+  "magmalith": {
+    "id": "magmalith",
+    "dex": 37,
+    "name": "Magmalith",
+    "types": [
+      "Ember",
+      "Stone"
+    ],
+    "base": {
+      "hp": 82,
+      "atk": 88,
+      "def": 84,
+      "spd": 40
+    },
+    "catch": 40,
+    "xpYield": 178,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "cinderlash"
+      },
+      {
+        "lvl": 1,
+        "move": "rocktoss"
+      },
+      {
+        "lvl": 1,
+        "move": "emberspit"
+      },
+      {
+        "lvl": 24,
+        "move": "magmaburst"
+      }
+    ],
+    "evolvesTo": null,
+    "evolvesAtLevel": null,
+    "evolvesFrom": "cinderkin",
+    "stage": 2,
+    "lineLength": 2,
+    "isFinal": true,
+    "resolution": 64,
+    "legacyShape": "rock",
+    "dexText": "Its stone shell cracks to show the melt beneath. Even the Waste's native creatures give it room."
+  },
+  "corium": {
+    "id": "corium",
+    "dex": 99,
+    "name": "??? — data corrupted",
+    "types": [
+      "Ash"
+    ],
+    "base": {
+      "hp": 300,
+      "atk": 200,
+      "def": 200,
+      "spd": 100
+    },
+    "catch": 0,
+    "xpYield": 0,
+    "learnset": [],
+    "evolvesTo": null,
+    "evolvesAtLevel": null,
+    "evolvesFrom": null,
+    "stage": 1,
+    "lineLength": 1,
+    "isFinal": false,
+    "resolution": 128,
+    "legacyShape": "titan",
+    "dexText": "KINLOG ERROR // biometric read exceeds scale // controlled fission signature // [REST OF ENTRY CORRUPTED]"
+  },
+  "reveriekit": {
+    "id": "reveriekit",
+    "dex": 38,
+    "name": "Reveriekit",
+    "types": [
+      "Memory"
+    ],
+    "base": {
+      "hp": 46,
+      "atk": 62,
+      "def": 43,
+      "spd": 63
+    },
+    "catch": 150,
+    "xpYield": 51,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "tackle"
+      },
+      {
+        "lvl": 1,
+        "move": "mindspike"
+      },
+      {
+        "lvl": 7,
+        "move": "howl"
+      },
+      {
+        "lvl": 12,
+        "move": "memoryflare"
+      }
+    ],
+    "evolvesTo": "orasovran",
+    "evolvesAtLevel": 16,
+    "evolvesFrom": null,
+    "stage": 1,
+    "lineLength": 2,
+    "isFinal": false,
+    "resolution": 32,
+    "legacyShape": "blob",
+    "dexText": "A curious Memory-kin of the seams of memory. The archive will not say whether it remembers or is remembered."
+  },
+  "orasovran": {
+    "id": "orasovran",
+    "dex": 39,
+    "name": "Orasovran",
+    "types": [
+      "Memory"
+    ],
+    "base": {
+      "hp": 73,
+      "atk": 98,
+      "def": 68,
+      "spd": 100
+    },
+    "catch": 53,
+    "xpYield": 200,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "memoryflare"
+      },
+      {
+        "lvl": 1,
+        "move": "mindspike"
+      },
+      {
+        "lvl": 1,
+        "move": "focus"
+      },
+      {
+        "lvl": 19,
+        "move": "memoryflare"
+      }
+    ],
+    "evolvesTo": null,
+    "evolvesAtLevel": null,
+    "evolvesFrom": "reveriekit",
+    "stage": 2,
+    "lineLength": 2,
+    "isFinal": true,
+    "resolution": 64,
+    "legacyShape": "blob",
+    "dexText": "The crowned form of the seams of memory. It flickers a half-second ahead of the world, and lands there first."
+  },
+  "ampchit": {
+    "id": "ampchit",
+    "dex": 40,
+    "name": "Ampchit",
+    "types": [
+      "Spark"
+    ],
+    "base": {
+      "hp": 63,
+      "atk": 43,
+      "def": 70,
+      "spd": 30
+    },
+    "catch": 185,
+    "xpYield": 48,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "tackle"
+      },
+      {
+        "lvl": 1,
+        "move": "sparkbite"
+      },
+      {
+        "lvl": 5,
+        "move": "glare"
+      },
+      {
+        "lvl": 13,
+        "move": "voltarc"
+      },
+      {
+        "lvl": 9,
+        "move": "waterjet"
+      }
+    ],
+    "evolvesTo": "sparkcrest",
+    "evolvesAtLevel": 21,
+    "evolvesFrom": null,
+    "stage": 1,
+    "lineLength": 2,
+    "isFinal": false,
+    "resolution": 32,
+    "legacyShape": "blob",
+    "dexText": "A curious Spark-kin of the dead grid. It nests in dead junction boxes and wakes them humming."
+  },
+  "sparkcrest": {
+    "id": "sparkcrest",
+    "dex": 41,
+    "name": "Sparkcrest",
+    "types": [
+      "Spark",
+      "Tide"
+    ],
+    "base": {
+      "hp": 104,
+      "atk": 71,
+      "def": 116,
+      "spd": 49
+    },
+    "catch": 45,
+    "xpYield": 190,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "thunderclap"
+      },
+      {
+        "lvl": 1,
+        "move": "voltarc"
+      },
+      {
+        "lvl": 1,
+        "move": "glare"
+      },
+      {
+        "lvl": 25,
+        "move": "undertow"
+      }
+    ],
+    "evolvesTo": null,
+    "evolvesAtLevel": null,
+    "evolvesFrom": "ampchit",
+    "stage": 2,
+    "lineLength": 2,
+    "isFinal": true,
+    "resolution": 64,
+    "legacyShape": "blob",
+    "dexText": "The apex of the dead grid. When the lamps surge and gutter, it is usually the culprit."
+  },
+  "rootwarden": {
+    "id": "rootwarden",
+    "dex": 42,
+    "name": "Rootwarden",
+    "types": [
+      "Verdant"
+    ],
+    "base": {
+      "hp": 65,
+      "atk": 88,
+      "def": 60,
+      "spd": 89
+    },
+    "catch": 90,
+    "xpYield": 140,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "tackle"
+      },
+      {
+        "lvl": 1,
+        "move": "vinewhip"
+      },
+      {
+        "lvl": 7,
+        "move": "guardup"
+      },
+      {
+        "lvl": 14,
+        "move": "thornburst"
+      },
+      {
+        "lvl": 20,
+        "move": "bramblewrath"
+      }
+    ],
+    "evolvesTo": null,
+    "evolvesAtLevel": null,
+    "evolvesFrom": null,
+    "stage": 1,
+    "lineLength": 1,
+    "isFinal": false,
+    "resolution": 32,
+    "legacyShape": "beast",
+    "dexText": "The full-grown warden of the poisoned soil. It drinks foul water and breathes something almost clean."
+  },
+  "shadearch": {
+    "id": "shadearch",
+    "dex": 43,
+    "name": "Shadearch",
+    "types": [
+      "Umbra",
+      "Spark"
+    ],
+    "base": {
+      "hp": 99,
+      "atk": 63,
+      "def": 90,
+      "spd": 53
+    },
+    "catch": 113,
+    "xpYield": 128,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "scratch"
+      },
+      {
+        "lvl": 1,
+        "move": "hex"
+      },
+      {
+        "lvl": 5,
+        "move": "glare"
+      },
+      {
+        "lvl": 13,
+        "move": "umbralbite"
+      },
+      {
+        "lvl": 19,
+        "move": "nightfall"
+      },
+      {
+        "lvl": 17,
+        "move": "sparkbite"
+      }
+    ],
+    "evolvesTo": null,
+    "evolvesAtLevel": null,
+    "evolvesFrom": null,
+    "stage": 1,
+    "lineLength": 1,
+    "isFinal": false,
+    "resolution": 32,
+    "legacyShape": "beast",
+    "dexText": "The apex of the fog. It keeps the sealed places company and lets nothing living near."
+  },
+  "bognib": {
+    "id": "bognib",
+    "dex": 44,
+    "name": "Bognib",
+    "types": [
+      "Tide"
+    ],
+    "base": {
+      "hp": 41,
+      "atk": 56,
+      "def": 38,
+      "spd": 57
+    },
+    "catch": 151,
+    "xpYield": 55,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "tackle"
+      },
+      {
+        "lvl": 1,
+        "move": "waterjet"
+      },
+      {
+        "lvl": 6,
+        "move": "glare"
+      },
+      {
+        "lvl": 12,
+        "move": "tidalcrash"
+      }
+    ],
+    "evolvesTo": "bogjaw",
+    "evolvesAtLevel": 28,
+    "evolvesFrom": null,
+    "stage": 1,
+    "lineLength": 3,
+    "isFinal": false,
+    "resolution": 32,
+    "legacyShape": "blob",
+    "dexText": "A curious Tide-kin of the drowned coast. It remembers which drowned streets were shallows, and hunts them."
+  },
+  "bogjaw": {
+    "id": "bogjaw",
+    "dex": 45,
+    "name": "Bogjaw",
+    "types": [
+      "Tide"
+    ],
+    "base": {
+      "hp": 67,
+      "atk": 90,
+      "def": 62,
+      "spd": 91
+    },
+    "catch": 72,
+    "xpYield": 126,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "waterjet"
+      },
+      {
+        "lvl": 1,
+        "move": "tidalcrash"
+      },
+      {
+        "lvl": 1,
+        "move": "glare"
+      },
+      {
+        "lvl": 32,
+        "move": "undertow"
+      }
+    ],
+    "evolvesTo": "reefreign",
+    "evolvesAtLevel": 42,
+    "evolvesFrom": "bognib",
+    "stage": 2,
+    "lineLength": 3,
+    "isFinal": false,
+    "resolution": 32,
+    "legacyShape": "blob",
+    "dexText": "Grown bolder along the drowned coast. It remembers which drowned streets were shallows, and hunts them."
+  },
+  "reefreign": {
+    "id": "reefreign",
+    "dex": 46,
+    "name": "Reefreign",
+    "types": [
+      "Tide"
+    ],
+    "base": {
+      "hp": 76,
+      "atk": 103,
+      "def": 71,
+      "spd": 105
+    },
+    "catch": 47,
+    "xpYield": 185,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "undertow"
+      },
+      {
+        "lvl": 1,
+        "move": "tidalcrash"
+      },
+      {
+        "lvl": 1,
+        "move": "howl"
+      },
+      {
+        "lvl": 47,
+        "move": "undertow"
+      }
+    ],
+    "evolvesTo": null,
+    "evolvesAtLevel": null,
+    "evolvesFrom": "bogjaw",
+    "stage": 3,
+    "lineLength": 3,
+    "isFinal": true,
+    "resolution": 64,
+    "legacyShape": "blob",
+    "dexText": "The elder form of the drowned coast. It tastes the current for the one channel that still runs clean."
+  },
+  "pyrechit": {
+    "id": "pyrechit",
+    "dex": 47,
+    "name": "Pyrechit",
+    "types": [
+      "Ember"
+    ],
+    "base": {
+      "hp": 66,
+      "atk": 42,
+      "def": 60,
+      "spd": 36
+    },
+    "catch": 163,
+    "xpYield": 57,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "scratch"
+      },
+      {
+        "lvl": 1,
+        "move": "emberspit"
+      },
+      {
+        "lvl": 7,
+        "move": "guardup"
+      },
+      {
+        "lvl": 13,
+        "move": "cinderlash"
+      }
+    ],
+    "evolvesTo": "ashfang",
+    "evolvesAtLevel": 23,
+    "evolvesFrom": null,
+    "stage": 1,
+    "lineLength": 3,
+    "isFinal": false,
+    "resolution": 32,
+    "legacyShape": "golem",
+    "dexText": "A palm-sized Ember-kin of the burn-lines. Wardens read its glow to judge how close it will let them come."
+  },
+  "ashfang": {
+    "id": "ashfang",
+    "dex": 48,
+    "name": "Ashfang",
+    "types": [
+      "Ember"
+    ],
+    "base": {
+      "hp": 100,
+      "atk": 63,
+      "def": 91,
+      "spd": 54
+    },
+    "catch": 80,
+    "xpYield": 126,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "emberspit"
+      },
+      {
+        "lvl": 1,
+        "move": "cinderlash"
+      },
+      {
+        "lvl": 1,
+        "move": "glare"
+      },
+      {
+        "lvl": 27,
+        "move": "magmaburst"
+      }
+    ],
+    "evolvesTo": "ashguard",
+    "evolvesAtLevel": 37,
+    "evolvesFrom": "pyrechit",
+    "stage": 2,
+    "lineLength": 3,
+    "isFinal": false,
+    "resolution": 32,
+    "legacyShape": "golem",
+    "dexText": "Grown bolder along the burn-lines. Its coals bank low until it is cornered, then flare white."
+  },
+  "ashguard": {
+    "id": "ashguard",
+    "dex": 49,
+    "name": "Ashguard",
+    "types": [
+      "Ember"
+    ],
+    "base": {
+      "hp": 114,
+      "atk": 72,
+      "def": 104,
+      "spd": 62
+    },
+    "catch": 50,
+    "xpYield": 199,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "magmaburst"
+      },
+      {
+        "lvl": 1,
+        "move": "cinderlash"
+      },
+      {
+        "lvl": 1,
+        "move": "glare"
+      },
+      {
+        "lvl": 43,
+        "move": "magmaburst"
+      }
+    ],
+    "evolvesTo": null,
+    "evolvesAtLevel": null,
+    "evolvesFrom": "ashfang",
+    "stage": 3,
+    "lineLength": 3,
+    "isFinal": true,
+    "resolution": 64,
+    "legacyShape": "golem",
+    "dexText": "The grown terror of the burn-lines. It keeps warm patches of ash for the cold-blooded to share."
+  },
+  "quartzmite": {
+    "id": "quartzmite",
+    "dex": 50,
+    "name": "Quartzmite",
+    "types": [
+      "Stone"
+    ],
+    "base": {
+      "hp": 63,
+      "atk": 43,
+      "def": 70,
+      "spd": 30
+    },
+    "catch": 157,
+    "xpYield": 53,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "tackle"
+      },
+      {
+        "lvl": 1,
+        "move": "rocktoss"
+      },
+      {
+        "lvl": 6,
+        "move": "focus"
+      },
+      {
+        "lvl": 12,
+        "move": "boulderslam"
+      }
+    ],
+    "evolvesTo": "flintcrag",
+    "evolvesAtLevel": 15,
+    "evolvesFrom": null,
+    "stage": 1,
+    "lineLength": 3,
+    "isFinal": false,
+    "resolution": 32,
+    "legacyShape": "mound",
+    "dexText": "A curious Stone-kin of the quarry pans. Quarry crews learn the grumpy ones by name and give them room."
+  },
+  "flintcrag": {
+    "id": "flintcrag",
+    "dex": 51,
+    "name": "Flintcrag",
+    "types": [
+      "Stone"
+    ],
+    "base": {
+      "hp": 91,
+      "atk": 63,
+      "def": 102,
+      "spd": 43
+    },
+    "catch": 83,
+    "xpYield": 130,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "rocktoss"
+      },
+      {
+        "lvl": 1,
+        "move": "boulderslam"
+      },
+      {
+        "lvl": 1,
+        "move": "howl"
+      },
+      {
+        "lvl": 18,
+        "move": "boulderslam"
+      }
+    ],
+    "evolvesTo": "gravcrest",
+    "evolvesAtLevel": 30,
+    "evolvesFrom": "quartzmite",
+    "stage": 2,
+    "lineLength": 3,
+    "isFinal": false,
+    "resolution": 32,
+    "legacyShape": "mound",
+    "dexText": "Grown bolder along the quarry pans. It settles across a road and will not, on principle, be hurried."
+  },
+  "gravcrest": {
+    "id": "gravcrest",
+    "dex": 52,
+    "name": "Gravcrest",
+    "types": [
+      "Stone"
+    ],
+    "base": {
+      "hp": 109,
+      "atk": 75,
+      "def": 122,
+      "spd": 52
+    },
+    "catch": 41,
+    "xpYield": 192,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "boulderslam"
+      },
+      {
+        "lvl": 1,
+        "move": "rocktoss"
+      },
+      {
+        "lvl": 1,
+        "move": "glare"
+      },
+      {
+        "lvl": 33,
+        "move": "boulderslam"
+      }
+    ],
+    "evolvesTo": null,
+    "evolvesAtLevel": null,
+    "evolvesFrom": "flintcrag",
+    "stage": 3,
+    "lineLength": 3,
+    "isFinal": true,
+    "resolution": 64,
+    "legacyShape": "mound",
+    "dexText": "The crowned form of the quarry pans. It settles across a road and will not, on principle, be hurried."
+  },
+  "vanepip": {
+    "id": "vanepip",
+    "dex": 53,
+    "name": "Vanepip",
+    "types": [
+      "Gale"
+    ],
+    "base": {
+      "hp": 60,
+      "atk": 42,
+      "def": 67,
+      "spd": 29
+    },
+    "catch": 171,
+    "xpYield": 58,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "tackle"
+      },
+      {
+        "lvl": 1,
+        "move": "galeslash"
+      },
+      {
+        "lvl": 6,
+        "move": "guardup"
+      },
+      {
+        "lvl": 12,
+        "move": "windcutter"
+      }
+    ],
+    "evolvesTo": "pinionsnout",
+    "evolvesAtLevel": 28,
+    "evolvesFrom": null,
+    "stage": 1,
+    "lineLength": 3,
+    "isFinal": false,
+    "resolution": 32,
+    "legacyShape": "bug",
+    "dexText": "A quick Gale-kin of the ash-thermals. It reads the ash-thermals the way old pilots read cloud."
+  },
+  "pinionsnout": {
+    "id": "pinionsnout",
+    "dex": 54,
+    "name": "Pinionsnout",
+    "types": [
+      "Gale"
+    ],
+    "base": {
+      "hp": 91,
+      "atk": 63,
+      "def": 102,
+      "spd": 43
+    },
+    "catch": 77,
+    "xpYield": 121,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "galeslash"
+      },
+      {
+        "lvl": 1,
+        "move": "windcutter"
+      },
+      {
+        "lvl": 1,
+        "move": "focus"
+      },
+      {
+        "lvl": 32,
+        "move": "cyclone"
+      }
+    ],
+    "evolvesTo": "stratuscolossus",
+    "evolvesAtLevel": 42,
+    "evolvesFrom": "vanepip",
+    "stage": 2,
+    "lineLength": 3,
+    "isFinal": false,
+    "resolution": 32,
+    "legacyShape": "bug",
+    "dexText": "Grown bolder along the ash-thermals. Its cry is the first warning the low towns get of a coming front."
+  },
+  "stratuscolossus": {
+    "id": "stratuscolossus",
+    "dex": 55,
+    "name": "Stratuscolossus",
+    "types": [
+      "Gale"
+    ],
+    "base": {
+      "hp": 106,
+      "atk": 73,
+      "def": 119,
+      "spd": 51
+    },
+    "catch": 55,
+    "xpYield": 188,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "cyclone"
+      },
+      {
+        "lvl": 1,
+        "move": "windcutter"
+      },
+      {
+        "lvl": 1,
+        "move": "glare"
+      },
+      {
+        "lvl": 45,
+        "move": "cyclone"
+      }
+    ],
+    "evolvesTo": null,
+    "evolvesAtLevel": null,
+    "evolvesFrom": "pinionsnout",
+    "stage": 3,
+    "lineLength": 3,
+    "isFinal": true,
+    "resolution": 64,
+    "legacyShape": "bug",
+    "dexText": "The apex of the ash-thermals. It hunts higher and colder than anything else that still flies."
+  },
+  "brinib": {
+    "id": "brinib",
+    "dex": 56,
+    "name": "Brinib",
+    "types": [
+      "Verdant"
+    ],
+    "base": {
+      "hp": 45,
+      "atk": 70,
+      "def": 40,
+      "spd": 68
+    },
+    "catch": 178,
+    "xpYield": 56,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "scratch"
+      },
+      {
+        "lvl": 1,
+        "move": "vinewhip"
+      },
+      {
+        "lvl": 7,
+        "move": "focus"
+      },
+      {
+        "lvl": 10,
+        "move": "thornburst"
+      }
+    ],
+    "evolvesTo": "frondtitan",
+    "evolvesAtLevel": 28,
+    "evolvesFrom": null,
+    "stage": 1,
+    "lineLength": 2,
+    "isFinal": false,
+    "resolution": 32,
+    "legacyShape": "blob",
+    "dexText": "A palm-sized Verdant-kin of the poisoned soil. It drinks foul water and breathes something almost clean."
+  },
+  "frondtitan": {
+    "id": "frondtitan",
+    "dex": 57,
+    "name": "Frondtitan",
+    "types": [
+      "Verdant"
+    ],
+    "base": {
+      "hp": 67,
+      "atk": 105,
+      "def": 60,
+      "spd": 102
+    },
+    "catch": 47,
+    "xpYield": 196,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "bramblewrath"
+      },
+      {
+        "lvl": 1,
+        "move": "thornburst"
+      },
+      {
+        "lvl": 1,
+        "move": "guardup"
+      },
+      {
+        "lvl": 32,
+        "move": "bramblewrath"
+      }
+    ],
+    "evolvesTo": null,
+    "evolvesAtLevel": null,
+    "evolvesFrom": "brinib",
+    "stage": 2,
+    "lineLength": 2,
+    "isFinal": true,
+    "resolution": 64,
+    "legacyShape": "blob",
+    "dexText": "The grown terror of the poisoned soil. Where it beds down, green stubbornly returns to dead ground."
+  },
+  "marshsprout": {
+    "id": "marshsprout",
+    "dex": 58,
+    "name": "Marshsprout",
+    "types": [
+      "Tide"
+    ],
+    "base": {
+      "hp": 39,
+      "atk": 61,
+      "def": 35,
+      "spd": 59
+    },
+    "catch": 164,
+    "xpYield": 52,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "tackle"
+      },
+      {
+        "lvl": 1,
+        "move": "waterjet"
+      },
+      {
+        "lvl": 6,
+        "move": "focus"
+      },
+      {
+        "lvl": 10,
+        "move": "tidalcrash"
+      }
+    ],
+    "evolvesTo": "ripplehusk",
+    "evolvesAtLevel": 26,
+    "evolvesFrom": null,
+    "stage": 1,
+    "lineLength": 3,
+    "isFinal": false,
+    "resolution": 32,
+    "legacyShape": "serpent",
+    "dexText": "A soft-bodied Tide-kin of the drowned coast. It cups a little clear water in its body for the thirsty."
+  },
+  "ripplehusk": {
+    "id": "ripplehusk",
+    "dex": 59,
+    "name": "Ripplehusk",
+    "types": [
+      "Tide"
+    ],
+    "base": {
+      "hp": 61,
+      "atk": 95,
+      "def": 55,
+      "spd": 92
+    },
+    "catch": 79,
+    "xpYield": 122,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "waterjet"
+      },
+      {
+        "lvl": 1,
+        "move": "tidalcrash"
+      },
+      {
+        "lvl": 1,
+        "move": "howl"
+      },
+      {
+        "lvl": 31,
+        "move": "undertow"
+      }
+    ],
+    "evolvesTo": "kelpmane",
+    "evolvesAtLevel": 40,
+    "evolvesFrom": "marshsprout",
+    "stage": 2,
+    "lineLength": 3,
+    "isFinal": false,
+    "resolution": 32,
+    "legacyShape": "serpent",
+    "dexText": "Grown bolder along the drowned coast. Fishers leave it the first catch and count the tide kinder for it."
+  },
+  "kelpmane": {
+    "id": "kelpmane",
+    "dex": 60,
+    "name": "Kelpmane",
+    "types": [
+      "Tide"
+    ],
+    "base": {
+      "hp": 71,
+      "atk": 112,
+      "def": 64,
+      "spd": 108
+    },
+    "catch": 54,
+    "xpYield": 187,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "undertow"
+      },
+      {
+        "lvl": 1,
+        "move": "tidalcrash"
+      },
+      {
+        "lvl": 1,
+        "move": "focus"
+      },
+      {
+        "lvl": 46,
+        "move": "undertow"
+      }
+    ],
+    "evolvesTo": null,
+    "evolvesAtLevel": null,
+    "evolvesFrom": "ripplehusk",
+    "stage": 3,
+    "lineLength": 3,
+    "isFinal": true,
+    "resolution": 64,
+    "legacyShape": "serpent",
+    "dexText": "The grown terror of the drowned coast. Fishers leave it the first catch and count the tide kinder for it."
+  },
+  "shaleguard": {
+    "id": "shaleguard",
+    "dex": 61,
+    "name": "Shaleguard",
+    "types": [
+      "Stone"
+    ],
+    "base": {
+      "hp": 98,
+      "atk": 62,
+      "def": 89,
+      "spd": 53
+    },
+    "catch": 91,
+    "xpYield": 140,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "scratch"
+      },
+      {
+        "lvl": 1,
+        "move": "rocktoss"
+      },
+      {
+        "lvl": 6,
+        "move": "glare"
+      },
+      {
+        "lvl": 12,
+        "move": "boulderslam"
+      }
+    ],
+    "evolvesTo": null,
+    "evolvesAtLevel": null,
+    "evolvesFrom": null,
+    "stage": 1,
+    "lineLength": 1,
+    "isFinal": false,
+    "resolution": 32,
+    "legacyShape": "golem",
+    "dexText": "The true shape of the quarry pans. It settles across a road and will not, on principle, be hurried."
+  },
+  "wistnib": {
+    "id": "wistnib",
+    "dex": 62,
+    "name": "Wistnib",
+    "types": [
+      "Memory"
+    ],
+    "base": {
+      "hp": 49,
+      "atk": 49,
+      "def": 49,
+      "spd": 47
+    },
+    "catch": 188,
+    "xpYield": 50,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "scratch"
+      },
+      {
+        "lvl": 1,
+        "move": "mindspike"
+      },
+      {
+        "lvl": 5,
+        "move": "timeskip"
+      },
+      {
+        "lvl": 13,
+        "move": "memoryflare"
+      }
+    ],
+    "evolvesTo": "mnemomaw",
+    "evolvesAtLevel": 14,
+    "evolvesFrom": null,
+    "stage": 1,
+    "lineLength": 3,
+    "isFinal": false,
+    "resolution": 32,
+    "legacyShape": "bug",
+    "dexText": "A curious Memory-kin of the seams of memory. It is a faint after-image of a Wyldkin that may not exist yet."
+  },
+  "mnemomaw": {
+    "id": "mnemomaw",
+    "dex": 63,
+    "name": "Mnemomaw",
+    "types": [
+      "Memory"
+    ],
+    "base": {
+      "hp": 78,
+      "atk": 78,
+      "def": 76,
+      "spd": 73
+    },
+    "catch": 90,
+    "xpYield": 124,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "mindspike"
+      },
+      {
+        "lvl": 1,
+        "move": "memoryflare"
+      },
+      {
+        "lvl": 1,
+        "move": "glare"
+      },
+      {
+        "lvl": 18,
+        "move": "memoryflare"
+      }
+    ],
+    "evolvesTo": "solacecolossus",
+    "evolvesAtLevel": 30,
+    "evolvesFrom": "wistnib",
+    "stage": 2,
+    "lineLength": 3,
+    "isFinal": false,
+    "resolution": 32,
+    "legacyShape": "bug",
+    "dexText": "Grown bolder along the seams of memory. It is a faint after-image of a Wyldkin that may not exist yet."
+  },
+  "solacecolossus": {
+    "id": "solacecolossus",
+    "dex": 64,
+    "name": "Solacecolossus",
+    "types": [
+      "Memory"
+    ],
+    "base": {
+      "hp": 91,
+      "atk": 91,
+      "def": 89,
+      "spd": 85
+    },
+    "catch": 49,
+    "xpYield": 190,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "memoryflare"
+      },
+      {
+        "lvl": 1,
+        "move": "mindspike"
+      },
+      {
+        "lvl": 1,
+        "move": "glare"
+      },
+      {
+        "lvl": 35,
+        "move": "memoryflare"
+      }
+    ],
+    "evolvesTo": null,
+    "evolvesAtLevel": null,
+    "evolvesFrom": "mnemomaw",
+    "stage": 3,
+    "lineLength": 3,
+    "isFinal": true,
+    "resolution": 64,
+    "legacyShape": "bug",
+    "dexText": "The apex of the seams of memory. It hums a note that is almost a name you have forgotten."
+  },
+  "blazesprout": {
+    "id": "blazesprout",
+    "dex": 65,
+    "name": "Blazesprout",
+    "types": [
+      "Ember"
+    ],
+    "base": {
+      "hp": 53,
+      "atk": 73,
+      "def": 47,
+      "spd": 45
+    },
+    "catch": 170,
+    "xpYield": 50,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "scratch"
+      },
+      {
+        "lvl": 1,
+        "move": "emberspit"
+      },
+      {
+        "lvl": 6,
+        "move": "howl"
+      },
+      {
+        "lvl": 12,
+        "move": "cinderlash"
+      }
+    ],
+    "evolvesTo": "ashreign",
+    "evolvesAtLevel": 17,
+    "evolvesFrom": null,
+    "stage": 1,
+    "lineLength": 2,
+    "isFinal": false,
+    "resolution": 32,
+    "legacyShape": "beast",
+    "dexText": "A half-tame Ember-kin of the burn-lines. Rain hisses off its hide before it ever touches skin."
+  },
+  "ashreign": {
+    "id": "ashreign",
+    "dex": 66,
+    "name": "Ashreign",
+    "types": [
+      "Ember"
+    ],
+    "base": {
+      "hp": 80,
+      "atk": 110,
+      "def": 70,
+      "spd": 67
+    },
+    "catch": 51,
+    "xpYield": 185,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "magmaburst"
+      },
+      {
+        "lvl": 1,
+        "move": "cinderlash"
+      },
+      {
+        "lvl": 1,
+        "move": "guardup"
+      },
+      {
+        "lvl": 22,
+        "move": "magmaburst"
+      }
+    ],
+    "evolvesTo": null,
+    "evolvesAtLevel": null,
+    "evolvesFrom": "blazesprout",
+    "stage": 2,
+    "lineLength": 2,
+    "isFinal": true,
+    "resolution": 64,
+    "legacyShape": "beast",
+    "dexText": "The grown terror of the burn-lines. Rain hisses off its hide before it ever touches skin."
+  },
+  "umbrafry": {
+    "id": "umbrafry",
+    "dex": 67,
+    "name": "Umbrafry",
+    "types": [
+      "Umbra"
+    ],
+    "base": {
+      "hp": 55,
+      "atk": 55,
+      "def": 54,
+      "spd": 52
+    },
+    "catch": 185,
+    "xpYield": 48,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "tackle"
+      },
+      {
+        "lvl": 1,
+        "move": "hex"
+      },
+      {
+        "lvl": 7,
+        "move": "guardup"
+      },
+      {
+        "lvl": 11,
+        "move": "umbralbite"
+      },
+      {
+        "lvl": 11,
+        "move": "tackle"
+      }
+    ],
+    "evolvesTo": "sableguard",
+    "evolvesAtLevel": 23,
+    "evolvesFrom": null,
+    "stage": 1,
+    "lineLength": 2,
+    "isFinal": false,
+    "resolution": 32,
+    "legacyShape": "beast",
+    "dexText": "A brittle Umbra-kin of the fog. It keeps the sealed places company and lets nothing living near."
+  },
+  "sableguard": {
+    "id": "sableguard",
+    "dex": 68,
+    "name": "Sableguard",
+    "types": [
+      "Umbra",
+      "Ash"
+    ],
+    "base": {
+      "hp": 87,
+      "atk": 87,
+      "def": 86,
+      "spd": 82
+    },
+    "catch": 53,
+    "xpYield": 181,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "nightfall"
+      },
+      {
+        "lvl": 1,
+        "move": "umbralbite"
+      },
+      {
+        "lvl": 1,
+        "move": "guardup"
+      },
+      {
+        "lvl": 29,
+        "move": "scratch"
+      }
+    ],
+    "evolvesTo": null,
+    "evolvesAtLevel": null,
+    "evolvesFrom": "umbrafry",
+    "stage": 2,
+    "lineLength": 2,
+    "isFinal": true,
+    "resolution": 64,
+    "legacyShape": "beast",
+    "dexText": "The crowned form of the fog. It lives at the edge of your vision and never once the centre."
+  },
+  "arcling": {
+    "id": "arcling",
+    "dex": 69,
+    "name": "Arcling",
+    "types": [
+      "Spark"
+    ],
+    "base": {
+      "hp": 40,
+      "atk": 64,
+      "def": 36,
+      "spd": 62
+    },
+    "catch": 190,
+    "xpYield": 54,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "scratch"
+      },
+      {
+        "lvl": 1,
+        "move": "sparkbite"
+      },
+      {
+        "lvl": 6,
+        "move": "glare"
+      },
+      {
+        "lvl": 10,
+        "move": "voltarc"
+      },
+      {
+        "lvl": 10,
+        "move": "mindspike"
+      }
+    ],
+    "evolvesTo": "fluxcrag",
+    "evolvesAtLevel": 24,
+    "evolvesFrom": null,
+    "stage": 1,
+    "lineLength": 3,
+    "isFinal": false,
+    "resolution": 32,
+    "legacyShape": "bird",
+    "dexText": "A soft-bodied Spark-kin of the dead grid. Static lifts the hair of anyone who cups it in bare hands."
+  },
+  "fluxcrag": {
+    "id": "fluxcrag",
+    "dex": 70,
+    "name": "Fluxcrag",
+    "types": [
+      "Spark"
+    ],
+    "base": {
+      "hp": 60,
+      "atk": 95,
+      "def": 54,
+      "spd": 92
+    },
+    "catch": 80,
+    "xpYield": 120,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "sparkbite"
+      },
+      {
+        "lvl": 1,
+        "move": "voltarc"
+      },
+      {
+        "lvl": 1,
+        "move": "guardup"
+      },
+      {
+        "lvl": 28,
+        "move": "thunderclap"
+      }
+    ],
+    "evolvesTo": "ampcrest",
+    "evolvesAtLevel": 38,
+    "evolvesFrom": "arcling",
+    "stage": 2,
+    "lineLength": 3,
+    "isFinal": false,
+    "resolution": 32,
+    "legacyShape": "bird",
+    "dexText": "Grown bolder along the dead grid. When the lamps surge and gutter, it is usually the culprit."
+  },
+  "ampcrest": {
+    "id": "ampcrest",
+    "dex": 71,
+    "name": "Ampcrest",
+    "types": [
+      "Spark",
+      "Memory"
+    ],
+    "base": {
+      "hp": 72,
+      "atk": 114,
+      "def": 65,
+      "spd": 110
+    },
+    "catch": 43,
+    "xpYield": 196,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "thunderclap"
+      },
+      {
+        "lvl": 1,
+        "move": "voltarc"
+      },
+      {
+        "lvl": 1,
+        "move": "guardup"
+      },
+      {
+        "lvl": 43,
+        "move": "memoryflare"
+      }
+    ],
+    "evolvesTo": null,
+    "evolvesAtLevel": null,
+    "evolvesFrom": "fluxcrag",
+    "stage": 3,
+    "lineLength": 3,
+    "isFinal": true,
+    "resolution": 64,
+    "legacyShape": "bird",
+    "dexText": "The elder form of the dead grid. When the lamps surge and gutter, it is usually the culprit."
+  },
+  "loftpip": {
+    "id": "loftpip",
+    "dex": 72,
+    "name": "Loftpip",
+    "types": [
+      "Gale"
+    ],
+    "base": {
+      "hp": 63,
+      "atk": 43,
+      "def": 70,
+      "spd": 30
+    },
+    "catch": 150,
+    "xpYield": 57,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "scratch"
+      },
+      {
+        "lvl": 1,
+        "move": "galeslash"
+      },
+      {
+        "lvl": 5,
+        "move": "guardup"
+      },
+      {
+        "lvl": 13,
+        "move": "windcutter"
+      }
+    ],
+    "evolvesTo": "cirroclaw",
+    "evolvesAtLevel": 21,
+    "evolvesFrom": null,
+    "stage": 1,
+    "lineLength": 3,
+    "isFinal": false,
+    "resolution": 32,
+    "legacyShape": "bird",
+    "dexText": "A curious Gale-kin of the ash-thermals. It reads the ash-thermals the way old pilots read cloud."
+  },
+  "cirroclaw": {
+    "id": "cirroclaw",
+    "dex": 73,
+    "name": "Cirroclaw",
+    "types": [
+      "Gale"
+    ],
+    "base": {
+      "hp": 93,
+      "atk": 64,
+      "def": 104,
+      "spd": 44
+    },
+    "catch": 77,
+    "xpYield": 124,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "galeslash"
+      },
+      {
+        "lvl": 1,
+        "move": "windcutter"
+      },
+      {
+        "lvl": 1,
+        "move": "guardup"
+      },
+      {
+        "lvl": 27,
+        "move": "cyclone"
+      }
+    ],
+    "evolvesTo": "driftmaw",
+    "evolvesAtLevel": 35,
+    "evolvesFrom": "loftpip",
+    "stage": 2,
+    "lineLength": 3,
+    "isFinal": false,
+    "resolution": 32,
+    "legacyShape": "bird",
+    "dexText": "Grown bolder along the ash-thermals. It reads the ash-thermals the way old pilots read cloud."
+  },
+  "driftmaw": {
+    "id": "driftmaw",
+    "dex": 74,
+    "name": "Driftmaw",
+    "types": [
+      "Gale",
+      "Ember"
+    ],
+    "base": {
+      "hp": 109,
+      "atk": 75,
+      "def": 122,
+      "spd": 52
+    },
+    "catch": 55,
+    "xpYield": 200,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "cyclone"
+      },
+      {
+        "lvl": 1,
+        "move": "windcutter"
+      },
+      {
+        "lvl": 1,
+        "move": "glare"
+      },
+      {
+        "lvl": 39,
+        "move": "magmaburst"
+      }
+    ],
+    "evolvesTo": null,
+    "evolvesAtLevel": null,
+    "evolvesFrom": "cirroclaw",
+    "stage": 3,
+    "lineLength": 3,
+    "isFinal": true,
+    "resolution": 64,
+    "legacyShape": "bird",
+    "dexText": "The grown terror of the ash-thermals. It hunts higher and colder than anything else that still flies."
+  },
+  "ashkit": {
+    "id": "ashkit",
+    "dex": 75,
+    "name": "Ashkit",
+    "types": [
+      "Ember"
+    ],
+    "base": {
+      "hp": 67,
+      "atk": 42,
+      "def": 61,
+      "spd": 36
+    },
+    "catch": 157,
+    "xpYield": 57,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "scratch"
+      },
+      {
+        "lvl": 1,
+        "move": "emberspit"
+      },
+      {
+        "lvl": 5,
+        "move": "howl"
+      },
+      {
+        "lvl": 12,
+        "move": "cinderlash"
+      }
+    ],
+    "evolvesTo": "smoulderhide",
+    "evolvesAtLevel": 23,
+    "evolvesFrom": null,
+    "stage": 1,
+    "lineLength": 3,
+    "isFinal": false,
+    "resolution": 32,
+    "legacyShape": "golem",
+    "dexText": "A palm-sized Ember-kin of the burn-lines. Rain hisses off its hide before it ever touches skin."
+  },
+  "smoulderhide": {
+    "id": "smoulderhide",
+    "dex": 76,
+    "name": "Smoulderhide",
+    "types": [
+      "Ember"
+    ],
+    "base": {
+      "hp": 98,
+      "atk": 61,
+      "def": 89,
+      "spd": 53
+    },
+    "catch": 86,
+    "xpYield": 132,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "emberspit"
+      },
+      {
+        "lvl": 1,
+        "move": "cinderlash"
+      },
+      {
+        "lvl": 1,
+        "move": "guardup"
+      },
+      {
+        "lvl": 28,
+        "move": "magmaburst"
+      }
+    ],
+    "evolvesTo": "ashsovran",
+    "evolvesAtLevel": 37,
+    "evolvesFrom": "ashkit",
+    "stage": 2,
+    "lineLength": 3,
+    "isFinal": false,
+    "resolution": 32,
+    "legacyShape": "golem",
+    "dexText": "Grown bolder along the burn-lines. Its coals bank low until it is cornered, then flare white."
+  },
+  "ashsovran": {
+    "id": "ashsovran",
+    "dex": 77,
+    "name": "Ashsovran",
+    "types": [
+      "Ember"
+    ],
+    "base": {
+      "hp": 116,
+      "atk": 73,
+      "def": 105,
+      "spd": 62
+    },
+    "catch": 44,
+    "xpYield": 190,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "magmaburst"
+      },
+      {
+        "lvl": 1,
+        "move": "cinderlash"
+      },
+      {
+        "lvl": 1,
+        "move": "focus"
+      },
+      {
+        "lvl": 41,
+        "move": "magmaburst"
+      }
+    ],
+    "evolvesTo": null,
+    "evolvesAtLevel": null,
+    "evolvesFrom": "smoulderhide",
+    "stage": 3,
+    "lineLength": 3,
+    "isFinal": true,
+    "resolution": 64,
+    "legacyShape": "golem",
+    "dexText": "The crowned form of the burn-lines. It keeps warm patches of ash for the cold-blooded to share."
+  },
+  "reveriewarden": {
+    "id": "reveriewarden",
+    "dex": 78,
+    "name": "Reveriewarden",
+    "types": [
+      "Memory"
+    ],
+    "base": {
+      "hp": 93,
+      "atk": 64,
+      "def": 104,
+      "spd": 44
+    },
+    "catch": 103,
+    "xpYield": 133,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "scratch"
+      },
+      {
+        "lvl": 1,
+        "move": "mindspike"
+      },
+      {
+        "lvl": 6,
+        "move": "focus"
+      },
+      {
+        "lvl": 12,
+        "move": "memoryflare"
+      }
+    ],
+    "evolvesTo": null,
+    "evolvesAtLevel": null,
+    "evolvesFrom": null,
+    "stage": 1,
+    "lineLength": 1,
+    "isFinal": false,
+    "resolution": 32,
+    "legacyShape": "blob",
+    "dexText": "The crowned form of the seams of memory. The archive will not say whether it remembers or is remembered."
+  },
+  "pallpup": {
+    "id": "pallpup",
+    "dex": 79,
+    "name": "Pallpup",
+    "types": [
+      "Umbra"
+    ],
+    "base": {
+      "hp": 49,
+      "atk": 67,
+      "def": 43,
+      "spd": 41
+    },
+    "catch": 169,
+    "xpYield": 51,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "scratch"
+      },
+      {
+        "lvl": 1,
+        "move": "hex"
+      },
+      {
+        "lvl": 5,
+        "move": "focus"
+      },
+      {
+        "lvl": 12,
+        "move": "umbralbite"
+      }
+    ],
+    "evolvesTo": "grimclaw",
+    "evolvesAtLevel": 26,
+    "evolvesFrom": null,
+    "stage": 1,
+    "lineLength": 3,
+    "isFinal": false,
+    "resolution": 32,
+    "legacyShape": "wisp",
+    "dexText": "A palm-sized Umbra-kin of the fog. It lives at the edge of your vision and never once the centre."
+  },
+  "grimclaw": {
+    "id": "grimclaw",
+    "dex": 80,
+    "name": "Grimclaw",
+    "types": [
+      "Umbra"
+    ],
+    "base": {
+      "hp": 76,
+      "atk": 105,
+      "def": 67,
+      "spd": 64
+    },
+    "catch": 70,
+    "xpYield": 122,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "hex"
+      },
+      {
+        "lvl": 1,
+        "move": "umbralbite"
+      },
+      {
+        "lvl": 1,
+        "move": "focus"
+      },
+      {
+        "lvl": 29,
+        "move": "nightfall"
+      }
+    ],
+    "evolvesTo": "duskmaw",
+    "evolvesAtLevel": 40,
+    "evolvesFrom": "pallpup",
+    "stage": 2,
+    "lineLength": 3,
+    "isFinal": false,
+    "resolution": 32,
+    "legacyShape": "wisp",
+    "dexText": "Grown bolder along the fog. It keeps the sealed places company and lets nothing living near."
+  },
+  "duskmaw": {
+    "id": "duskmaw",
+    "dex": 81,
+    "name": "Duskmaw",
+    "types": [
+      "Umbra"
+    ],
+    "base": {
+      "hp": 89,
+      "atk": 121,
+      "def": 78,
+      "spd": 74
+    },
+    "catch": 42,
+    "xpYield": 198,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "nightfall"
+      },
+      {
+        "lvl": 1,
+        "move": "umbralbite"
+      },
+      {
+        "lvl": 1,
+        "move": "guardup"
+      },
+      {
+        "lvl": 43,
+        "move": "nightfall"
+      }
+    ],
+    "evolvesTo": null,
+    "evolvesAtLevel": null,
+    "evolvesFrom": "grimclaw",
+    "stage": 3,
+    "lineLength": 3,
+    "isFinal": true,
+    "resolution": 64,
+    "legacyShape": "wisp",
+    "dexText": "The crowned form of the fog. It lives at the edge of your vision and never once the centre."
+  },
+  "thornpup": {
+    "id": "thornpup",
+    "dex": 82,
+    "name": "Thornpup",
+    "types": [
+      "Verdant"
+    ],
+    "base": {
+      "hp": 50,
+      "atk": 68,
+      "def": 44,
+      "spd": 42
+    },
+    "catch": 187,
+    "xpYield": 52,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "scratch"
+      },
+      {
+        "lvl": 1,
+        "move": "vinewhip"
+      },
+      {
+        "lvl": 6,
+        "move": "guardup"
+      },
+      {
+        "lvl": 11,
+        "move": "thornburst"
+      }
+    ],
+    "evolvesTo": "bloomsnout",
+    "evolvesAtLevel": 26,
+    "evolvesFrom": null,
+    "stage": 1,
+    "lineLength": 3,
+    "isFinal": false,
+    "resolution": 32,
+    "legacyShape": "blob",
+    "dexText": "A brittle Verdant-kin of the poisoned soil. It refuses, on principle, to let the fall have the last word."
+  },
+  "bloomsnout": {
+    "id": "bloomsnout",
+    "dex": 83,
+    "name": "Bloomsnout",
+    "types": [
+      "Verdant"
+    ],
+    "base": {
+      "hp": 76,
+      "atk": 104,
+      "def": 67,
+      "spd": 64
+    },
+    "catch": 74,
+    "xpYield": 124,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "vinewhip"
+      },
+      {
+        "lvl": 1,
+        "move": "thornburst"
+      },
+      {
+        "lvl": 1,
+        "move": "glare"
+      },
+      {
+        "lvl": 31,
+        "move": "bramblewrath"
+      }
+    ],
+    "evolvesTo": "frondarch",
+    "evolvesAtLevel": 40,
+    "evolvesFrom": "thornpup",
+    "stage": 2,
+    "lineLength": 3,
+    "isFinal": false,
+    "resolution": 32,
+    "legacyShape": "blob",
+    "dexText": "Grown bolder along the poisoned soil. It tests the soil with root-fine tendrils before it trusts a step."
+  },
+  "frondarch": {
+    "id": "frondarch",
+    "dex": 84,
+    "name": "Frondarch",
+    "types": [
+      "Verdant"
+    ],
+    "base": {
+      "hp": 87,
+      "atk": 119,
+      "def": 77,
+      "spd": 73
+    },
+    "catch": 47,
+    "xpYield": 194,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "bramblewrath"
+      },
+      {
+        "lvl": 1,
+        "move": "thornburst"
+      },
+      {
+        "lvl": 1,
+        "move": "howl"
+      },
+      {
+        "lvl": 44,
+        "move": "bramblewrath"
+      }
+    ],
+    "evolvesTo": null,
+    "evolvesAtLevel": null,
+    "evolvesFrom": "bloomsnout",
+    "stage": 3,
+    "lineLength": 3,
+    "isFinal": true,
+    "resolution": 64,
+    "legacyShape": "blob",
+    "dexText": "The grown terror of the poisoned soil. It tests the soil with root-fine tendrils before it trusts a step."
+  },
+  "arcwisp": {
+    "id": "arcwisp",
+    "dex": 85,
+    "name": "Arcwisp",
+    "types": [
+      "Spark"
+    ],
+    "base": {
+      "hp": 44,
+      "atk": 70,
+      "def": 40,
+      "spd": 68
+    },
+    "catch": 163,
+    "xpYield": 58,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "tackle"
+      },
+      {
+        "lvl": 1,
+        "move": "sparkbite"
+      },
+      {
+        "lvl": 6,
+        "move": "howl"
+      },
+      {
+        "lvl": 11,
+        "move": "voltarc"
+      }
+    ],
+    "evolvesTo": "ionreign",
+    "evolvesAtLevel": 21,
+    "evolvesFrom": null,
+    "stage": 1,
+    "lineLength": 2,
+    "isFinal": false,
+    "resolution": 32,
+    "legacyShape": "beast",
+    "dexText": "A half-tame Spark-kin of the dead grid. It feeds on current the towns can barely spare, and asks for more."
+  },
+  "ionreign": {
+    "id": "ionreign",
+    "dex": 86,
+    "name": "Ionreign",
+    "types": [
+      "Spark",
+      "Ash"
+    ],
+    "base": {
+      "hp": 67,
+      "atk": 106,
+      "def": 60,
+      "spd": 102
+    },
+    "catch": 53,
+    "xpYield": 182,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "thunderclap"
+      },
+      {
+        "lvl": 1,
+        "move": "voltarc"
+      },
+      {
+        "lvl": 1,
+        "move": "guardup"
+      },
+      {
+        "lvl": 25,
+        "move": "scratch"
+      }
+    ],
+    "evolvesTo": null,
+    "evolvesAtLevel": null,
+    "evolvesFrom": "arcwisp",
+    "stage": 2,
+    "lineLength": 2,
+    "isFinal": true,
+    "resolution": 64,
+    "legacyShape": "beast",
+    "dexText": "The apex of the dead grid. It nests in dead junction boxes and wakes them humming."
+  },
+  "rubblemite": {
+    "id": "rubblemite",
+    "dex": 87,
+    "name": "Rubblemite",
+    "types": [
+      "Stone"
+    ],
+    "base": {
+      "hp": 46,
+      "atk": 62,
+      "def": 43,
+      "spd": 63
+    },
+    "catch": 170,
+    "xpYield": 57,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "scratch"
+      },
+      {
+        "lvl": 1,
+        "move": "rocktoss"
+      },
+      {
+        "lvl": 5,
+        "move": "howl"
+      },
+      {
+        "lvl": 12,
+        "move": "boulderslam"
+      }
+    ],
+    "evolvesTo": "ferrotitan",
+    "evolvesAtLevel": 21,
+    "evolvesFrom": null,
+    "stage": 1,
+    "lineLength": 2,
+    "isFinal": false,
+    "resolution": 32,
+    "legacyShape": "golem",
+    "dexText": "A wary Stone-kin of the quarry pans. It sleeps as a heap of rubble; step over one at your peril."
+  },
+  "ferrotitan": {
+    "id": "ferrotitan",
+    "dex": 88,
+    "name": "Ferrotitan",
+    "types": [
+      "Stone"
+    ],
+    "base": {
+      "hp": 73,
+      "atk": 98,
+      "def": 68,
+      "spd": 100
+    },
+    "catch": 49,
+    "xpYield": 193,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "boulderslam"
+      },
+      {
+        "lvl": 1,
+        "move": "rocktoss"
+      },
+      {
+        "lvl": 1,
+        "move": "focus"
+      },
+      {
+        "lvl": 23,
+        "move": "boulderslam"
+      }
+    ],
+    "evolvesTo": null,
+    "evolvesAtLevel": null,
+    "evolvesFrom": "rubblemite",
+    "stage": 2,
+    "lineLength": 2,
+    "isFinal": true,
+    "resolution": 64,
+    "legacyShape": "golem",
+    "dexText": "The apex of the quarry pans. Its hide is scavenged rebar and set stone, and it rattles a warning."
+  },
+  "surfmane": {
+    "id": "surfmane",
+    "dex": 89,
+    "name": "Surfmane",
+    "types": [
+      "Tide"
+    ],
+    "base": {
+      "hp": 72,
+      "atk": 99,
+      "def": 63,
+      "spd": 60
+    },
+    "catch": 95,
+    "xpYield": 113,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "tackle"
+      },
+      {
+        "lvl": 1,
+        "move": "waterjet"
+      },
+      {
+        "lvl": 7,
+        "move": "glare"
+      },
+      {
+        "lvl": 13,
+        "move": "tidalcrash"
+      },
+      {
+        "lvl": 20,
+        "move": "undertow"
+      }
+    ],
+    "evolvesTo": null,
+    "evolvesAtLevel": null,
+    "evolvesFrom": null,
+    "stage": 1,
+    "lineLength": 1,
+    "isFinal": false,
+    "resolution": 32,
+    "legacyShape": "blob",
+    "dexText": "The full-grown warden of the drowned coast. It cups a little clear water in its body for the thirsty."
+  },
+  "zephpip": {
+    "id": "zephpip",
+    "dex": 90,
+    "name": "Zephpip",
+    "types": [
+      "Gale"
+    ],
+    "base": {
+      "hp": 49,
+      "atk": 49,
+      "def": 48,
+      "spd": 46
+    },
+    "catch": 152,
+    "xpYield": 54,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "tackle"
+      },
+      {
+        "lvl": 1,
+        "move": "galeslash"
+      },
+      {
+        "lvl": 7,
+        "move": "howl"
+      },
+      {
+        "lvl": 12,
+        "move": "windcutter"
+      }
+    ],
+    "evolvesTo": "kitejaw",
+    "evolvesAtLevel": 15,
+    "evolvesFrom": null,
+    "stage": 1,
+    "lineLength": 3,
+    "isFinal": false,
+    "resolution": 32,
+    "legacyShape": "bird",
+    "dexText": "A soft-bodied Gale-kin of the ash-thermals. It reads the ash-thermals the way old pilots read cloud."
+  },
+  "kitejaw": {
+    "id": "kitejaw",
+    "dex": 91,
+    "name": "Kitejaw",
+    "types": [
+      "Gale"
+    ],
+    "base": {
+      "hp": 80,
+      "atk": 80,
+      "def": 78,
+      "spd": 75
+    },
+    "catch": 83,
+    "xpYield": 125,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "galeslash"
+      },
+      {
+        "lvl": 1,
+        "move": "windcutter"
+      },
+      {
+        "lvl": 1,
+        "move": "focus"
+      },
+      {
+        "lvl": 20,
+        "move": "cyclone"
+      }
+    ],
+    "evolvesTo": "gustarch",
+    "evolvesAtLevel": 30,
+    "evolvesFrom": "zephpip",
+    "stage": 2,
+    "lineLength": 3,
+    "isFinal": false,
+    "resolution": 32,
+    "legacyShape": "bird",
+    "dexText": "Grown bolder along the ash-thermals. Its cry is the first warning the low towns get of a coming front."
+  },
+  "gustarch": {
+    "id": "gustarch",
+    "dex": 92,
+    "name": "Gustarch",
+    "types": [
+      "Gale"
+    ],
+    "base": {
+      "hp": 91,
+      "atk": 91,
+      "def": 89,
+      "spd": 85
+    },
+    "catch": 40,
+    "xpYield": 181,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "cyclone"
+      },
+      {
+        "lvl": 1,
+        "move": "windcutter"
+      },
+      {
+        "lvl": 1,
+        "move": "glare"
+      },
+      {
+        "lvl": 33,
+        "move": "cyclone"
+      }
+    ],
+    "evolvesTo": null,
+    "evolvesAtLevel": null,
+    "evolvesFrom": "kitejaw",
+    "stage": 3,
+    "lineLength": 3,
+    "isFinal": true,
+    "resolution": 64,
+    "legacyShape": "bird",
+    "dexText": "The elder form of the ash-thermals. It rides winds it cannot steer and seems forever surprised by them."
+  },
+  "magmalet": {
+    "id": "magmalet",
+    "dex": 93,
+    "name": "Magmalet",
+    "types": [
+      "Ember"
+    ],
+    "base": {
+      "hp": 41,
+      "atk": 64,
+      "def": 37,
+      "spd": 62
+    },
+    "catch": 181,
+    "xpYield": 55,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "scratch"
+      },
+      {
+        "lvl": 1,
+        "move": "emberspit"
+      },
+      {
+        "lvl": 6,
+        "move": "guardup"
+      },
+      {
+        "lvl": 11,
+        "move": "cinderlash"
+      }
+    ],
+    "evolvesTo": "kindlecrag",
+    "evolvesAtLevel": 23,
+    "evolvesFrom": null,
+    "stage": 1,
+    "lineLength": 3,
+    "isFinal": false,
+    "resolution": 32,
+    "legacyShape": "beast",
+    "dexText": "A quick Ember-kin of the burn-lines. Wardens read its glow to judge how close it will let them come."
+  },
+  "kindlecrag": {
+    "id": "kindlecrag",
+    "dex": 94,
+    "name": "Kindlecrag",
+    "types": [
+      "Ember"
+    ],
+    "base": {
+      "hp": 62,
+      "atk": 97,
+      "def": 55,
+      "spd": 94
+    },
+    "catch": 84,
+    "xpYield": 127,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "emberspit"
+      },
+      {
+        "lvl": 1,
+        "move": "cinderlash"
+      },
+      {
+        "lvl": 1,
+        "move": "howl"
+      },
+      {
+        "lvl": 26,
+        "move": "magmaburst"
+      }
+    ],
+    "evolvesTo": "scaldtitan",
+    "evolvesAtLevel": 37,
+    "evolvesFrom": "magmalet",
+    "stage": 2,
+    "lineLength": 3,
+    "isFinal": false,
+    "resolution": 32,
+    "legacyShape": "beast",
+    "dexText": "Grown bolder along the burn-lines. Its coals bank low until it is cornered, then flare white."
+  },
+  "scaldtitan": {
+    "id": "scaldtitan",
+    "dex": 95,
+    "name": "Scaldtitan",
+    "types": [
+      "Ember"
+    ],
+    "base": {
+      "hp": 71,
+      "atk": 112,
+      "def": 64,
+      "spd": 109
+    },
+    "catch": 48,
+    "xpYield": 196,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "magmaburst"
+      },
+      {
+        "lvl": 1,
+        "move": "cinderlash"
+      },
+      {
+        "lvl": 1,
+        "move": "guardup"
+      },
+      {
+        "lvl": 39,
+        "move": "magmaburst"
+      }
+    ],
+    "evolvesTo": null,
+    "evolvesAtLevel": null,
+    "evolvesFrom": "kindlecrag",
+    "stage": 3,
+    "lineLength": 3,
+    "isFinal": true,
+    "resolution": 64,
+    "legacyShape": "beast",
+    "dexText": "The full-grown warden of the burn-lines. Rain hisses off its hide before it ever touches skin."
+  },
+  "pallreign": {
+    "id": "pallreign",
+    "dex": 96,
+    "name": "Pallreign",
+    "types": [
+      "Umbra",
+      "Ash"
+    ],
+    "base": {
+      "hp": 64,
+      "atk": 86,
+      "def": 59,
+      "spd": 87
+    },
+    "catch": 127,
+    "xpYield": 122,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "scratch"
+      },
+      {
+        "lvl": 1,
+        "move": "hex"
+      },
+      {
+        "lvl": 5,
+        "move": "shadowveil"
+      },
+      {
+        "lvl": 12,
+        "move": "umbralbite"
+      },
+      {
+        "lvl": 20,
+        "move": "nightfall"
+      },
+      {
+        "lvl": 16,
+        "move": "tackle"
+      }
+    ],
+    "evolvesTo": null,
+    "evolvesAtLevel": null,
+    "evolvesFrom": null,
+    "stage": 1,
+    "lineLength": 1,
+    "isFinal": false,
+    "resolution": 32,
+    "legacyShape": "serpent",
+    "dexText": "The full-grown warden of the fog. It keeps the sealed places company and lets nothing living near."
+  },
+  "flintchit": {
+    "id": "flintchit",
+    "dex": 97,
+    "name": "Flintchit",
+    "types": [
+      "Stone"
+    ],
+    "base": {
+      "hp": 53,
+      "atk": 73,
+      "def": 47,
+      "spd": 44
+    },
+    "catch": 164,
+    "xpYield": 57,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "scratch"
+      },
+      {
+        "lvl": 1,
+        "move": "rocktoss"
+      },
+      {
+        "lvl": 7,
+        "move": "glare"
+      },
+      {
+        "lvl": 13,
+        "move": "boulderslam"
+      }
+    ],
+    "evolvesTo": "screemane",
+    "evolvesAtLevel": 26,
+    "evolvesFrom": null,
+    "stage": 1,
+    "lineLength": 2,
+    "isFinal": false,
+    "resolution": 32,
+    "legacyShape": "mound",
+    "dexText": "A half-tame Stone-kin of the quarry pans. It sleeps as a heap of rubble; step over one at your peril."
+  },
+  "screemane": {
+    "id": "screemane",
+    "dex": 98,
+    "name": "Screemane",
+    "types": [
+      "Stone"
+    ],
+    "base": {
+      "hp": 83,
+      "atk": 113,
+      "def": 73,
+      "spd": 69
+    },
+    "catch": 42,
+    "xpYield": 180,
+    "learnset": [
+      {
+        "lvl": 1,
+        "move": "boulderslam"
+      },
+      {
+        "lvl": 1,
+        "move": "rocktoss"
+      },
+      {
+        "lvl": 1,
+        "move": "guardup"
+      },
+      {
+        "lvl": 30,
+        "move": "boulderslam"
+      }
+    ],
+    "evolvesTo": null,
+    "evolvesAtLevel": null,
+    "evolvesFrom": "flintchit",
+    "stage": 2,
+    "lineLength": 2,
+    "isFinal": true,
+    "resolution": 64,
+    "legacyShape": "mound",
+    "dexText": "The elder form of the quarry pans. It sleeps as a heap of rubble; step over one at your peril."
+  }
+}
