@@ -1,0 +1,14 @@
+{
+  "name": "Ashvale — Act 1: Roots in Ash",
+  "short_name": "Ashvale",
+  "description": "A pixel-art creature-collector RPG. Bond Wyldkin, earn Sigils, and walk south toward the reactor.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b0906",
+  "theme_color": "#c9662f",
+  "orientation": "landscape",
+  "icons": [
+    { "src": "icons/icon.svg",          "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icons/icon-maskable.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}

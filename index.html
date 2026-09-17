@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ashvale — Act 1: Roots in Ash</title>
+  <meta name="description" content="A pixel-art creature-collector RPG. Bond Wyldkin, earn Sigils, and walk south toward the reactor. Runs in any browser — no install needed.">
+  <meta name="theme-color" content="#c9662f">
+
+  <!-- Open Graph / social unfurl -->
+  <meta property="og:type"        content="website">
+  <meta property="og:title"       content="Ashvale — Act 1: Roots in Ash">
+  <meta property="og:description" content="A pixel-art creature-collector RPG. Bond Wyldkin, earn Sigils, and walk south toward the reactor.">
+  <meta name="twitter:card"        content="summary">
+  <meta name="twitter:title"       content="Ashvale — Act 1: Roots in Ash">
+  <meta name="twitter:description" content="Bond Wyldkin. Earn Sigils. Walk south.">
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%230b0906' rx='6'/><circle cx='16' cy='16' r='11' fill='%23c9662f'/><text x='16' y='21' font-family='monospace' font-size='14' font-weight='bold' fill='%23e8d8b0' text-anchor='middle'>A</text></svg>">
+
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="stage">
+    <canvas id="game"></canvas>
+    <div id="hint">
+      <b>Keyboard:</b> Arrows/WASD move · Z confirm · X back · C menu · Shift run · M mute<br>
+      <b>Mouse/touch:</b> tap a direction · tap center to confirm · right-click = back · drag to move · tap ☰ for menu<br>
+      <b>Gamepad:</b> D-pad/L-stick move · A confirm · B back · Start menu · L1/R1 run<br>
+      <b>Tip:</b> press Z facing crates, signs, and markers — some hide supplies.
+    </div>
+  </div>
+
+  <!-- Engine -->
+  <script src="js/engine/core.js"></script>
+  <script src="js/engine/input.js"></script>
+  <script src="js/engine/gfx.js"></script>
+  <script src="js/engine/state.js"></script>
+  <script src="js/engine/save.js"></script>
+  <script src="js/engine/audio.js"></script>
+  <script src="js/engine/settings.js"></script>
+
+  <!-- Data -->
+  <script src="js/data/types.js"></script>
+  <script src="js/data/moves.js"></script>
+  <script src="js/data/wyldkin.js"></script>
+  <script src="js/data/wyldkin_gen.js"></script>
+  <script src="js/data/sprites.js"></script>
+  <script src="js/data/sprites_gen.js"></script>
+  <script src="js/data/items.js"></script>
+  <script src="js/data/maps.js"></script>
+  <script src="js/data/quests.js"></script>
+
+  <!-- Game logic -->
+  <script src="js/game/wyldkin.js"></script>
+  <script src="js/game/battle.js"></script>
+
+  <!-- Scenes -->
+  <script src="js/scenes/dialogue.js"></script>
+  <script src="js/scenes/world.js"></script>
+  <script src="js/scenes/menu.js"></script>
+  <script src="js/scenes/shop.js"></script>
+  <script src="js/scenes/settings.js"></script>
+  <script src="js/scenes/story.js"></script>
+  <script src="js/scenes/credits.js"></script>
+  <script src="js/scenes/title.js"></script>
+
+  <!-- Boot -->
+  <script src="js/main.js"></script>
+
+  <!-- PWA service worker — registers only over HTTPS / localhost (silent on file://) -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('sw.js').catch(function () {});
+      });
+    }
+  </script>
+</body>
+</html>

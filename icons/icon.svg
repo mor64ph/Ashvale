@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
+  <rect width="192" height="192" fill="#0b0906" rx="32"/>
+  <radialGradient id="e" cx="50%" cy="44%" r="55%">
+    <stop offset="0%" stop-color="#f0b870"/>
+    <stop offset="48%" stop-color="#c9662f"/>
+    <stop offset="100%" stop-color="#0b0906"/>
+  </radialGradient>
+  <circle cx="96" cy="96" r="80" fill="url(#e)"/>
+  <text x="96" y="104" font-family="'Courier New',monospace" font-size="96" font-weight="bold"
+        fill="#e8d8b0" text-anchor="middle" dominant-baseline="middle">A</text>
+</svg>

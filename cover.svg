@@ -1,0 +1,203 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 630 500" width="630" height="500">
+  <defs>
+    <radialGradient id="emberGlow" cx="50%" cy="100%" r="75%">
+      <stop offset="0%"   stop-color="#c9662f" stop-opacity="0.65"/>
+      <stop offset="45%"  stop-color="#7a2c10" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#0b0906" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="creatureAura" cx="50%" cy="50%" r="50%">
+      <stop offset="0%"   stop-color="#c9662f" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#0b0906" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="vignette" cx="50%" cy="50%" r="70%">
+      <stop offset="0%"   stop-color="#0b0906" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#0b0906" stop-opacity="0.7"/>
+    </radialGradient>
+    <linearGradient id="titleGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%"   stop-color="#f0e4c0"/>
+      <stop offset="100%" stop-color="#c9a050"/>
+    </linearGradient>
+    <filter id="titleGlow" x="-15%" y="-30%" width="130%" height="160%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="5" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="softGlow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="7" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="tinyGlow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="3" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <clipPath id="frame"><rect width="630" height="500"/></clipPath>
+  </defs>
+
+  <g clip-path="url(#frame)">
+
+    <!-- Background -->
+    <rect width="630" height="500" fill="#0b0906"/>
+
+    <!-- Ember horizon glow -->
+    <rect width="630" height="500" fill="url(#emberGlow)"/>
+
+    <!-- Stars / distant ash motes -->
+    <circle cx="42"  cy="28"  r="1"   fill="#e8d8b0" opacity="0.45"/>
+    <circle cx="118" cy="52"  r="1"   fill="#e8d8b0" opacity="0.30"/>
+    <circle cx="198" cy="20"  r="1.5" fill="#e8d8b0" opacity="0.50"/>
+    <circle cx="276" cy="42"  r="1"   fill="#e8d8b0" opacity="0.28"/>
+    <circle cx="368" cy="16"  r="1"   fill="#e8d8b0" opacity="0.40"/>
+    <circle cx="448" cy="36"  r="1.5" fill="#e8d8b0" opacity="0.35"/>
+    <circle cx="518" cy="22"  r="1"   fill="#e8d8b0" opacity="0.45"/>
+    <circle cx="588" cy="48"  r="1"   fill="#e8d8b0" opacity="0.30"/>
+    <circle cx="78"  cy="78"  r="1"   fill="#c9662f" opacity="0.55"/>
+    <circle cx="163" cy="92"  r="1"   fill="#e8d8b0" opacity="0.25"/>
+    <circle cx="398" cy="68"  r="1"   fill="#c9662f" opacity="0.42"/>
+    <circle cx="558" cy="82"  r="1"   fill="#e8d8b0" opacity="0.30"/>
+    <circle cx="28"  cy="108" r="1"   fill="#e8d8b0" opacity="0.20"/>
+    <circle cx="488" cy="98"  r="1.5" fill="#c9662f" opacity="0.38"/>
+    <circle cx="20"  cy="54"  r="1"   fill="#c9662f" opacity="0.32"/>
+    <circle cx="608" cy="32"  r="1"   fill="#e8d8b0" opacity="0.25"/>
+    <circle cx="338" cy="58"  r="1"   fill="#e8d8b0" opacity="0.22"/>
+    <circle cx="620" cy="110" r="1"   fill="#c9662f" opacity="0.30"/>
+    <circle cx="10"  cy="148" r="1"   fill="#e8d8b0" opacity="0.18"/>
+
+    <!-- Creature aura -->
+    <ellipse cx="315" cy="298" rx="195" ry="145" fill="url(#creatureAura)"/>
+
+    <!-- ── MOTH (ELARI) ── -->
+    <!-- Upper left wing -->
+    <path d="M 310,288 C 278,274 216,256 152,230
+             C 173,250 208,265 250,278
+             C 277,285 298,288 310,288 Z"
+          fill="#c9662f" opacity="0.88"/>
+    <!-- Upper left wing inner vein highlight -->
+    <path d="M 308,285 C 280,271 226,254 182,234
+             C 198,250 226,262 260,273
+             C 281,280 300,284 308,285 Z"
+          fill="#e8a060" opacity="0.32"/>
+    <!-- Upper right wing -->
+    <path d="M 320,288 C 352,274 414,256 478,230
+             C 457,250 422,265 380,278
+             C 353,285 332,288 320,288 Z"
+          fill="#c9662f" opacity="0.88"/>
+    <!-- Upper right wing inner vein highlight -->
+    <path d="M 322,285 C 350,271 404,254 448,234
+             C 432,250 404,262 370,273
+             C 349,280 330,284 322,285 Z"
+          fill="#e8a060" opacity="0.32"/>
+    <!-- Lower left wing -->
+    <path d="M 310,314 C 284,308 250,322 220,348
+             C 236,364 268,353 288,336
+             C 300,325 308,317 310,314 Z"
+          fill="#7a2c10" opacity="0.92"/>
+    <!-- Lower right wing -->
+    <path d="M 320,314 C 346,308 380,322 410,348
+             C 394,364 362,353 342,336
+             C 330,325 322,317 320,314 Z"
+          fill="#7a2c10" opacity="0.92"/>
+
+    <!-- Body glow -->
+    <ellipse cx="315" cy="305" rx="16" ry="36" fill="#c9662f" opacity="0.28" filter="url(#softGlow)"/>
+    <!-- Body -->
+    <ellipse cx="315" cy="306" rx="7"  ry="31" fill="#e8d8b0"/>
+    <!-- Body centre stripe -->
+    <ellipse cx="315" cy="308" rx="3"  ry="24" fill="#c9a050" opacity="0.45"/>
+    <!-- Head -->
+    <circle  cx="315" cy="273" r="9"            fill="#e8d8b0"/>
+    <!-- Eyes -->
+    <circle  cx="311" cy="271" r="2"            fill="#130f0b"/>
+    <circle  cx="319" cy="271" r="2"            fill="#130f0b"/>
+    <circle  cx="311" cy="271" r="1"            fill="#c9662f" opacity="0.85"/>
+    <circle  cx="319" cy="271" r="1"            fill="#c9662f" opacity="0.85"/>
+
+    <!-- Antennae -->
+    <path d="M 312,266 Q 290,246 268,228" stroke="#e8d8b0" stroke-width="1.5" fill="none" opacity="0.9"/>
+    <path d="M 318,266 Q 340,246 362,228" stroke="#e8d8b0" stroke-width="1.5" fill="none" opacity="0.9"/>
+    <!-- Ember antenna tips -->
+    <circle cx="268" cy="228" r="5"   fill="#c9662f" opacity="0.85" filter="url(#tinyGlow)"/>
+    <circle cx="268" cy="228" r="2.5" fill="#e8b070"/>
+    <circle cx="362" cy="228" r="5"   fill="#c9662f" opacity="0.85" filter="url(#tinyGlow)"/>
+    <circle cx="362" cy="228" r="2.5" fill="#e8b070"/>
+
+    <!-- Wing-tip ember dots -->
+    <circle cx="153" cy="230" r="2.5" fill="#e8a060" opacity="0.65"/>
+    <circle cx="478" cy="230" r="2.5" fill="#e8a060" opacity="0.65"/>
+    <!-- ── END MOTH ── -->
+
+    <!-- Floating mid-air motes -->
+    <circle cx="128" cy="268" r="1.5" fill="#c9662f" opacity="0.50"/>
+    <circle cx="502" cy="252" r="1"   fill="#c9662f" opacity="0.42"/>
+    <circle cx="86"  cy="302" r="1"   fill="#e8d8b0" opacity="0.28"/>
+    <circle cx="542" cy="312" r="1.5" fill="#c9662f" opacity="0.36"/>
+    <circle cx="174" cy="344" r="1"   fill="#c9662f" opacity="0.40"/>
+    <circle cx="466" cy="342" r="1"   fill="#c9662f" opacity="0.35"/>
+    <circle cx="58"  cy="250" r="1"   fill="#c9662f" opacity="0.25"/>
+    <circle cx="575" cy="270" r="1"   fill="#c9662f" opacity="0.28"/>
+
+    <!-- ── TITLE ── -->
+    <!-- Glow layer -->
+    <text x="315" y="138"
+          font-family="'Courier New', Courier, monospace"
+          font-size="84" font-weight="bold"
+          fill="#c9662f" opacity="0.45"
+          text-anchor="middle" letter-spacing="14"
+          filter="url(#titleGlow)">ASHVALE</text>
+    <!-- Main title -->
+    <text x="315" y="138"
+          font-family="'Courier New', Courier, monospace"
+          font-size="84" font-weight="bold"
+          fill="url(#titleGrad)"
+          text-anchor="middle" letter-spacing="14">ASHVALE</text>
+
+    <!-- Ember rule -->
+    <rect x="132" y="152" width="366" height="2" fill="#c9662f" opacity="0.80"/>
+    <rect x="132" y="149" width="2"   height="8" fill="#c9662f" opacity="0.80"/>
+    <rect x="496" y="149" width="2"   height="8" fill="#c9662f" opacity="0.80"/>
+
+    <!-- Subtitle -->
+    <text x="315" y="176"
+          font-family="'Courier New', Courier, monospace"
+          font-size="15" fill="#c9662f"
+          text-anchor="middle" letter-spacing="4">ACT ONE -- ROOTS IN ASH</text>
+
+    <!-- Tagline -->
+    <text x="315" y="200"
+          font-family="'Courier New', Courier, monospace"
+          font-size="10" fill="#e8d8b0" opacity="0.45"
+          text-anchor="middle" letter-spacing="1.5">Bond Wyldkin. Earn Sigils. Walk south.</text>
+
+    <!-- ── CITY SILHOUETTE ── -->
+    <!-- Back buildings (slightly lighter, behind) -->
+    <path d="M 0,418 L 38,418 L 38,396 L 54,396 L 54,406 L 78,406 L 78,400 L 98,400 L 98,410
+             L 138,410 L 154,396 L 168,396 L 174,410 L 208,410 L 208,418 L 248,418
+             L 260,402 L 278,402 L 286,418 L 348,418 L 363,400 L 388,400 L 396,418
+             L 438,418 L 444,407 L 458,407 L 466,418 L 508,418 L 520,404 L 538,404
+             L 546,418 L 588,418 L 598,409 L 612,409 L 622,418 L 630,418 L 630,500 L 0,500 Z"
+          fill="#100c09" opacity="0.65"/>
+    <!-- Foreground buildings (darkest) -->
+    <path d="M 0,500 L 0,400 L 59,400 L 74,368 L 113,368 L 128,400 L 236,400
+             L 256,350 L 276,400 L 418,400 L 438,374 L 492,374 L 507,400
+             L 530,382 L 545,382 L 552,358 L 566,358 L 572,382 L 592,382
+             L 602,394 L 622,394 L 630,400 L 630,500 Z"
+          fill="#080604"/>
+
+    <!-- Lit windows -->
+    <rect x="64"  y="376" width="4" height="4" fill="#c9662f" opacity="0.60"/>
+    <rect x="74"  y="376" width="4" height="4" fill="#c9662f" opacity="0.38"/>
+    <rect x="64"  y="388" width="4" height="4" fill="#c9662f" opacity="0.28"/>
+    <rect x="240" y="358" width="4" height="4" fill="#c9662f" opacity="0.55"/>
+    <rect x="248" y="358" width="4" height="4" fill="#c9662f" opacity="0.70"/>
+    <rect x="240" y="370" width="4" height="4" fill="#c9662f" opacity="0.32"/>
+    <rect x="554" y="366" width="4" height="4" fill="#c9662f" opacity="0.62"/>
+    <rect x="558" y="374" width="4" height="4" fill="#c9662f" opacity="0.40"/>
+    <rect x="442" y="382" width="3" height="3" fill="#c9662f" opacity="0.50"/>
+    <rect x="450" y="382" width="3" height="3" fill="#c9662f" opacity="0.32"/>
+
+    <!-- Horizon ember line -->
+    <rect x="0" y="399" width="630" height="2" fill="#c9662f" opacity="0.18"/>
+
+    <!-- Vignette border -->
+    <rect width="630" height="500" fill="url(#vignette)"/>
+
+  </g>
+</svg>
