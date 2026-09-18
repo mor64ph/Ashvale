@@ -162,6 +162,7 @@ rule-conformant — and all were obvious once rendered and zoomed:
    were given genuinely different *topology* — spurs breaking the outline, an
    undercut base, a lifted plate, a notched mouth.
 
-Neither was caught by the validators, and neither could be — they are rule-
-conformant. This is the part that needs an eye, which is the argument for an
-artist rather than more rules.
+Faults 1-3 were not caught by the validators and could not be: all three are
+rule-conformant. This is the part that needs an eye, which is the argument for
+an artist rather than more rules. Fault 4 is the opposite lesson — the
+validator caught it precisely *because* the rule was mechanical.
