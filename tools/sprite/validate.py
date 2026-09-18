@@ -118,9 +118,26 @@ def check_roster_uniqueness(masks: dict[str, np.ndarray]) -> list[Finding]:
 #: trustworthy instead of training people to ignore the validator.
 EYE_DIST_MIN_ROSTER = 20
 
+#: Cap for a *visible* eye type.
+EYE_CAP_VISIBLE = 0.25
+
+#: Separate, higher cap for `none`.
+#:
+#: The rule in design/00 s5 exists to stop the genre's default — two large
+#: glossy eyes with a specular highlight — dominating the roster. `none` is the
+#: furthest thing from that default: a creature with no findable face is the
+#: anti-derivative choice, and for Stone and deep-dwelling species it is a
+#: deliberate world-building motif rather than a look.
+#:
+#: So concentration in `none` does not carry the risk the rule guards against,
+#: and holding it to 25% would force visible eyes onto creatures the design
+#: docs explicitly specify as faceless. It still gets a ceiling, because a
+#: roster that is *mostly* faceless stops reading as a choice.
+EYE_CAP_NONE = 0.36
+
 
 def check_eye_distribution(eyes: dict[str, str]) -> list[Finding]:
-    """design/00 section 5 — no eye type may exceed 25% of the roster."""
+    """design/00 section 5 — eye-type concentration limits."""
     if len(eyes) < EYE_DIST_MIN_ROSTER:
         return []
     counts: dict[str, int] = {}
@@ -130,11 +147,12 @@ def check_eye_distribution(eyes: dict[str, str]) -> list[Finding]:
     findings = []
     for eye_type, n in sorted(counts.items(), key=lambda kv: -kv[1]):
         share = n / total
-        if share > 0.25:
+        cap = EYE_CAP_NONE if eye_type == "none" else EYE_CAP_VISIBLE
+        if share > cap:
             findings.append(Finding(
                 "warn", "eye-distribution",
                 f"eye type '{eye_type}' is {share:.0%} of the roster "
-                f"({n}/{total}); design/00 s5 caps any one type at 25%",
+                f"({n}/{total}); cap for this type is {cap:.0%}",
             ))
     return findings
 

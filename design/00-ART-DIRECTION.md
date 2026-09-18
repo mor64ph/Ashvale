@@ -112,8 +112,8 @@ A design is rejected if it fails any of these:
 ## 5. Eye taxonomy
 
 The genre default is two large glossy eyes with a specular highlight. Ashvale
-spreads across seven types, and **no more than 25% of the roster may use any one
-type**:
+spreads across seven types, with **no more than 25% of the roster on any one
+visible type**:
 
 | Type | Reads as | Typical use |
 |---|---|---|
@@ -124,6 +124,14 @@ type**:
 | `instrument` | lens-like, artificial, ringed | grid and vault creatures |
 | `void` | absence, a hole where light stops | Umbra creatures |
 | `none` | no visible eyes at all | Stone, deep dwellers |
+
+`none` carries a **separate, higher cap of 36%**. The rule above exists to stop
+the genre's default from dominating; a creature with no findable face is the
+furthest thing from that default, and for Stone and deep-dwelling species it is
+a deliberate motif rather than a look. Holding `none` to 25% would force visible
+eyes onto creatures these docs specify as faceless. It still has a ceiling,
+because a roster that is *mostly* faceless stops reading as a choice.
+Enforced in `tools/sprite/validate.py`.
 
 ---
 

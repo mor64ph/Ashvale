@@ -122,12 +122,27 @@ same way the validator measures it.
 
 | Line | Creatures | State |
 |---|---|---|
-| L1 Ember (Cindermouse → Emberat → Infernat) | 3 | structural pass done |
-| remaining 97 | — | not started |
+| All 20 three-stage lines | 60 | authored, validated |
+| All 11 two-stage lines | 22 | authored, validated |
+| Standalones incl. 3 elites | 17 | authored, validated |
+| Corium (128×128) | 1 | authored, validated |
+| **Total** | **100** | **65 at 32px, 34 at 64px, 1 at 128px** |
 
-### Two aesthetic faults found by actually zooming in
+Measured across the finished roster: **zero silhouette collisions** over 4,950
+pairs, **zero** evolution stages failing the break test across 31 lines, and eye
+types within their caps (`none` 31%, `ember` 18%, `instrument`/`compound` 13%,
+`void`/`slit` 10%, `occluded` 5%).
 
-Worth recording, because both were invisible in a thumbnail and obvious at 6×:
+The enabler was `tools/sprite/plans.py` — 16 parameterised body plans
+(quadruped, serpentine, avian, columnar, arch, aperture, twin-fused, suspended,
+bulwark, radiant, stacked-vanes, chain-segments, opened-panels, mound, bloom,
+wisp). Authoring L1 by hand cost ~50 lines per creature; with plans a creature
+is its own silhouette in a handful of parameters plus its signature feature.
+
+### Faults found by actually looking at the output
+
+Worth recording, because none were invisible to the validators — all were
+rule-conformant — and all were obvious once rendered and zoomed:
 
 1. **Emissive cracks were full-width bands.** Three ~3px bands spanning
    Infernat's whole body read as bright *ribs* and flattened it into stripes.
@@ -135,6 +150,17 @@ Worth recording, because both were invisible in a thumbnail and obvious at 6×:
    quite meet.
 2. **Cindermouse's spine accent crossed its skull**, reading as a highlight
    smeared over the face. Pulled back behind the head.
+3. **Duskmaw and Ferrotitan were destroyed by their own `subtract` calls.**
+   Carving out a large central region severed the remaining forms from each
+   other, so both read as scattered debris rather than as one creature. The
+   lesson generalises: *transparency is a value change, not a hole in the
+   silhouette*. Duskmaw's mid-body is now thinned rather than removed, and
+   Ferrotitan reads as hollow through the natural gaps between its bars.
+4. **Scale-invariant comparison forces topology, not proportion.** Because
+   `normalise()` crops and rescales, making a creature bigger or narrower
+   changes nothing. The Stone mound line and Ashkit line both failed until they
+   were given genuinely different *topology* — spurs breaking the outline, an
+   undercut base, a lifted plate, a notched mouth.
 
 Neither was caught by the validators, and neither could be — they are rule-
 conformant. This is the part that needs an eye, which is the argument for an
