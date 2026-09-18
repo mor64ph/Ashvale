@@ -372,10 +372,18 @@ public partial class BattleScene : Node2D
             foreach (var level in _active.GainXp(xp)) Say($"{_active.DisplayName} grew to level {level}!");
             Say($"{_active.DisplayName} gained {xp} XP.");
 
-            if (_active.PendingEvolution() is { } into)
+            // Evolution can chain: a single battle may grant enough levels to
+            // clear two thresholds, so keep going until none is pending. The
+            // guard is belt-and-braces against a cyclic evolvesTo in the data.
+            var hops = 0;
+            while (_active.PendingEvolution() is { } into && hops++ < 5)
             {
-                var name = GameData.GetSpecies(into).Name;
-                Say($"{_active.DisplayName} is changing... into {name}!");
+                var wasNamed = _active.Nickname is not null;
+                var before = _active.DisplayName;
+                State.Evolve(_active, into);
+                Say(wasNamed
+                    ? $"{before} is changing... and is now a {_active.Species.Name}!"
+                    : $"{before} is changing... into {_active.Species.Name}!");
             }
 
             // Next foe, if the trainer has one.

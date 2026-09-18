@@ -120,7 +120,7 @@ public sealed class ItemDef
 {
     [JsonPropertyName("name")] public string Name { get; set; } = "";
 
-    /// <summary>"heal" | "revive" | "capture".</summary>
+    /// <summary>"heal" | "revive" | "capture" | "tm".</summary>
     [JsonPropertyName("kind")] public string Kind { get; set; } = "heal";
 
     /// <summary>HP restored (heal) or fraction of max HP (revive).</summary>
@@ -129,8 +129,27 @@ public sealed class ItemDef
     /// <summary>Multiplier applied to the bond formula (capture items).</summary>
     [JsonPropertyName("bonus")] public double Bonus { get; set; }
 
+    /// <summary>
+    /// The move a "tm" item teaches. The nine TMs were in the ported data from
+    /// the start but unreachable: nothing modelled this field, so the items
+    /// existed, cost Cinders and did nothing.
+    /// </summary>
+    [JsonPropertyName("move")] public string? Move { get; set; }
+
     [JsonPropertyName("price")] public int Price { get; set; }
     [JsonPropertyName("desc")] public string Desc { get; set; } = "";
+
+    [JsonIgnore] public bool IsTm => Kind == "tm";
+
+    /// <summary>Usable from the overworld menu, as opposed to only in battle.</summary>
+    [JsonIgnore] public bool UsableOutsideBattle => Kind is "heal" or "revive" or "tm";
+}
+
+/// <summary>A merchant's stock list. Prices come from the items themselves.</summary>
+public sealed class ShopDef
+{
+    [JsonPropertyName("name")] public string Name { get; set; } = "";
+    [JsonPropertyName("stock")] public List<string> Stock { get; set; } = new();
 }
 
 /// <summary>

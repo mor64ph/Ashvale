@@ -19,6 +19,7 @@ public static class GameData
     public static IReadOnlyDictionary<string, Move> Moves { get; private set; } = new Dictionary<string, Move>();
     public static IReadOnlyDictionary<string, ItemDef> Items { get; private set; } = new Dictionary<string, ItemDef>();
     public static IReadOnlyDictionary<string, Quest> Quests { get; private set; } = new Dictionary<string, Quest>();
+    public static IReadOnlyDictionary<string, ShopDef> Shops { get; private set; } = new Dictionary<string, ShopDef>();
     public static TypeTable Types { get; private set; } = new();
 
     public static IReadOnlyDictionary<string, World.MapData> Maps { get; private set; } = new Dictionary<string, World.MapData>();
@@ -42,6 +43,7 @@ public static class GameData
         Species = Read<Dictionary<string, Species>>("res://data/species.json");
         Items = Read<Dictionary<string, ItemDef>>("res://data/items.json");
         Quests = Read<Dictionary<string, Quest>>("res://data/quests.json");
+        Shops = Read<Dictionary<string, ShopDef>>("res://data/shops.json");
         Maps = Read<Dictionary<string, World.MapData>>("res://data/maps.json");
         TileDefs = Read<Dictionary<string, World.TileDef>>("res://data/tiledefs.json");
 
@@ -56,7 +58,8 @@ public static class GameData
         }
 
         GD.Print($"GameData loaded: {Species.Count} species, {Moves.Count} moves, " +
-                 $"{Items.Count} items, {Quests.Count} quests, {Types.Chart.Count} attacking types.");
+                 $"{Items.Count} items, {Quests.Count} quests, {Shops.Count} shops, " +
+                 $"{Types.Chart.Count} attacking types.");
     }
 
     private static T Read<T>(string resPath)
@@ -109,6 +112,35 @@ public static class GameData
         foreach (var (id, mv) in Moves)
             if (!Types.Colors.ContainsKey(mv.Type))
                 problems.Add($"move '{id}' uses unknown type '{mv.Type}'");
+
+        foreach (var (id, item) in Items)
+        {
+            if (item.Kind is not ("heal" or "revive" or "capture" or "tm"))
+                problems.Add($"item '{id}' has unrecognised kind '{item.Kind}'");
+
+            // A TM whose move does not exist is a dead purchase: the shop sells
+            // it, the bag holds it, and using it can only fail.
+            if (item.IsTm)
+            {
+                if (string.IsNullOrEmpty(item.Move))
+                    problems.Add($"TM '{id}' teaches no move");
+                else if (!Moves.ContainsKey(item.Move))
+                    problems.Add($"TM '{id}' teaches unknown move '{item.Move}'");
+            }
+        }
+
+        foreach (var (id, shop) in Shops)
+        {
+            if (shop.Stock.Count == 0)
+                problems.Add($"shop '{id}' has empty stock");
+            foreach (var itemId in shop.Stock)
+            {
+                if (!Items.ContainsKey(itemId))
+                    problems.Add($"shop '{id}' stocks unknown item '{itemId}'");
+                else if (Items[itemId].Price <= 0)
+                    problems.Add($"shop '{id}' stocks '{itemId}' which has no price");
+            }
+        }
 
         foreach (var (id, q) in Quests)
         {
@@ -185,6 +217,39 @@ public static class GameData
                                  $"'{destCh}' at ({warp.Tx},{warp.Ty})");
             }
 
+            // Talk actions reference beats, quests and shops by name. An
+            // unresolvable one is an inert NPC, which is exactly the failure
+            // that left Maren — and all three Act 1 progression gates — dead.
+            foreach (var npc in map.Npcs)
+            {
+                if (npc.TalkAction is not { } action) continue;
+                var where = $"map '{mapId}' npc '{npc.Id}'";
+                switch (action.Kind)
+                {
+                    case "beat":
+                        if (action.Beat is null)
+                            problems.Add($"{where} has a beat action with no beat name");
+                        else if (!World.StoryBeats.KnownBeats.Contains(action.Beat))
+                            problems.Add($"{where} runs unimplemented story beat '{action.Beat}'");
+                        break;
+                    case "quest":
+                        if (action.Quest is null || !Quests.ContainsKey(action.Quest))
+                            problems.Add($"{where} offers unknown quest '{action.Quest}'");
+                        break;
+                    case "shop":
+                        if (action.Shop is null || !Shops.ContainsKey(action.Shop))
+                            problems.Add($"{where} opens unknown shop '{action.Shop}'");
+                        break;
+                    case "heal":
+                        if (action.Pages is not { Count: > 0 })
+                            problems.Add($"{where} is a healer with no dialogue");
+                        break;
+                    default:
+                        problems.Add($"{where} has unrecognised talk action kind '{action.Kind}'");
+                        break;
+                }
+            }
+
             if (map.Encounters is { } enc)
             {
                 if (enc.Table.Count == 0)
@@ -223,6 +288,8 @@ public static class GameData
 
     public static ItemDef GetItem(string id) =>
         Items.TryGetValue(id, out var i) ? i : throw new KeyNotFoundException($"no item '{id}'");
+
+    public static ShopDef? FindShop(string id) => Shops.TryGetValue(id, out var s) ? s : null;
 
     public static Color TypeColor(string type) =>
         Types.Colors.TryGetValue(type, out var hex) ? new Color(hex) : Colors.White;

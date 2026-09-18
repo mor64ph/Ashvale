@@ -63,6 +63,35 @@ public sealed class NpcColors
     [JsonPropertyName("skin")] public string? Skin { get; set; }
 }
 
+/// <summary>
+/// What talking to an NPC does, when the legacy data expressed it as a live
+/// function rather than a list of lines. The porter classifies all 29 of them
+/// into these four kinds; see portNpcTalk in tools/port_data.js.
+/// </summary>
+public sealed class TalkAction
+{
+    /// <summary>"beat" | "quest" | "shop" | "heal".</summary>
+    [JsonPropertyName("kind")] public string Kind { get; set; } = "";
+
+    /// <summary>Named story beat, for kind "beat". See StoryBeats.Run().</summary>
+    [JsonPropertyName("beat")] public string? Beat { get; set; }
+
+    /// <summary>Which of several speakers share one beat, e.g. villager2.</summary>
+    [JsonPropertyName("arg")] public string? Arg { get; set; }
+
+    [JsonPropertyName("quest")] public string? Quest { get; set; }
+
+    [JsonPropertyName("shop")] public string? Shop { get; set; }
+    [JsonPropertyName("speaker")] public string? Speaker { get; set; }
+    [JsonPropertyName("line")] public string? Line { get; set; }
+
+    /// <summary>Said by a healer when the party needs no healing.</summary>
+    [JsonPropertyName("restedText")] public string? RestedText { get; set; }
+
+    /// <summary>Said while healing.</summary>
+    [JsonPropertyName("pages")] public List<string>? Pages { get; set; }
+}
+
 /// <summary>One member of a trainer's team.</summary>
 public sealed class TeamEntry
 {
@@ -99,6 +128,13 @@ public sealed class NpcData
     [JsonPropertyName("talk")] public List<string>? Talk { get; set; }
 
     [JsonIgnore] public bool HasTalk => Talk is { Count: > 0 };
+
+    /// <summary>
+    /// Set instead of <see cref="Talk"/> where the legacy dialogue was a live
+    /// function. Without this the 29 NPCs that used one — Maren, every quest
+    /// giver, all four shops, all four healers — ported inert.
+    /// </summary>
+    [JsonPropertyName("talkAction")] public TalkAction? TalkAction { get; set; }
 
     /// <summary>One-shot text, or a prop's description.</summary>
     [JsonPropertyName("text")] public string? Text { get; set; }

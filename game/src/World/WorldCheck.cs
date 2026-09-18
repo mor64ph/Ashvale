@@ -111,10 +111,62 @@ public static class WorldCheck
         return problems;
     }
 
+    /// <summary>
+    /// Every flag a warp or encounter table waits on must be grantable by
+    /// something, or the content behind it is unreachable no matter how the
+    /// player plays.
+    ///
+    /// This is the check that was missing when all three Act 1 gates
+    /// (leaveEmberreach, sigil1, sigil2) were granted only by npc.talk
+    /// closures the porter dropped: every map was individually walkable, so
+    /// the reachability pass above was perfectly happy, and the game could not
+    /// be finished.
+    ///
+    /// The grant sources are the declarative ones in map data plus the beats'
+    /// declared list — a beat that stops setting a flag it declares will not be
+    /// caught here, but a gate with no grant at all will.
+    /// </summary>
+    public static List<string> CheckProgressionGates()
+    {
+        var problems = new List<string>();
+
+        var granted = new HashSet<string>(StoryBeats.GrantableFlags);
+        foreach (var (_, map) in GameData.Maps)
+        {
+            foreach (var npc in map.Npcs)
+            {
+                if (npc.Once is { } once) granted.Add(once);
+                if (npc.TrainerFlag is { } tf) granted.Add(tf);
+                if (npc.WildFlag is { } wf) granted.Add(wf);
+            }
+            foreach (var t in map.Triggers)
+                if (t.Once is { } once) granted.Add(once);
+            foreach (var (_, quest) in GameData.Quests)
+            {
+                if (quest.StartFlag is { } sf) granted.Add(sf);
+                if (quest.DoneFlag is { } df) granted.Add(df);
+            }
+        }
+
+        foreach (var (mapId, map) in GameData.Maps)
+        {
+            foreach (var warp in map.Warps)
+                if (warp.RequireFlag is { } need && !granted.Contains(need))
+                    problems.Add($"map '{mapId}' warp to '{warp.To}' waits on flag '{need}' " +
+                                 "which nothing can set — the content behind it is unreachable");
+
+            if (map.Encounters?.RequireFlag is { } encNeed && !granted.Contains(encNeed))
+                problems.Add($"map '{mapId}' gates encounters on flag '{encNeed}' which nothing can set");
+        }
+
+        return problems;
+    }
+
     /// <summary>Runs the checks and prints a summary. Returns true when clean.</summary>
     public static bool RunAndReport()
     {
         var problems = Run();
+        problems.AddRange(CheckProgressionGates());
         var mapsWithSpawn = 0;
         foreach (var (_, map) in GameData.Maps) if (map.Spawn is not null) mapsWithSpawn++;
 

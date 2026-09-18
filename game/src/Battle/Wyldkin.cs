@@ -27,7 +27,7 @@ public enum Ailment { None, Burn, Poison, Paralysis, Sleep }
 /// </summary>
 public sealed class Wyldkin
 {
-    public string SpeciesId { get; init; } = "";
+    public string SpeciesId { get; private set; } = "";
     public int Level { get; private set; }
     public int Hp { get; set; }
     public int MaxHp { get; private set; }
@@ -177,6 +177,26 @@ public sealed class Wyldkin
         var ceilXp = XpForLevel(Level + 1);
         if (ceilXp <= floorXp) return 1.0;
         return Math.Clamp((Xp - floorXp) / (double)(ceilXp - floorXp), 0.0, 1.0);
+    }
+
+    /// <summary>
+    /// Becomes the next form, keeping level, XP, nickname and move slots with
+    /// their current PP. Stats are recalculated on the new base stats and
+    /// current HP rises by the MaxHp delta, so evolving never heals or hurts.
+    ///
+    /// Existing moves are deliberately kept rather than re-derived from the new
+    /// learnset: re-deriving would silently restore PP and could swap out a move
+    /// the player chose to keep.
+    /// </summary>
+    public void EvolveInto(string speciesId)
+    {
+        if (!GameData.Species.ContainsKey(speciesId))
+            throw new KeyNotFoundException($"cannot evolve into unknown species '{speciesId}'");
+
+        SpeciesId = speciesId;
+        var beforeMax = MaxHp;
+        RecalcStats();
+        Hp = Math.Clamp(Hp + (MaxHp - beforeMax), 1, MaxHp);
     }
 
     /// <summary>The species this evolves into at the current level, if any.</summary>

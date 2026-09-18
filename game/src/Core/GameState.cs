@@ -96,6 +96,57 @@ public sealed class GameState
         foreach (var w in _liveParty) w.HealFull();
     }
 
+    // ---- party <-> reserve ----------------------------------------------
+    //
+    // Captures past a full party went to Reserve, which was serialised but had
+    // no way back out: those Wyldkin were saved forever and unreachable. These
+    // are the operations the box screen needs.
+
+    public int ReserveCount => Reserve.Count;
+
+    public Wyldkin ReserveAt(int index) => Restore(Reserve[index]);
+
+    /// <summary>Moves a reserve entry into the party. False when the party is full.</summary>
+    public bool Withdraw(int reserveIndex)
+    {
+        if (_liveParty.Count >= PartySize) return false;
+        if (reserveIndex < 0 || reserveIndex >= Reserve.Count) return false;
+        _liveParty.Add(Restore(Reserve[reserveIndex]));
+        Reserve.RemoveAt(reserveIndex);
+        return true;
+    }
+
+    /// <summary>
+    /// Moves a party member to the reserve. Refuses to empty the party, which
+    /// would leave the player unable to battle and unable to get anything back.
+    /// </summary>
+    public bool Deposit(int partyIndex)
+    {
+        if (_liveParty.Count <= 1) return false;
+        if (partyIndex < 0 || partyIndex >= _liveParty.Count) return false;
+        Reserve.Add(Capture(_liveParty[partyIndex]));
+        _liveParty.RemoveAt(partyIndex);
+        return true;
+    }
+
+    public void SwapParty(int a, int b)
+    {
+        if (a == b) return;
+        if (a < 0 || b < 0 || a >= _liveParty.Count || b >= _liveParty.Count) return;
+        (_liveParty[a], _liveParty[b]) = (_liveParty[b], _liveParty[a]);
+    }
+
+    /// <summary>
+    /// Evolves a Wyldkin in place and records the new form. In place rather
+    /// than by replacement so references held mid-battle stay valid.
+    /// </summary>
+    public void Evolve(Wyldkin w, string intoSpeciesId)
+    {
+        w.EvolveInto(intoSpeciesId);
+        Seen.Add(intoSpeciesId);
+        Bonded.Add(intoSpeciesId);
+    }
+
     public void GiveItem(string itemId, int count = 1)
     {
         if (count <= 0) return;

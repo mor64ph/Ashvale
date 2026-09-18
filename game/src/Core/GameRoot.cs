@@ -89,6 +89,7 @@ public partial class GameRoot : Node
         _world = new WorldScene { Name = "World", State = _state, Dialogue = _dialogue };
         _world.WildEncounter += OnWildEncounter;
         _world.TrainerBattle += OnTrainerBattle;
+        _world.StoryBattleRequested += OnStoryBattle;
         _world.CreditsRequested += OnCredits;
         AddChild(_world);
         MoveChild(_world, 0);   // beneath the UI layers
@@ -104,6 +105,25 @@ public partial class GameRoot : Node
         {
             Foes = new List<Wyldkin> { Wyldkin.Create(speciesId, level) },
             IsWild = true,
+            Tutorial = _world?.PendingTutorial ?? false,
+        });
+    }
+
+    /// <summary>Set while a story-defined battle runs, to carry its follow-ups.</summary>
+    private WorldScene.StoryBattle? _storyBattle;
+
+    private void OnStoryBattle()
+    {
+        if (_world?.PendingStoryBattle is not { } battle) return;
+        _world.ClearPendingStoryBattle();
+        _storyBattle = battle;
+
+        StartBattle(new BattleSetup
+        {
+            Foes = battle.Foes,
+            IsWild = false,
+            TrainerName = battle.TrainerName,
+            Reward = battle.Reward,
         });
     }
 
@@ -179,6 +199,21 @@ public partial class GameRoot : Node
         _world.Visible = true;
         _world.ProcessMode = ProcessModeEnum.Inherit;
         _world.ResumeFromState();
+
+        // OnWin is what grants the sigils, so it is claimed before the wipe
+        // check — a player who wins and then faints to residual damage keeps
+        // what they earned. OnEnd only speaks, so it yields to the wipe
+        // message rather than being talked over by it.
+        if (_storyBattle is { } story)
+        {
+            _storyBattle = null;
+            if (outcome == "won")
+            {
+                story.OnWin?.Invoke();
+                if (story.Reward > 0) _state.Cinders += story.Reward;
+            }
+            if (!_state.PartyWiped) story.OnEnd?.Invoke();
+        }
 
         // A wipe returns the player to the last settlement, healed — the genre
         // convention, and far kinder than a hard game over on mobile.

@@ -98,6 +98,15 @@ case "$MODE" in
     exit "$FAILED"
     ;;
   --headless|headless)
+    # Godot runs the existing assembly and does NOT rebuild it, so without this
+    # a source change is silently tested against the previous build — checks
+    # "pass" that were never actually run. CI builds explicitly for this reason.
+    if ! "$DOTNET_DIR/dotnet" build "$(cygpath -w "$ROOT/game/Ashvale.csproj")" \
+         -v quiet --nologo > /tmp/ashvale-build.log 2>&1; then
+      echo "error: C# build failed — not running the harness against a stale assembly" >&2
+      tail -20 /tmp/ashvale-build.log >&2
+      exit 1
+    fi
     # Runs Boot.tscn explicitly: the project's main scene is now the game
     # itself, and Boot is the validation harness (data, formulas, map
     # reachability, battle sim).

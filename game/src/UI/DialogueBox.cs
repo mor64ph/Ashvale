@@ -93,6 +93,38 @@ public partial class DialogueBox : CanvasLayer
     public void Say(string page, string? speaker = null, Action? onDone = null)
         => Say(new[] { page }, speaker, onDone);
 
+    /// <summary>
+    /// Shows pages, then a yes/no choice on the last one.
+    ///
+    /// Needed by anything that commits the player to something they cannot back
+    /// out of — a rematch, or the Warden's Trial, which is three consecutive
+    /// battles with no healing between them.
+    /// </summary>
+    public void Ask(IEnumerable<string> pages, Action onYes, Action? onNo = null)
+    {
+        _choosing = false;
+        Say(pages, null, () =>
+        {
+            _choosing = true;
+            _yesSelected = true;
+            _onYes = onYes;
+            _onNo = onNo;
+            IsOpen = true;
+            _root.Visible = true;
+            _current = "";
+            _revealed = 0;
+            UpdateText();
+        });
+    }
+
+    public void Ask(string page, Action onYes, Action? onNo = null)
+        => Ask(new[] { page }, onYes, onNo);
+
+    private bool _choosing;
+    private bool _yesSelected = true;
+    private Action? _onYes;
+    private Action? _onNo;
+
     private void NextPage()
     {
         var page = _pages.Dequeue();
@@ -112,6 +144,14 @@ public partial class DialogueBox : CanvasLayer
 
     private void UpdateText()
     {
+        if (_choosing)
+        {
+            _body.Text = _yesSelected ? "> Yes      No" : "  Yes    > No";
+            _prompt.Text = "[Z] ok";
+            _speaker.Visible = !string.IsNullOrEmpty(_speaker.Text);
+            return;
+        }
+
         var n = Math.Clamp((int)_revealed, 0, _current.Length);
         _body.Text = _current[..n];
         _prompt.Text = Revealing ? "" : (_pages.Count > 0 ? "[Z] more" : "[Z] ok");
@@ -128,6 +168,32 @@ public partial class DialogueBox : CanvasLayer
     public override void _Input(InputEvent @event)
     {
         if (!IsOpen) return;
+
+        if (_choosing)
+        {
+            if (@event.IsActionPressed("move_left") || @event.IsActionPressed("move_right"))
+            {
+                _yesSelected = !_yesSelected;
+                UpdateText();
+                GetViewport().SetInputAsHandled();
+                return;
+            }
+            // Cancel answers no, which is what backing out of a prompt means.
+            var answeredNo = @event.IsActionPressed("cancel");
+            if (!answeredNo && !@event.IsActionPressed("confirm")) return;
+
+            GetViewport().SetInputAsHandled();
+            var yes = _yesSelected && !answeredNo;
+            var onYes = _onYes;
+            var onNo = _onNo;
+            _choosing = false;
+            _onYes = _onNo = null;
+            IsOpen = false;
+            _root.Visible = false;
+            if (yes) onYes?.Invoke(); else onNo?.Invoke();
+            return;
+        }
+
         if (!@event.IsActionPressed("confirm") && !@event.IsActionPressed("cancel")) return;
 
         // Swallow input while open so the player cannot walk mid-conversation.

@@ -184,7 +184,30 @@ public partial class WorldScene : Node2D
 
     // ---- input and movement ---------------------------------------------
 
-    private bool Busy => Dialogue is not null && Dialogue.IsOpen;
+    /// <summary>
+    /// The open menu, shop or other full-screen panel, if any.
+    ///
+    /// Movement is polled in _Process rather than event-driven, so a menu that
+    /// only consumed input events would still let the player walk around behind
+    /// it. Everything that takes over the screen goes through here so that
+    /// <see cref="Busy"/> covers it.
+    /// </summary>
+    private UI.MenuScreen? _menu;
+
+    private bool Busy => (Dialogue is not null && Dialogue.IsOpen) || _menu is not null;
+
+    private void OpenMenu(UI.MenuScreen screen)
+    {
+        _menu = screen;
+        AddChild(screen);
+        screen.Closed += () =>
+        {
+            screen.QueueFree();
+            _menu = null;
+            UpdateHud();
+            _entityLayer.QueueRedraw();
+        };
+    }
 
     public override void _Process(double delta)
     {
@@ -221,6 +244,13 @@ public partial class WorldScene : Node2D
         if (@event.IsActionPressed("confirm") && !_stepping)
         {
             Interact();
+            GetViewport().SetInputAsHandled();
+            return;
+        }
+
+        if (@event.IsActionPressed("menu"))
+        {
+            OpenMenu(new UI.MenuScene { State = State });
             GetViewport().SetInputAsHandled();
             return;
         }
@@ -292,6 +322,8 @@ public partial class WorldScene : Node2D
     {
         if (npc.IsTrainer) { InteractTrainer(npc); return; }
 
+        if (npc.TalkAction is { } action) { RunTalkAction(npc, action); return; }
+
         if (npc.IsWildSetPiece && npc.WildFlag is { } wildFlag && !State.Flag(wildFlag))
         {
             Dialogue.Say(Pages(npc, "It notices you."), npc.Name,
@@ -320,6 +352,109 @@ public partial class WorldScene : Node2D
 
         if (npc.HasTalk) { Dialogue.Say(npc.Talk!, npc.Name); return; }
         if (npc.Text is { } text) Dialogue.Say(text, npc.Name);
+    }
+
+    /// <summary>
+    /// Performs a ported <see cref="TalkAction"/>. Quest, shop and heal are
+    /// handled generically here; "beat" defers to the scripted set.
+    /// </summary>
+    private void RunTalkAction(NpcData npc, TalkAction action)
+    {
+        switch (action.Kind)
+        {
+            case "beat":
+                if (action.Beat is { } beat) _story.Run(beat, arg: action.Arg);
+                return;
+
+            case "quest":
+                if (action.Quest is { } questId) OfferQuest(npc, questId);
+                return;
+
+            case "shop":
+                if (action.Shop is not { } shopId || GameData.FindShop(shopId) is not { } shop)
+                {
+                    GD.PushError($"npc '{npc.Id}' opens unknown shop '{action.Shop}'");
+                    return;
+                }
+                Dialogue.Say(action.Line ?? "Have a look.", action.Speaker ?? npc.Name,
+                             () => OpenMenu(new ShopScreen { State = State, Shop = shop }));
+                return;
+
+            case "heal":
+                var hurt = State.LiveParty.Any(w => w.Hp < w.MaxHp || w.IsFainted
+                                                    || w.Ailment != Ailment.None);
+                if (!hurt)
+                {
+                    Dialogue.Say(action.RestedText ?? "Your Wyldkin look rested enough.");
+                    return;
+                }
+                State.HealParty();
+                Dialogue.Say(action.Pages ?? new List<string> { "Your party is fully restored." });
+                UpdateHud();
+                return;
+
+            default:
+                GD.PushError($"npc '{npc.Id}' has unknown talk action kind '{action.Kind}'");
+                return;
+        }
+    }
+
+    /// <summary>
+    /// Offers a side quest, or reports progress and hands over the reward once
+    /// every step is met. The legacy A.game.offerQuest did all three.
+    /// </summary>
+    private void OfferQuest(NpcData npc, string questId)
+    {
+        if (!GameData.Quests.TryGetValue(questId, out var quest))
+        {
+            GD.PushError($"npc '{npc.Id}' offers unknown quest '{questId}'");
+            return;
+        }
+
+        if (State.QuestsTurnedIn.Contains(questId))
+        {
+            Dialogue.Say(npc.AfterText ?? "Thanks again for that.", npc.Name);
+            return;
+        }
+
+        if (quest.StartFlag is { } start && !State.Flag(start))
+        {
+            State.SetFlag(start);
+            State.QuestsStarted.Add(questId);
+            Dialogue.Say(new List<string> { quest.Desc, $"(Accepted: {quest.Title})" }, npc.Name);
+            return;
+        }
+
+        if (!State.QuestReady(quest))
+        {
+            var pending = quest.Steps.FirstOrDefault(s => !State.ConditionMet(s.Condition));
+            Dialogue.Say(pending is null
+                ? new List<string> { "Still working on it?" }
+                : new List<string> { "Still working on it?", $"({pending.Text})" }, npc.Name);
+            return;
+        }
+
+        State.QuestsTurnedIn.Add(questId);
+        if (quest.DoneFlag is { } done) State.SetFlag(done);
+
+        var lines = new List<string> { $"(Completed: {quest.Title})" };
+        if (quest.Reward is { } reward)
+        {
+            if (reward.Cinders > 0)
+            {
+                State.Cinders += reward.Cinders;
+                lines.Add($"(Received {reward.Cinders} cinders.)");
+            }
+            if (reward.Item is { } itemId && GameData.Items.ContainsKey(itemId))
+            {
+                var count = Math.Max(1, reward.Count);
+                State.GiveItem(itemId, count);
+                var name = GameData.GetItem(itemId).Name;
+                lines.Add(count > 1 ? $"(Received {name} x{count}.)" : $"(Received {name}.)");
+            }
+        }
+        Dialogue.Say(lines, npc.Name);
+        UpdateHud();
     }
 
     /// <summary>An NPC's dialogue pages, falling back through talk, text, default.</summary>
@@ -448,8 +583,71 @@ public partial class WorldScene : Node2D
     {
         State.Seen.Add(speciesId);
         if (onResolvedFlag is not null) State.SetFlag(onResolvedFlag);
+        PendingTutorial = tutorial;
         EmitSignal(SignalName.WildEncounter, speciesId, level);
     }
+
+    /// <summary>
+    /// Whether the next wild battle is the bonding tutorial. Signals carry only
+    /// Variants, so this rides alongside rather than as an argument; before it
+    /// existed the flag was accepted by StartScriptedWild and dropped, leaving
+    /// the tutorial battle losable at a point where the player has one Wyldkin.
+    /// </summary>
+    public bool PendingTutorial { get; private set; }
+
+    /// <summary>A battle a story beat starts, with its own team and follow-up.</summary>
+    public sealed class StoryBattle
+    {
+        public List<Wyldkin> Foes { get; init; } = new();
+        public string TrainerName { get; init; } = "";
+        public int Reward { get; init; }
+        public string? IntroText { get; init; }
+
+        /// <summary>Runs only on a win — this is where sigils and flags are granted.</summary>
+        public Action? OnWin { get; init; }
+
+        /// <summary>Runs after either outcome, for the follow-up dialogue.</summary>
+        public Action? OnEnd { get; init; }
+    }
+
+    /// <summary>The story battle awaiting pickup by GameRoot.</summary>
+    public StoryBattle? PendingStoryBattle { get; private set; }
+
+    [Signal] public delegate void StoryBattleRequestedEventHandler();
+
+    /// <summary>
+    /// Starts a battle defined by a story beat rather than by map data. The
+    /// three Act 1 progression gates (leaveEmberreach, sigil1, sigil2) are all
+    /// granted by these, so without this path the game cannot be finished.
+    /// </summary>
+    public void StartStoryBattle(StoryBattle battle)
+    {
+        void Begin()
+        {
+            PendingStoryBattle = battle;
+            EmitSignal(SignalName.StoryBattleRequested);
+        }
+
+        if (battle.IntroText is { Length: > 0 } intro) Dialogue.Say(intro, onDone: Begin);
+        else Begin();
+    }
+
+    public void ClearPendingStoryBattle() => PendingStoryBattle = null;
+
+    /// <summary>Opens a shop by id, for story beats that run one directly.</summary>
+    public void OpenShopById(string shopId)
+    {
+        if (GameData.FindShop(shopId) is not { } shop)
+        {
+            GD.PushError($"story: unknown shop '{shopId}'");
+            return;
+        }
+        OpenMenu(new UI.ShopScreen { State = State, Shop = shop });
+    }
+
+    /// <summary>Offers a quest from a story beat rather than from an NPC record.</summary>
+    public void OfferQuestById(string questId, string speaker) =>
+        OfferQuest(new NpcData { Id = questId, Name = speaker }, questId);
 
     public void ShowCredits() => EmitSignal(SignalName.CreditsRequested);
 

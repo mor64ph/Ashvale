@@ -93,7 +93,11 @@
           "body": "#7a4a2a",
           "skin": "#d8a878"
         },
-        "name": "Maren"
+        "name": "Maren",
+        "talkAction": {
+          "kind": "beat",
+          "beat": "maren"
+        }
       },
       {
         "id": "villager1",
@@ -105,6 +109,11 @@
           "hair": "#3a2a1a",
           "body": "#5a5a66",
           "skin": "#e0b088"
+        },
+        "talkAction": {
+          "kind": "beat",
+          "beat": "villager",
+          "arg": "villager1"
         }
       },
       {
@@ -117,6 +126,11 @@
           "hair": "#5a3a1a",
           "body": "#6a5a44",
           "skin": "#d8a070"
+        },
+        "talkAction": {
+          "kind": "beat",
+          "beat": "villager",
+          "arg": "villager2"
         }
       },
       {
@@ -129,6 +143,11 @@
           "hair": "#2a2a2a",
           "body": "#88603a",
           "skin": "#e8c090"
+        },
+        "talkAction": {
+          "kind": "beat",
+          "beat": "villager",
+          "arg": "villager3"
         }
       },
       {
@@ -153,6 +172,10 @@
               "negate": true
             }
           ]
+        },
+        "talkAction": {
+          "kind": "beat",
+          "beat": "accuser"
         }
       },
       {
@@ -212,6 +235,10 @@
               "negate": false
             }
           ]
+        },
+        "talkAction": {
+          "kind": "quest",
+          "quest": "sq_maren"
         }
       }
     ],
@@ -373,6 +400,10 @@
               "negate": true
             }
           ]
+        },
+        "talkAction": {
+          "kind": "beat",
+          "beat": "elariGlade"
         }
       },
       {
@@ -684,7 +715,11 @@
           "body": "#4a6a4a",
           "skin": "#e0b088"
         },
-        "name": "Vendor"
+        "name": "Vendor",
+        "talkAction": {
+          "kind": "beat",
+          "beat": "shopkeeper"
+        }
       },
       {
         "id": "doran",
@@ -705,6 +740,10 @@
               "negate": false
             }
           ]
+        },
+        "talkAction": {
+          "kind": "beat",
+          "beat": "doranStone"
         }
       },
       {
@@ -750,7 +789,11 @@
           "body": "#5a5a5a",
           "skin": "#c89868"
         },
-        "name": "Elder Tovak"
+        "name": "Elder Tovak",
+        "talkAction": {
+          "kind": "beat",
+          "beat": "tovak"
+        }
       },
       {
         "id": "cs_memorial",
@@ -969,7 +1012,11 @@
           "body": "#3a2a2a",
           "skin": "#c89060"
         },
-        "name": "Ceris"
+        "name": "Ceris",
+        "talkAction": {
+          "kind": "beat",
+          "beat": "ceris"
+        }
       },
       {
         "id": "r2_fire",
@@ -1094,7 +1141,11 @@
           "body": "#3a3a5a",
           "skin": "#e8c090"
         },
-        "name": "Doran"
+        "name": "Doran",
+        "talkAction": {
+          "kind": "beat",
+          "beat": "doranHaven"
+        }
       },
       {
         "id": "weftfolk1",
@@ -1139,7 +1190,11 @@
           "body": "#3a7a5a",
           "skin": "#c89868"
         },
-        "name": "Elder Sable"
+        "name": "Elder Sable",
+        "talkAction": {
+          "kind": "beat",
+          "beat": "sable"
+        }
       },
       {
         "id": "weft_kid",
@@ -1214,6 +1269,10 @@
               "negate": false
             }
           ]
+        },
+        "talkAction": {
+          "kind": "beat",
+          "beat": "trialMaster"
         }
       }
     ],
@@ -1666,6 +1725,10 @@
               "negate": false
             }
           ]
+        },
+        "talkAction": {
+          "kind": "quest",
+          "quest": "sq_ember"
         }
       },
       {
@@ -1984,7 +2047,11 @@
           "body": "#4a5a6a",
           "skin": "#d8a878"
         },
-        "name": "Salvage-Tinker"
+        "name": "Salvage-Tinker",
+        "talkAction": {
+          "kind": "quest",
+          "quest": "sq_voltspire"
+        }
       },
       {
         "id": "vs_kid",
@@ -2124,7 +2191,11 @@
           "body": "#7a6a3a",
           "skin": "#e0b088"
         },
-        "name": "Reed-Trader"
+        "name": "Reed-Trader",
+        "talkAction": {
+          "kind": "quest",
+          "quest": "sq_crossreed"
+        }
       },
       {
         "id": "cr_pilgrim",
@@ -2153,7 +2224,13 @@
           "body": "#6a5a3a",
           "skin": "#d8a070"
         },
-        "name": "Exchange Clerk"
+        "name": "Exchange Clerk",
+        "talkAction": {
+          "kind": "shop",
+          "shop": "crossreed",
+          "speaker": "Exchange Clerk",
+          "line": "Crossreed Exchange — supplies for every road out of here. Everyone stocks up before the fork. What'll it be?"
+        }
       },
       {
         "id": "cr_well",
@@ -2180,7 +2257,11 @@
           "body": "#4a6a4a",
           "skin": "#d8b090"
         },
-        "name": "Wandering Naturalist"
+        "name": "Wandering Naturalist",
+        "talkAction": {
+          "kind": "quest",
+          "quest": "sq_naturalist"
+        }
       }
     ],
     "signs": [
@@ -2827,7 +2908,11 @@
           "body": "#3a6a7a",
           "skin": "#d8a878"
         },
-        "name": "Old Angler"
+        "name": "Old Angler",
+        "talkAction": {
+          "kind": "quest",
+          "quest": "sq_reedhollow"
+        }
       },
       {
         "id": "rh_child",
@@ -3149,7 +3234,11 @@
           "body": "#3a6a8a",
           "skin": "#d8a878"
         },
-        "name": "Harbourmaster"
+        "name": "Harbourmaster",
+        "talkAction": {
+          "kind": "quest",
+          "quest": "sq_salt"
+        }
       },
       {
         "id": "tr_diver",
@@ -3283,7 +3372,11 @@
           "body": "#6a3a3a",
           "skin": "#c89060"
         },
-        "name": "Legion Commander"
+        "name": "Legion Commander",
+        "talkAction": {
+          "kind": "quest",
+          "quest": "sq_ash"
+        }
       },
       {
         "id": "chc_maps",
@@ -3399,7 +3492,13 @@
           "body": "#4a5a6a",
           "skin": "#d8a878"
         },
-        "name": "Master Tinker"
+        "name": "Master Tinker",
+        "talkAction": {
+          "kind": "shop",
+          "shop": "voltspire",
+          "speaker": "Master Tinker",
+          "line": "Voltspire Salvage-Works. I coax dead old-world tech into orbs and salves. Trade in salvage, trade out sparks — what do you need?"
+        }
       },
       {
         "id": "vw_bench",
@@ -3538,7 +3637,15 @@
           "body": "#7a5a3a",
           "skin": "#e0b088"
         },
-        "name": "Innkeeper"
+        "name": "Innkeeper",
+        "talkAction": {
+          "kind": "heal",
+          "restedText": "Innkeeper: Your Wyldkin look rested enough. Safe roads, traveller.",
+          "pages": [
+            "Innkeeper: Sit a while. The kettle's on, and I'll see to your Wyldkin.",
+            "Your whole party is fully restored."
+          ]
+        }
       },
       {
         "id": "inn_patron",
@@ -3599,7 +3706,11 @@
           "body": "#4a3a6a",
           "skin": "#d0a878"
         },
-        "name": "Chief Archivist"
+        "name": "Chief Archivist",
+        "talkAction": {
+          "kind": "quest",
+          "quest": "sq_cael"
+        }
       },
       {
         "id": "ca_relay",
@@ -3722,7 +3833,13 @@
           "body": "#3a6a7a",
           "skin": "#d8a878"
         },
-        "name": "Fishmonger"
+        "name": "Fishmonger",
+        "talkAction": {
+          "kind": "shop",
+          "shop": "tidereach",
+          "speaker": "Fishmonger",
+          "line": "Tidereach Market — catch, salvage, clean water, and everything a traveller burns through. If it came up from under, I'll sell it to you."
+        }
       },
       {
         "id": "tm_stall",
@@ -3790,7 +3907,15 @@
           "body": "#2a5a6a",
           "skin": "#d8a878"
         },
-        "name": "Wharf Warden"
+        "name": "Wharf Warden",
+        "talkAction": {
+          "kind": "heal",
+          "restedText": "Wharf Warden: Your Wyldkin have their sea-legs back. Off with you.",
+          "pages": [
+            "Wharf Warden: Bunk's free for those who don't ask the Legion for favours. Rest up.",
+            "Your party is fully restored."
+          ]
+        }
       },
       {
         "id": "tw_diver",
@@ -3985,7 +4110,15 @@
           "body": "#4a7a5a",
           "skin": "#d8a878"
         },
-        "name": "Weft Gardener"
+        "name": "Weft Gardener",
+        "talkAction": {
+          "kind": "heal",
+          "restedText": "Gardener: Your Wyldkin are hale. Take some sun before you go.",
+          "pages": [
+            "Gardener: Rest them here among the green. The Weft heals what it can, and asks nothing.",
+            "Your party is fully restored."
+          ]
+        }
       },
       {
         "id": "wg_bed",
@@ -4034,7 +4167,15 @@
         "y": 2,
         "facing": "down",
         "kind": "object",
-        "sprite": "sack"
+        "sprite": "sack",
+        "talkAction": {
+          "kind": "heal",
+          "restedText": "The cot Maren keeps for you by the forge-warmth. The one place in Emberreach that was ever only yours.",
+          "pages": [
+            "You rest a while by the forge, the way you did as a child.",
+            "Your party is fully restored."
+          ]
+        }
       },
       {
         "id": "ef_bench",

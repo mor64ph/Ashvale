@@ -229,6 +229,66 @@ function extractVisibleIf(fn, where) {
   return { allOf: terms };
 }
 
+/* npc.talk is a live function on 29 NPCs — Maren, every quest giver, all four
+ * shops and all four healers. JSON.stringify dropped every one of them, so
+ * those NPCs ported with nothing but an id and a name and did nothing at all
+ * when spoken to. The legacy bodies fall into five shapes, all of which port to
+ * a declarative action the C# side dispatches on.
+ *
+ * NPCs whose talk is already a literal array of strings are left alone. */
+function extractTalkAction(fn, where) {
+  const src = fn.toString().replace(/\s+/g, ' ');
+
+  // Healers share one exact body: check for damage, else heal and say two
+  // lines. Recognised by healParty() rather than by NPC id.
+  if (/A\.State\.healParty\(\)/.test(src)) {
+    const said = [...src.matchAll(/"((?:[^"\\]|\\.)*)"/g)].map((m) => m[1]);
+    if (said.length < 3) {
+      throw new Error(`heal talk at ${where} has ${said.length} strings, expected 3: ${src}`);
+    }
+    return { kind: 'heal', restedText: said[0], pages: said.slice(1) };
+  }
+
+  let m = src.match(/A\.game\.openShop\(\s*'([^']+)'\s*,\s*'([^']*)'\s*,\s*"((?:[^"\\]|\\.)*)"\s*\)/);
+  if (m) return { kind: 'shop', shop: m[1], speaker: m[2], line: m[3] };
+
+  m = src.match(/A\.game\.offerQuest\(\s*'([^']+)'\s*\)/);
+  if (m) return { kind: 'quest', quest: m[1] };
+
+  // A.Story.villager('villager2') passes which villager speaks.
+  m = src.match(/A\.Story\.(\w+)\(\s*(?:'([^']*)')?\s*\)/);
+  if (m) return m[2] ? { kind: 'beat', beat: m[1], arg: m[2] } : { kind: 'beat', beat: m[1] };
+
+  // A.game.trialMaster() is a beat that happens to hang off game, not Story.
+  m = src.match(/A\.game\.(\w+)\(\s*\)/);
+  if (m) return { kind: 'beat', beat: m[1] };
+
+  throw new Error(
+    `unrecognised npc.talk at ${where}: ${src}\n` +
+    '  Expected A.Story.<beat>(), A.game.offerQuest(), A.game.openShop(), ' +
+    'a healParty() body, or a literal array of strings.');
+}
+
+function portNpcTalk(maps) {
+  const counts = {};
+  const beats = new Set();
+  for (const [mapId, map] of Object.entries(maps)) {
+    for (const npc of map.npcs || []) {
+      if (typeof npc.talk !== 'function') continue;
+      const action = extractTalkAction(npc.talk, `${mapId}/${npc.id}`);
+      delete npc.talk;
+      npc.talkAction = action;
+      counts[action.kind] = (counts[action.kind] || 0) + 1;
+      if (action.kind === 'beat') beats.add(action.beat);
+    }
+  }
+  const summary = Object.entries(counts).map(([k, v]) => `${v} ${k}`).join(', ');
+  console.log(`  npc.talk actions: ${summary || 'none'}`);
+  if (beats.size > 0) {
+    console.log(`    talk beats -> ${[...beats].sort().join(', ')}`);
+  }
+}
+
 function portVisibility(maps) {
   let n = 0;
   for (const [mapId, map] of Object.entries(maps)) {
@@ -312,7 +372,7 @@ const OBJECT_FIELDS = {
   npc: ['id', 'x', 'y', 'facing', 'kind', 'colors', 'name', 'sprite', 'text',
         'once', 'give', 'emptyText', 'species', 'level', 'wildFlag', 'talk',
         'scale', 'team', 'reward', 'trainerFlag', 'introText', 'afterText',
-        'visibleIf'],
+        'visibleIf', 'talkAction'],
   sign: ['x', 'y', 'text'],
   warp: ['x', 'y', 'to', 'tx', 'ty', 'facing', 'requireFlag', 'lockedMsg'],
   trigger: ['x', 'y', 'once', 'run'],
@@ -397,6 +457,7 @@ function main() {
   const species = enrichSpecies(data.wyldkin);
 
   portStoryHooks(data.maps);
+  portNpcTalk(data.maps);
   portVisibility(data.maps);
   applyFixups(data.maps);
 
