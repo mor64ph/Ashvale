@@ -1,15 +1,40 @@
+using System.Collections.Generic;
 using Godot;
 
 namespace Ashvale.Core;
 
 /// <summary>
-/// Entry point. Loads the static data tables, reports validation, then hands
-/// off to the title scene. Kept deliberately thin — see design docs for the
-/// wider architecture.
+/// The validation harness: loads the static data tables and runs every
+/// automated check the project has, reporting problems and exiting non-zero
+/// when headless. CI runs this scene; <c>GameRoot</c> runs the same checks
+/// when the shipped binary is passed <c>--self-check</c>.
 /// </summary>
 public partial class Boot : Node2D
 {
     public override void _Ready()
+    {
+        var problems = RunChecks();
+
+        // Headless smoke-test path used by CI and tools/godot.sh --headless.
+        //
+        // DisplayServer.GetName() is the reliable probe. OS.HasFeature("headless")
+        // is NOT a Godot 4 feature tag, and OS.GetCmdlineArgs() returns only
+        // user args (those after --), so it is empty for `--headless --path X`.
+        // Testing either of those leaves the process running forever with no
+        // window, which looks exactly like a hang.
+        if (DisplayServer.GetName() == "headless")
+        {
+            GD.Print($"Headless smoke test complete — exit {(problems.Count == 0 ? 0 : 1)}");
+            GetTree().Quit(problems.Count == 0 ? 0 : 1);
+        }
+    }
+
+    /// <summary>
+    /// Every automated check, in order of cost. Returns the problems found so
+    /// the caller decides what to do about them — CI exits, a shipped build
+    /// prints and quits.
+    /// </summary>
+    public static List<string> RunChecks()
     {
         GD.Print("Ashvale booting...");
         GameData.Load();
@@ -27,37 +52,29 @@ public partial class Boot : Node2D
         var line = GameData.EvolutionLine("cindermouse");
         GD.Print("Sample line: " + string.Join(" -> ", line.ConvertAll(s => $"{s.Name}({s.Resolution}px)")));
 
-        VerifyInputMap();
+        var missingActions = VerifyInputMap();
+        if (missingActions.Count > 0)
+            problems.Add("input map missing: " + string.Join(", ", missingActions));
 
         // Proves the C# battle maths reproduces the legacy JS formulas exactly.
-        var formulasOk = Battle.FormulaCheck.RunAndReport();
-        if (!formulasOk) problems.Add("battle formulas diverge from legacy");
+        if (!Battle.FormulaCheck.RunAndReport())
+            problems.Add("battle formulas diverge from legacy");
 
         // Flood-fills every map: catches content that is referenced correctly
         // but that no player can physically walk to.
-        var worldOk = World.WorldCheck.RunAndReport();
-        if (!worldOk) problems.Add("world reachability problems");
+        if (!World.WorldCheck.RunAndReport())
+            problems.Add("world reachability problems");
 
         GD.Print($"Maps: {GameData.Maps.Count}, tile kinds: {GameData.TileDefs.Count}");
 
         // Plays thousands of battles headlessly: proves turns terminate and
         // battle state stays sane across many rounds, which a single-shot
         // formula check cannot show.
-        var simOk = Battle.BattleSim.RunAndReport();
-        if (!simOk) problems.Add("battle simulation problems");
+        if (!Battle.BattleSim.RunAndReport())
+            problems.Add("battle simulation problems");
 
-        // Headless smoke-test path used by CI and tools/godot.sh --headless.
-        //
-        // DisplayServer.GetName() is the reliable probe. OS.HasFeature("headless")
-        // is NOT a Godot 4 feature tag, and OS.GetCmdlineArgs() returns only
-        // user args (those after --), so it is empty for `--headless --path X`.
-        // Testing either of those leaves the process running forever with no
-        // window, which looks exactly like a hang.
-        if (DisplayServer.GetName() == "headless")
-        {
-            GD.Print($"Headless smoke test complete — exit {(problems.Count == 0 ? 0 : 1)}");
-            GetTree().Quit(problems.Count == 0 ? 0 : 1);
-        }
+        foreach (var problem in problems) GD.PushError("check failed: " + problem);
+        return problems;
     }
 
     /// <summary>
@@ -65,7 +82,7 @@ public partial class Boot : Node2D
     /// fails silently and leaves the game unplayable, so it is checked on boot.
     /// These action names are also what the on-screen mobile controls drive.
     /// </summary>
-    private static void VerifyInputMap()
+    private static List<string> VerifyInputMap()
     {
         string[] required =
         {
@@ -73,13 +90,12 @@ public partial class Boot : Node2D
             "confirm", "cancel", "menu", "run",
         };
 
-        var missing = new System.Collections.Generic.List<string>();
+        var missing = new List<string>();
         foreach (var action in required)
             if (!InputMap.HasAction(action)) missing.Add(action);
 
-        if (missing.Count > 0)
-            GD.PushError("Input map missing action(s): " + string.Join(", ", missing));
-        else
+        if (missing.Count == 0)
             GD.Print($"Input map: all {required.Length} actions registered");
+        return missing;
     }
 }

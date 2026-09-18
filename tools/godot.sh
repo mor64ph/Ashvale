@@ -18,6 +18,7 @@
 #   tools/godot.sh --editor        # open the editor
 #   tools/godot.sh --import        # reimport assets only
 #   tools/godot.sh --preview-touch # render the touch-control layout to a PNG
+#   tools/godot.sh --export [name] # release-export into dist/ (default: all presets)
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -65,8 +66,36 @@ case "$MODE" in
   --import|import) exec "$GODOT" --headless --path "$GAME" --import "$@" ;;
   --preview-touch|preview-touch)
     # Needs a real window: --headless cannot render a viewport to capture.
-    "$GODOT" --path "$GAME" --resolution 1152x648 res://scenes/TouchPreview.tscn "$@" 2>&1 \n      | grep -v "RID allocations\|PagedAllocator\|Thread object\|wait_to_finish\|at: ~"
+    "$GODOT" --path "$GAME" --resolution 1152x648 res://scenes/TouchPreview.tscn "$@" 2>&1 \
+      | grep -v "RID allocations\|PagedAllocator\|Thread object\|wait_to_finish\|at: ~"
     exit "${PIPESTATUS[0]}"
+    ;;
+  --export|export)
+    # Godot 4.7 Mono does not always return after an export completes: the
+    # pack is written and "[ DONE ] savepack" printed, then the process sits
+    # there. So each export is bounded and judged by whether the artifact
+    # appeared, not by the exit code.
+    PRESETS=("$@")
+    [ ${#PRESETS[@]} -eq 0 ] && PRESETS=("Windows Desktop" "Linux")
+    FAILED=0
+    for PRESET in "${PRESETS[@]}"; do
+      case "$PRESET" in
+        "Windows Desktop") OUT="$ROOT/dist/windows/Ashvale.exe" ;;
+        Linux)             OUT="$ROOT/dist/linux/Ashvale.x86_64" ;;
+        *) echo "error: unknown preset '$PRESET'" >&2; exit 1 ;;
+      esac
+      rm -f "$OUT"
+      echo "=== exporting $PRESET ==="
+      timeout 600 "$GODOT" --headless --path "$GAME" \
+        --export-release "$PRESET" 2>&1 | grep -iv 'storing file' | tail -6 || true
+      if [ -s "$OUT" ]; then
+        echo "ok: $(basename "$OUT") $(du -h "$OUT" | cut -f1)"
+      else
+        echo "FAILED: $PRESET produced no artifact" >&2
+        FAILED=1
+      fi
+    done
+    exit "$FAILED"
     ;;
   --headless|headless)
     # Runs Boot.tscn explicitly: the project's main scene is now the game

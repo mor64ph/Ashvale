@@ -26,10 +26,12 @@ ashvale/
 | Overworld: movement, collision, warps, encounters | **complete** — playable |
 | Mobile on-screen controls | **complete** — d-pad + buttons, auto-hiding |
 | Sprite pipeline + rule validators | **complete** — [design/04](design/04-ART-PIPELINE.md) |
-| Creature art | **3 of 100** authored; see the limitation note in design/04 |
+| Creature art | **all 100** authored and validated; see the honesty note in design/04 |
 | Battle scene + turn resolution | **complete** — playable, 1,960-battle sim in CI |
 | World to battle and back | **complete** — the core loop closes |
-| Save system, dialogue, shops, story beats | not started |
+| Saves, dialogue, story beats, title screen | **complete** — atomic 3-slot + autosave |
+| Packaged builds | **Windows + Linux**; Web is impossible, see [Packaging](#packaging) |
+| Shops, party/Kinlog menus, audio | not started |
 
 ---
 
@@ -113,6 +115,52 @@ A fourth, in our own code: `OS.HasFeature("headless")` is not a Godot 4 feature
 tag, and `OS.GetCmdlineArgs()` holds only user args (those after `--`), so both
 are false under `--headless`. Probe `DisplayServer.GetName()` instead — testing
 the other two leaves a headless run going forever, which looks like a hang.
+
+---
+
+## Packaging
+
+Export templates for Godot 4.7.2 **Mono** must be installed (they are a separate
+~1.2 GB download from the editor, and the non-Mono templates will not work).
+
+```bash
+tools/godot.sh --export            # both targets into dist/
+tools/godot.sh --export Linux      # one target
+```
+
+Godot 4.7 Mono often does not return after an export finishes — the pack is
+written, `[ DONE ] savepack` is printed, and the process then sits there. The
+script bounds each export and judges it by whether the artifact appeared, so a
+hung exit cannot be mistaken for a failed build (or the reverse).
+
+Both targets pack byte-identical data — the two `Ashvale.pck` files hash the
+same — so validating one validates the other's content.
+
+### Verifying a shipped build
+
+The packaged binary can run the entire check suite against its own packed data:
+
+```bash
+dist/windows/Ashvale.exe --headless -- --self-check
+```
+
+This exists because release export templates **refuse a scene-path override**
+(`disable_path_overrides`), so the `Boot.tscn` harness cannot be pointed at from
+outside a shipped build. Without the flag there is no way to verify the artifact
+that actually ships, only the project it was built from. Note the `--` : Godot
+eats everything before it, and `OS.GetCmdlineUserArgs()` only sees what follows.
+
+### Web is not possible with this project
+
+Godot 4 **cannot export C#/.NET projects to Web** — the engine rejects it
+outright rather than producing a broken build:
+
+> Exporting to Web is currently not supported in Godot 4 when using C#/.NET.
+
+This is the one real cost of choosing C#, and it is not worked around by build
+settings. Browser play is served by [legacy-web/](legacy-web/) instead, at the
+old art and feature level. The preset was removed rather than left in place to
+fail, since a preset that can never succeed is a trap.
 
 ---
 

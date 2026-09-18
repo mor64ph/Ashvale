@@ -30,6 +30,18 @@ public partial class GameRoot : Node
 
     public override void _Ready()
     {
+        // Release export templates refuse a scene-path override, so the Boot
+        // harness cannot be pointed at from outside a shipped build. This flag
+        // is the only way to run the checks against the artifact that actually
+        // ships, packed data and all. Invoked as: Ashvale.exe -- --self-check
+        if (OS.GetCmdlineUserArgs().Contains("--self-check"))
+        {
+            var problems = Boot.RunChecks();
+            GD.Print($"Self-check complete — exit {(problems.Count == 0 ? 0 : 1)}");
+            GetTree().Quit(problems.Count == 0 ? 0 : 1);
+            return;
+        }
+
         GameData.Load();
 
         _dialogue = new DialogueBox { Name = "Dialogue" };
