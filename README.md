@@ -38,7 +38,8 @@ it, where every thread stands, and the traps that fail silently.
 | NPC interaction: 29 talk actions, TMs, healers, quest turn-ins | **complete** |
 | Audio | **complete** — 23 procedurally synthesized WAVs, no recorded assets |
 | Battle + victory music | **complete** — wild / trainer themes, fanfare on a win |
-| Lighting and post-processing | **complete** — per-map ambient wash, vignette, drifting ash |
+| World tile + character art | **complete** — 28 animated tile kinds, 8 props, per-NPC character art |
+| Lighting and post-processing | **complete** — per-map ambient wash, vignette, drifting ash, additive light sources |
 | Emissive masks on sprites | not started — needs a per-species emissive map, an art job |
 | Settings: volume, text speed, difficulty, key rebinds | **complete** |
 | Packaged builds | **Windows + Linux + Android**; Web is impossible, see [Packaging](#packaging) |
@@ -52,8 +53,8 @@ it, where every thread stands, and the traps that fail silently.
 The legacy build works, but three things capped it:
 
 1. **Canvas 2D** — no shaders, so no lighting, emissive masks or post-processing.
-   Half-redeemed: the post-processing exists now (see [Lighting](#lighting)),
-   the per-sprite emissive masks do not.
+   Largely redeemed: post-processing and additive light sources exist now
+   (see [Lighting](#lighting)); per-sprite emissive masks do not.
 2. **Mobile controls were tap-a-quadrant** — there was no on-screen d-pad at all.
 3. **The art pipeline forced templated creatures.** Authoring a sprite meant
    hand-typing a 16×16 character array in a JS file. That was slow enough that
@@ -142,15 +143,16 @@ sprite was unreachable in play.
 
 ### The failure mode this project actually has
 
-Not broken code — **working code nobody calls, and authored data nobody reads.**
-Every check here proves a thing *can* load; none of them proved anything loads
-it. Four instances so far, none of which failed a single test:
+Not broken code — **working code nobody calls, and authored work nobody
+ported.** Every check here proves a thing *can* load; none of them proved
+anything loads it. Five instances so far, none of which failed a single test:
 
 | Thing | State when found |
 |---|---|
 | `npc.talk` on 29 NPCs | dropped silently by `JSON.stringify`; **the game could not be finished** |
 | `MapData.Ambient` | 31 of 32 maps carry a distinct authored colour, ported and never read — every map lit identically |
 | `battle.wav` | generated, committed, asserted loadable on boot; `PlayMusic("battle")` appeared nowhere, so fights used the field theme |
+| The whole tileset | 28 animated tile kinds, 8 prop sprites and a character renderer sat in `legacy-web/` while the Godot build drew one flat rectangle per tile, looking worse than the build it replaced |
 | "Battle animations" setting | saved, displayed and toggled itself while nothing read it |
 
 So: when adding an asset or a data field, grep for a **reader**, not just a
@@ -162,6 +164,15 @@ output — `Boot.VerifyBattleFx` is the pattern.
 `game/assets/shaders/ambience.gdshader` grades the world, vignettes it, and
 drifts ash through the wilderness. The wash colour is each map's own authored
 `ambient` value, so the lake is cold blue, the smelter rust, the ridge violet.
+
+On top of that is an additive light pass: lamps, embers, machinery and
+milestone markers cast a pool of light that pulses on the same phase as the
+bright pixel drawing them, so a flame and its glow flicker together. Light
+sits above the actors, so a lamp spills across whoever is standing under it.
+
+Tune additive light for the **dense** case, not the lone one. Lamps are never
+placed alone — the prologue lays 22 in a path — and a glow strong enough to
+look right on a single tile turns a row of them into white paste.
 
 One trap worth knowing: under `canvas_items` stretch the viewport's visible
 rect is the **window**, not the 384×216 design resolution. A screen-space

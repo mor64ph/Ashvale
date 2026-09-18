@@ -253,10 +253,16 @@ public static class TileArt
 
             case 'e':   // scorched ground: stays dark, it is burnt land
             {
+                // The legacy build drew both embers at fixed coordinates, and
+                // Cinderhearth has 270 of these tiles, so the floor read as
+                // wallpaper. Offsetting by the cell hash breaks the grid up
+                // without touching the colours.
                 var eg = 0.5f + 0.5f * Mathf.Sin(time * 2.2f + tx * 0.7f + ty * 0.5f);
+                var ox = (int)(rnd * 5);
+                var oy = (int)(Hash(ty, tx) * 5);
                 R(0, 0, T, T, rnd > 0.5f ? "#504040" : "#483838");
-                A(3, 7, 6, 1, "#f07030", 0.3f + 0.35f * eg);
-                A(9, 3, 1, 5, "#e05818", 0.3f + 0.35f * eg);
+                A(1 + ox, 5 + oy, 6, 1, "#f07030", 0.3f + 0.35f * eg);
+                A(8 + (int)(rnd * 4), 2 + oy, 1, 5, "#e05818", 0.3f + 0.35f * eg);
                 R(2, 2, 2, 1, "#382828"); R(11, 10, 2, 1, "#382828");
                 break;
             }
@@ -290,6 +296,72 @@ public static class TileArt
             default:
                 R(0, 0, T, T, "#b8a060");
                 break;
+        }
+    }
+
+    /// <summary>
+    /// The light a tile casts onto its surroundings, or null for most of them.
+    ///
+    /// The tile art already draws a bright pixel for a lamp flame or an LED;
+    /// this is the glow that pixel throws onto everything near it. Alpha is
+    /// the strength and pulses on the same phase as the tile's own animation,
+    /// so a flame and its pool of light flicker together rather than apart.
+    /// </summary>
+    public static (Color Colour, float Radius)? Emissive(char ch, int tx, int ty, float time)
+    {
+        switch (ch)
+        {
+            case 'L':
+            {
+                // Deliberately weak for a single tile. Lamps are never placed
+                // alone — the prologue lays 22 in a path and the glade has 24
+                // — and additive light compounds, so a glow strong enough to
+                // look right on its own turns a row of them into white paste.
+                var p = 0.5f + 0.5f * Mathf.Sin(time * 3f + tx * 0.6f + ty * 0.6f);
+                return (new Color(1f, 0.96f, 0.74f, 0.05f + 0.045f * p), 20f);
+            }
+            case 'e':
+            {
+                // Scaled by the cell hash as well as the pulse: 270 embers all
+                // burning at one brightness average into a flat orange wash
+                // rather than a floor with hot and cooling patches in it.
+                var p = 0.5f + 0.5f * Mathf.Sin(time * 2.2f + tx * 0.7f + ty * 0.5f);
+                var heat = 0.45f + 0.55f * Hash(tx, ty);
+                return (new Color(0.94f, 0.44f, 0.19f, (0.09f + 0.09f * p) * heat), 17f);
+            }
+            case 'i':
+            {
+                var p = 0.5f + 0.5f * Mathf.Sin(time * 3f + tx + ty);
+                return (new Color(0.31f, 0.91f, 0.97f, 0.11f + 0.09f * p), 15f);
+            }
+            case 'M':
+            {
+                var p = 0.5f + 0.5f * Mathf.Sin(time * 2f);
+                return (new Color(0.94f, 0.56f, 0.31f, 0.10f + 0.08f * p), 14f);
+            }
+            default:
+                return null;
+        }
+    }
+
+    /// <summary>
+    /// A pool of light, drawn as stacked discs that fall off toward the edge.
+    /// Meant for an additively blended layer — on a normal one it paints flat
+    /// circles instead of brightening what is underneath.
+    /// </summary>
+    public static void Glow(CanvasItem ci, Vector2 centre, Color colour, float radius)
+    {
+        // Steps scale with radius. A small ember does not need six stacked
+        // discs to look smooth, and Cinderhearth puts a few hundred of these
+        // on screen at once.
+        var steps = Mathf.Clamp((int)(radius / 5f), 3, 6);
+        for (var i = steps; i >= 1; i--)
+        {
+            var r = radius * i / steps;
+            var falloff = 1f - (float)i / steps;
+            var a = colour.A * falloff * falloff;
+            if (a < 0.004f) continue;
+            ci.DrawCircle(centre, r, new Color(colour.R, colour.G, colour.B, a));
         }
     }
 

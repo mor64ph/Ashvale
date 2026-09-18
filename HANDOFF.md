@@ -1,6 +1,6 @@
 # Ashvale — status and handoff
 
-Last updated: 2026-09-18. Read this first when picking the project back up.
+Last updated: 2026-09-19. Read this first when picking the project back up.
 
 ---
 
@@ -76,8 +76,8 @@ tools/godot.sh --headless       # full check suite, ~7s, exits non-zero on failu
 tools/godot.sh --editor         # open the Godot editor
 tools/godot.sh --import         # reimport assets (needed after adding any asset)
 tools/godot.sh --export         # Windows + Linux into dist/
-tools/godot.sh --export Android # Android APK (see §3 — currently blocked)
-tools/godot.sh --shot-menu party  # render a menu to a PNG for review
+tools/godot.sh --export Android # Android APK (see §4)
+tools/godot.sh --shot-menu battle # render any screen to a PNG for review
 tools/godot.sh --preview-touch    # render the touch layout to a PNG
 
 node tools/port_data.js         # re-port legacy JS data into game/data/*.json
@@ -105,7 +105,8 @@ python -m tools.audio.build     # regenerate all procedural audio
 | Audio | 23 procedurally synthesized WAVs (17 SFX + 6 music tracks), no recorded assets |
 | Battle presentation | entry slides, attack lunges, hit recoil scaled by effectiveness, faint fades, draining HP meters, framed panels |
 | Battle music | wild / trainer themes, victory fanfare that hands the field theme back |
-| Lighting | `ambience.gdshader` post-process: each map's own authored ambient wash, vignette, drifting ash outdoors |
+| World art | 28 animated tile kinds, 8 prop sprites, per-NPC character art, Y-sorted actors, walk cycle — all ported from legacy-web |
+| Lighting | `ambience.gdshader` post-process (per-map ambient wash, vignette, ash) plus an additive light pass for lamps, embers and machinery |
 | Settings | volume, text speed, battle anims, difficulty, key rebinds → `user://settings.json` |
 | Creature art | all 100 species authored and validated |
 | Review tooling | `--shot-menu <screen|battle>` and `--map=<id>` render any screen or map to a PNG |
@@ -198,7 +199,16 @@ These all fail **silently**, which is why `tools/godot.sh` exists:
    design resolution.** A screen-space shader quantised to
    `GetVisibleRect().Size` is not quantised at all, and the effect comes out
    finer than any sprite. Quantise to the `display/window/size/viewport_*`
-   project settings instead.
+   project settings instead. (For a Camera2D the same call *is* in world
+   units, which is why camera limits work — the two are not interchangeable.)
+10. **`Camera2D.Position` is the unclamped target, not where the camera is.**
+   Cull with `GetScreenCenterPosition()`, which accounts for the limits and
+   for smoothing. Culling from `Position` silently drops whole rows of the
+   map wherever the camera is held back by a map edge.
+11. **Tune additive light for the dense case.** Lights are rarely placed
+   alone — the prologue lays 22 lamps in a path — and additive blending
+   compounds, so a glow that looks right on one tile becomes white paste in
+   a row. Every light value in `TileArt.Emissive` is set for the cluster.
 
 ### Assets and data that exist and are never used
 
@@ -213,6 +223,12 @@ thing *can* load, never that anything loads it. Four instances so far:
 - **`battle.wav`**: generated, committed, and asserted loadable on boot since
   audio landed, while `PlayMusic("battle")` appeared nowhere — every fight ran
   under the field theme.
+- **The entire tileset.** 28 animated tile kinds, 8 prop sprites and a
+  character renderer existed in `legacy-web/js/scenes/world.js` and
+  `engine/gfx.js`. The port brought the *data* that drives them — tile
+  characters, per-NPC hair/body/skin, prop `sprite` names — and left the
+  drawing behind, so the rewrite looked worse than the build it replaced.
+  **This is the one a user noticed before I did.**
 - **The "Battle animations" setting**: saved, displayed and toggled itself
   while nothing in the game read it.
 

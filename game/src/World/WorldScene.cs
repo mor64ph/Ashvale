@@ -12,9 +12,9 @@ namespace Ashvale.World;
 /// The playable overworld: grid movement, collision, warps, wild encounters,
 /// NPC and sign interaction, story triggers and flag-gated content.
 ///
-/// Tiles are drawn as flat colour blocks keyed by tile kind — deliberate
-/// placeholder art, isolated to <see cref="TileColour"/> so swapping in a real
-/// tileset is a single edit.
+/// Tile and character art lives in <see cref="TileArt"/> and
+/// <see cref="ActorArt"/>, both ported from the legacy build; lighting is an
+/// additive pass over the top.
 ///
 /// Movement is tile-at-a-time with a fixed step and a one-slot input buffer,
 /// which is what makes grid RPG movement feel responsive: pressing the next
@@ -36,6 +36,7 @@ public partial class WorldScene : Node2D
 
     private Node2D _tileLayer = null!;
     private Node2D _entityLayer = null!;
+    private Node2D _lightLayer = null!;
     private Camera2D _camera = null!;
     private Ambience _ambience = null!;
     private CanvasLayer _hud = null!;
@@ -77,6 +78,19 @@ public partial class WorldScene : Node2D
         _entityLayer = new Node2D { Name = "Entities", ZIndex = 5 };
         AddChild(_entityLayer);
         _entityLayer.Draw += DrawEntities;
+
+        // Light is additive and sits over the actors, so a lamp spills across
+        // whoever is standing under it. A Node2D rather than a CanvasLayer
+        // because it has to scroll with the world; a CanvasLayer would pin the
+        // pools of light to the screen and slide them over the map.
+        _lightLayer = new Node2D
+        {
+            Name = "Light",
+            ZIndex = 8,
+            Material = new CanvasItemMaterial { BlendMode = CanvasItemMaterial.BlendModeEnum.Add },
+        };
+        AddChild(_lightLayer);
+        _lightLayer.Draw += DrawLights;
 
         _camera = new Camera2D
         {
@@ -133,6 +147,7 @@ public partial class WorldScene : Node2D
         SyncStateToPosition();
         _tileLayer.QueueRedraw();
         _entityLayer.QueueRedraw();
+        _lightLayer.QueueRedraw();
         UpdateHud();
 
         PlayMapMusic();
@@ -233,6 +248,7 @@ public partial class WorldScene : Node2D
         _time += (float)delta;
         _tileLayer.QueueRedraw();
         _entityLayer.QueueRedraw();
+        _lightLayer.QueueRedraw();
 
         if (Busy) return;
 
@@ -701,41 +717,48 @@ public partial class WorldScene : Node2D
 
     // ---- rendering -------------------------------------------------------
 
-    /// <summary>Placeholder tile colours keyed by kind, replaced wholesale when
-    /// the real tileset lands.</summary>
-    private static Color TileColour(string kind) => kind switch
+    /// <summary>
+    /// The inclusive tile range on screen, with a one-tile margin so a light
+    /// cast from just off-screen still reaches into view.
+    ///
+    /// GetScreenCenterPosition, not Position: Position is the unclamped
+    /// target, so against a map edge — where the camera limits hold the view
+    /// back — a range derived from it silently drops every row the camera was
+    /// clamped away from. It also accounts for smoothing, so nothing pops in
+    /// late while the camera is still catching up.
+    /// </summary>
+    private (int X0, int Y0, int X1, int Y1) VisibleTiles()
     {
-        "dirt" => new Color("#4a3a30"),
-        "grass" => new Color("#3d5636"),
-        "tallgrass" => new Color("#2f6b34"),
-        "lush" => new Color("#356b3c"),
-        "flowers" => new Color("#4a6b3a"),
-        "path" => new Color("#6b5a46"),
-        "cobble" => new Color("#5e5a56"),
-        "sand" => new Color("#8a7a58"),
-        "ash" => new Color("#57525a"),
-        "scorch" => new Color("#3a2c2a"),
-        "marsh" => new Color("#35503f"),
-        "water" => new Color("#2d5a7a"),
-        "bridge" => new Color("#6b543a"),
-        "plank" => new Color("#6e5638"),
-        "floor" => new Color("#4f4547"),
-        "metalfloor" => new Color("#4a4e54"),
-        "glow" => new Color("#7a6a4a"),
-        "tree" => new Color("#25381f"),
-        "wall" => new Color("#3a3438"),
-        "house" => new Color("#5a4038"),
-        "roof" => new Color("#7a3f34"),
-        "rock" => new Color("#55504a"),
-        "fence" => new Color("#4a3c2e"),
-        "statue" => new Color("#6a6560"),
-        "sign" => new Color("#7a6242"),
-        "well" => new Color("#4a4a52"),
-        "door" => new Color("#8a6a3a"),
-        "counter" => new Color("#6a4e34"),
-        "machine" => new Color("#44484e"),
-        _ => new Color("#14101a"),
-    };
+        var centre = _camera.GetScreenCenterPosition();
+        var view = GetViewport().GetVisibleRect().Size / 2f;
+
+        return (
+            Math.Max(0, (int)Math.Floor((centre.X - view.X) / TileSize) - 1),
+            Math.Max(0, (int)Math.Floor((centre.Y - view.Y) / TileSize) - 1),
+            Math.Min(_map.Width - 1, (int)Math.Ceiling((centre.X + view.X) / TileSize) + 1),
+            Math.Min(_map.Height - 1, (int)Math.Ceiling((centre.Y + view.Y) / TileSize) + 1));
+    }
+
+    private void DrawLights()
+    {
+        var (x0, y0, x1, y1) = VisibleTiles();
+
+        for (var y = y0; y <= y1; y++)
+        for (var x = x0; x <= x1; x++)
+        {
+            if (TileArt.Emissive(_map.TileAt(x, y), x, y, _time) is not { } light) continue;
+            var centre = new Vector2(x * TileSize + TileSize / 2f, y * TileSize + TileSize / 2f);
+            TileArt.Glow(_lightLayer, centre, light.Colour, light.Radius);
+        }
+
+        foreach (var npc in VisibleNpcs())
+        {
+            if (npc.Kind != "object" || npc.Sprite != "terminal") continue;
+            var centre = new Vector2(npc.X * TileSize + TileSize / 2f, npc.Y * TileSize + 7);
+            var pulse = 0.6f + 0.4f * Mathf.Sin(_time * 4f);
+            TileArt.Glow(_lightLayer, centre, new Color(0.30f, 0.88f, 0.54f, 0.10f * pulse), 13f);
+        }
+    }
 
     private void DrawTiles()
     {
@@ -743,18 +766,7 @@ public partial class WorldScene : Node2D
         // animation affordable: a tile costs up to nine rects now, so drawing
         // a whole 40x30 map every frame would be ~10,000 of them for the
         // ~330 that are actually on screen.
-        // GetScreenCenterPosition, not Position: Position is the unclamped
-        // target, so against a map edge — where the limits hold the view back
-        // — culling from it drops every row the camera was clamped away from.
-        // It also accounts for smoothing, so tiles cannot pop in late while
-        // the camera is still catching up.
-        var centre = _camera.GetScreenCenterPosition();
-        var view = GetViewport().GetVisibleRect().Size / 2f;
-
-        var x0 = Math.Max(0, (int)Math.Floor((centre.X - view.X) / TileSize));
-        var y0 = Math.Max(0, (int)Math.Floor((centre.Y - view.Y) / TileSize));
-        var x1 = Math.Min(_map.Width - 1, (int)Math.Ceiling((centre.X + view.X) / TileSize));
-        var y1 = Math.Min(_map.Height - 1, (int)Math.Ceiling((centre.Y + view.Y) / TileSize));
+        var (x0, y0, x1, y1) = VisibleTiles();
 
         for (var y = y0; y <= y1; y++)
         for (var x = x0; x <= x1; x++)
