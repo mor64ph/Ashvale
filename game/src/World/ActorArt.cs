@@ -74,6 +74,52 @@ public static class ActorArt
         }
     }
 
+    /// <summary>
+    /// The "!" over a trainer that has just spotted the player. It springs up
+    /// over the first fraction of a second and then hangs there, so the beat
+    /// reads even at a glance.
+    /// </summary>
+    public static void Alert(CanvasItem ci, Vector2 at, double elapsed)
+    {
+        var rise = Mathf.Min(1f, (float)elapsed * 9f);
+        var y = at.Y - 3 - Mathf.Round(rise * 5f);
+
+        void R(float dx, float dy, float w, float h, Color c) =>
+            ci.DrawRect(new Rect2(Mathf.Round(at.X + dx), Mathf.Round(y + dy), w, h), c);
+
+        R(5, -1, 6, 10, Outline);
+        R(7, 0, 2, 5, new Color("#ffe27a"));
+        R(7, 6, 2, 2, new Color("#ffe27a"));
+    }
+
+    /// <summary>
+    /// The player out on the water: a cork-and-kelp float carrying the rider,
+    /// drawn over their legs so they sit in it rather than on top of it.
+    /// </summary>
+    public static void Surf(CanvasItem ci, Vector2 at, Color hair, Color skin, Color body,
+                            string facing, float time)
+    {
+        var bob = Mathf.Round(Mathf.Sin(time * 2.2f));
+        var drift = Mathf.Round(Mathf.Sin(time * 1.6f) * 2f);
+
+        void R(float dx, float dy, float w, float h, string hex) =>
+            ci.DrawRect(new Rect2(Mathf.Round(at.X + dx), Mathf.Round(at.Y + dy), w, h), new Color(hex));
+
+        void A(float dx, float dy, float w, float h, string hex, float alpha) =>
+            ci.DrawRect(new Rect2(Mathf.Round(at.X + dx), Mathf.Round(at.Y + dy), w, h),
+                        new Color(hex) { A = alpha });
+
+        A(2 + drift, 15, 6, 1, "#c8dcff", 0.55f);
+        A(9 - drift, 13, 5, 1, "#c8dcff", 0.35f);
+
+        Actor(ci, at + new Vector2(0, bob - 4), hair, skin, body, facing, step: 0);
+
+        R(1, 9 + bob, 14, 4, "#3d6a4e");
+        R(1, 9 + bob, 14, 1, "#5d8f6b");
+        R(3, 8 + bob, 10, 1, "#7aa886");
+        R(2, 13 + bob, 12, 1, "#24402f");
+    }
+
     /// <summary>A prop at the tile's top-left corner.</summary>
     public static void Prop(CanvasItem ci, Vector2 at, string? sprite, float time)
     {

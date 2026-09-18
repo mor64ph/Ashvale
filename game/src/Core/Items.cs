@@ -26,6 +26,7 @@ public static class ItemRules
     public static readonly IReadOnlySet<string> Kinds = new HashSet<string>
     {
         "heal", "revive", "capture", "tm", "cure", "pp", "boost", "held", "field", "valuable",
+        "tool",
     };
 
     /// <summary>
@@ -79,6 +80,7 @@ public static class ItemRules
         "boost" => Pocket.Tonics,
         "held" => Pocket.Gear,
         "field" => Pocket.Field,
+        "tool" => Pocket.Gear,
         "tm" => Pocket.Tms,
         "valuable" => Pocket.Salvage,
         _ => Pocket.Restore,

@@ -179,6 +179,12 @@ public sealed class ItemDef
 
     [JsonPropertyName("desc")] public string Desc { get; set; } = "";
 
+    /// <summary>Rod strength, for "tool" items. Higher tiers hook rarer water species.</summary>
+    [JsonPropertyName("rodTier")] public int RodTier { get; set; }
+
+    /// <summary>Lets its owner cross water tiles on foot.</summary>
+    [JsonPropertyName("surf")] public bool Surf { get; set; }
+
     [JsonIgnore] public bool IsTm => Kind == "tm";
     [JsonIgnore] public bool IsHeld => Kind == "held";
 

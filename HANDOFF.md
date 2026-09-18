@@ -99,6 +99,7 @@ python -m tools.audio.build     # regenerate all procedural audio
 | Battle formulas | pinned to legacy JS by a 100-case fixture |
 | Battle scene | 1,960-battle headless sim runs in CI |
 | Overworld | movement, collision, warps, encounters, 32 maps |
+| Water and sight | trainer line-of-sight with an alert and an approach walk; two rod tiers, a drift harness, and per-map water encounter tables — all in the hand-authored `game/data/overworld.json` |
 | Saves | atomic 3-slot + autosave |
 | Menus | 8 screens: party, summary, bag, Kinlog, reserve, quests, shops, options |
 | NPCs | 29 talk actions, TMs, healers, quest turn-ins |
@@ -112,6 +113,7 @@ python -m tools.audio.build     # regenerate all procedural audio
 | Settings | volume, text speed, battle anims, difficulty, key rebinds → `user://settings.json` |
 | Creature art | all 100 species authored and validated |
 | Review tooling | `--shot-menu <screen\|battle>` renders any screen; the shot harness takes `--map`, `--at=x,y`, `--time` and `--weather` |
+| Review tooling | `--shot-menu <screen|battle>` and `--map=<id>` render any screen or map to a PNG; `--at=x,y` walks the player onto a cell first, which is the only way to photograph anything that happens on arrival |
 | Packaging | Windows + Linux + **Android APK**, self-verifying via `--self-check` |
 
 ### Not done
@@ -207,7 +209,11 @@ These all fail **silently**, which is why `tools/godot.sh` exists:
    Cull with `GetScreenCenterPosition()`, which accounts for the limits and
    for smoothing. Culling from `Position` silently drops whole rows of the
    map wherever the camera is held back by a map edge.
-11. **Tune additive light for the dense case.** Lights are rarely placed
+11. **`game/data/*.json` is generated.** `tools/port_data.js` rewrites every
+   file in its `PORT_MANIFEST` from `legacy-web/`, so a hand edit survives
+   exactly until the next port and then vanishes with no error. New content
+   goes in `game/data/overworld.json`, the one file the porter never touches.
+12. **Tune additive light for the dense case.** Lights are rarely placed
    alone — the prologue lays 22 lamps in a path — and additive blending
    compounds, so a glow that looks right on one tile becomes white paste in
    a row. Every light value in `TileArt.Emissive` is set for the cluster,

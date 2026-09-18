@@ -87,6 +87,14 @@ public sealed partial class BagScreen : MenuScreen
         {
             Close();
             pick(itemId);
+        }
+
+        if (item.Kind is "capture" or "tool")
+        {
+            _notice = item.Kind == "tool"
+                ? $"{item.Name} works out in the world, not from here."
+                : $"{item.Name} only works on a wild Wyldkin.";
+            Refresh();
             return;
         }
 

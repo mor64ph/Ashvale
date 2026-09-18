@@ -27,6 +27,7 @@ it, where every thread stands, and the traps that fail silently.
 | Godot project + C# data layer | **complete** — boots, loads, validates |
 | Battle formulas in C# | **complete** — pinned to legacy by a 100-case fixture |
 | Overworld: movement, collision, warps, encounters | **complete** — playable |
+| Trainer line-of-sight, fishing, surfing | **complete** — data in `game/data/overworld.json` |
 | Mobile on-screen controls | **complete** — d-pad + buttons, auto-hiding |
 | Sprite pipeline + rule validators | **complete** — [design/04](design/04-ART-PIPELINE.md) |
 | Creature art | **all 100** authored and validated; see the honesty note in design/04 |
@@ -94,6 +95,8 @@ tools/godot.sh --shot-menu battle
 tools/godot.sh --shot-menu battle --time=21 --weather=rain
 
 node tools/port_data.js            # re-port legacy data into game/data/*.json
+                                   # (rewrites every file in game/data EXCEPT
+                                   #  overworld.json — see below)
 node tools/crossvalidate.js        # regenerate the battle-formula fixture
 python -m tools.sprite.build       # render creature sprites + enforce art rules
 python -m tools.audio.build        # render all 17 effects + 6 music tracks
@@ -163,6 +166,17 @@ anything loads it. Five instances so far, none of which failed a single test:
 So: when adding an asset or a data field, grep for a **reader**, not just a
 definition. When adding a setting, assert that flipping it changes observable
 output — `Boot.VerifyBattleFx` is the pattern.
+
+### The one hand-authored data file
+
+`tools/port_data.js` regenerates every file listed in its `PORT_MANIFEST` from
+`legacy-web/js/data/`, so anything typed into `maps.json`, `items.json` or
+`encounters.json` is gone at the next port. Content the legacy build never had
+goes in **`game/data/overworld.json`**, which the porter does not know about:
+trainer sight ranges, the rods and the drift harness, the map objects that hand
+them over, and the per-map water encounter tables. `GameData.Load()` folds its
+`tools` into the item table and its `placements` into the maps, so from there on
+they are ordinary items and ordinary map objects.
 
 ### Lighting
 

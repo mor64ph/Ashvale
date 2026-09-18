@@ -93,6 +93,15 @@ public partial class ShotHarness : Node
                 else
                     world.LoadMap(mapId);
                 GD.Print($"shot: moved to map {mapId}");
+
+                // Arrival, not placement: a trainer's line of sight and the
+                // surf float both only ever happen because the player stepped
+                // somewhere, so a shot of a spawn point can never show either.
+                if (at is { Length: 2 } && int.TryParse(at[0], out var cx) && int.TryParse(at[1], out var cy))
+                {
+                    world.WalkOnto(cx, cy);
+                    GD.Print($"shot: walked onto ({cx},{cy})");
+                }
             }
         }
 
