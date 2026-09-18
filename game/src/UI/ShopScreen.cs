@@ -6,8 +6,9 @@ using Ashvale.Core;
 namespace Ashvale.UI;
 
 /// <summary>
-/// A merchant. Buying only — there is no sell price in the item data, and
-/// inventing one would let the player mint Cinders from quest rewards.
+/// A merchant. Buying only — <see cref="ItemDef.Sell"/> exists in the data but
+/// nothing buys anything back, because a sell price lets the player mint
+/// Cinders out of quest rewards and Act 1's economy is deliberately tight.
 ///
 /// Left/right adjusts the quantity before confirming, which matters most for
 /// Bond Orbs; everything else is usually bought one at a time.
@@ -58,12 +59,14 @@ public sealed partial class ShopScreen : MenuScreen
 
         if (total > State.Cinders)
         {
+            AudioEngine.Play("deny");
             _notice = "Not enough cinders.";
         }
         else
         {
             State.Cinders -= total;
             State.GiveItem(id, _quantity);
+            AudioEngine.Play("buy");
             _notice = $"Bought {_quantity}x {item.Name} for {total}.";
             _quantity = 1;
         }
@@ -81,13 +84,18 @@ public sealed partial class ShopScreen : MenuScreen
             return;
         }
 
+        // Windowed, not a straight run down the list: stock lists now reach
+        // twenty rows and the panel holds ten.
         var rowH = 14f;
         var top = p.Position.Y + 20;
+        var visible = Mathf.FloorToInt((p.Size.Y - 64) / rowH);
+        var first = Mathf.Clamp(Cursor - visible / 2, 0, Mathf.Max(0, _stock.Count - visible));
 
-        for (var i = 0; i < _stock.Count; i++)
+        for (var row = 0; row < visible && first + row < _stock.Count; row++)
         {
+            var i = first + row;
             var item = GameData.GetItem(_stock[i]);
-            var y = top + i * rowH;
+            var y = top + row * rowH;
             var selected = i == Cursor;
             var affordable = item.Price <= State.Cinders;
 
@@ -113,6 +121,9 @@ public sealed partial class ShopScreen : MenuScreen
         ci.DrawString(font, new Vector2(p.Position.X + 8, p.End.Y - 22),
                       $"Quantity {_quantity}   Total {sel.Price * _quantity}c",
                       HorizontalAlignment.Left, -1, 9, Ui.Ink);
+        if (_stock.Count > visible)
+            ci.DrawString(font, new Vector2(p.End.X - 40, p.End.Y - 22),
+                          $"{Cursor + 1}/{_stock.Count}", HorizontalAlignment.Left, -1, 8, Ui.Dim);
         if (_notice is { } msg)
             ci.DrawString(font, new Vector2(p.Position.X + 8, p.End.Y - 12), msg,
                           HorizontalAlignment.Left, -1, 8, Ui.Accent);

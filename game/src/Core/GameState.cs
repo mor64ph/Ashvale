@@ -17,6 +17,7 @@ public sealed class WyldkinSave
     [JsonPropertyName("hp")] public int Hp { get; set; }
     [JsonPropertyName("nickname")] public string? Nickname { get; set; }
     [JsonPropertyName("ailment")] public int Ailment { get; set; }
+    [JsonPropertyName("held")] public string? HeldItemId { get; set; }
     [JsonPropertyName("moves")] public List<MoveSave> Moves { get; set; } = new();
 }
 
@@ -44,6 +45,15 @@ public sealed class GameState
     [JsonPropertyName("cinders")] public int Cinders { get; set; } = 120;
     [JsonPropertyName("playtimeSeconds")] public double PlaytimeSeconds { get; set; }
     [JsonPropertyName("savedAtUnix")] public long SavedAtUnix { get; set; }
+
+    /// <summary>Steps left of a repel / lure field item. Only one runs at a time.</summary>
+    [JsonPropertyName("repelSteps")] public int RepelSteps { get; set; }
+    [JsonPropertyName("lureSteps")] public int LureSteps { get; set; }
+
+    /// <summary>Where an escape item returns to: the last place the party rested.</summary>
+    [JsonPropertyName("havenMap")] public string? HavenMapId { get; set; }
+    [JsonPropertyName("havenX")] public int HavenX { get; set; }
+    [JsonPropertyName("havenY")] public int HavenY { get; set; }
 
     [JsonPropertyName("flags")] public HashSet<string> Flags { get; set; } = new();
     [JsonPropertyName("party")] public List<WyldkinSave> Party { get; set; } = new();
@@ -164,6 +174,62 @@ public sealed class GameState
 
     public int ItemCount(string itemId) => Bag.GetValueOrDefault(itemId);
 
+    // ---- held items -----------------------------------------------------
+
+    /// <summary>
+    /// Moves an item from the bag onto a Wyldkin. Anything it was already
+    /// holding goes back to the bag rather than being destroyed.
+    /// </summary>
+    public bool HoldItem(Wyldkin w, string itemId)
+    {
+        if (!GameData.Items.TryGetValue(itemId, out var def) || !def.IsHeld) return false;
+        if (!TakeItem(itemId)) return false;
+        if (w.HeldItemId is { } previous) GiveItem(previous);
+        w.HeldItemId = itemId;
+        return true;
+    }
+
+    /// <summary>Returns a Wyldkin's held item to the bag. False when it holds nothing.</summary>
+    public bool TakeHeldItem(Wyldkin w)
+    {
+        if (w.HeldItemId is not { } id) return false;
+        w.HeldItemId = null;
+        GiveItem(id);
+        return true;
+    }
+
+    // ---- field items ----------------------------------------------------
+
+    /// <summary>Remembers where the party last rested, for escape items.</summary>
+    public void SetHaven(string mapId, int x, int y)
+    {
+        HavenMapId = mapId;
+        HavenX = x;
+        HavenY = y;
+    }
+
+    /// <summary>Moves the player to their haven. False when none is known yet.</summary>
+    public bool TravelToHaven()
+    {
+        if (HavenMapId is not { } map || !GameData.Maps.ContainsKey(map)) return false;
+        MapId = map;
+        X = HavenX;
+        Y = HavenY;
+        RepelSteps = 0;
+        LureSteps = 0;
+        return true;
+    }
+
+    /// <summary>Counts a step down against whichever field effect is running.</summary>
+    public void StepFieldEffects()
+    {
+        if (RepelSteps > 0) RepelSteps--;
+        if (LureSteps > 0) LureSteps--;
+    }
+
+    /// <summary>Multiplier on the map's encounter rate. 0 suppresses encounters.</summary>
+    public double EncounterRateScale => RepelSteps > 0 ? 0.0 : LureSteps > 0 ? 2.5 : 1.0;
+
     // ---- quests ---------------------------------------------------------
 
     /// <summary>Whether a quest step's declarative condition is satisfied.</summary>
@@ -199,13 +265,18 @@ public sealed class GameState
         Hp = w.Hp,
         Nickname = w.Nickname,
         Ailment = (int)w.Ailment,
+        HeldItemId = w.HeldItemId,
         Moves = w.Moves.Select(m => new MoveSave { Id = m.MoveId, Pp = m.Pp }).ToList(),
     };
 
     private static Wyldkin Restore(WyldkinSave s)
     {
         var w = Wyldkin.Create(s.SpeciesId, s.Level);
-        w.RestoreProgress(s.Xp, s.Hp, (Ailment)s.Ailment, s.Nickname);
+
+        // A save naming an item the tables no longer define would throw on the
+        // first lookup, so drop it here rather than at the point of use.
+        var held = s.HeldItemId is { } id && GameData.Items.ContainsKey(id) ? id : null;
+        w.RestoreProgress(s.Xp, s.Hp, (Ailment)s.Ailment, s.Nickname, held);
         foreach (var m in s.Moves)
         {
             var slot = w.Moves.Find(x => x.MoveId == m.Id);

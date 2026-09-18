@@ -16,6 +16,9 @@ public sealed partial class MenuScene : MenuScreen
 {
     public GameState State { get; init; } = null!;
 
+    /// <summary>Raised when an escape item has moved the player. Closes the menu.</summary>
+    public System.Action? OnTravel { get; init; }
+
     private static readonly string[] Entries =
     {
         "Party", "Bag", "Kinlog", "Reserve", "Quests", "Options", "Save", "Close",
@@ -36,7 +39,13 @@ public sealed partial class MenuScene : MenuScreen
         switch (Entries[Cursor])
         {
             case "Party": OpenChild(new PartyScreen { State = State }); break;
-            case "Bag": OpenChild(new BagScreen { State = State }); break;
+            case "Bag":
+                OpenChild(new BagScreen
+                {
+                    State = State,
+                    OnTravel = () => { Close(); OnTravel?.Invoke(); },
+                });
+                break;
             case "Kinlog": OpenChild(new KinlogScreen { State = State }); break;
             case "Reserve": OpenChild(new BoxScreen { State = State }); break;
             case "Quests": OpenChild(new QuestScreen { State = State }); break;
