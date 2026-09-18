@@ -62,6 +62,11 @@ public partial class Boot : Node2D
 
         problems.AddRange(VerifyBattleFx());
 
+        // Same silent-asset trap as the audio: a shader that is not in the
+        // export is a null material and an ungraded screen, with no error.
+        if (!ResourceLoader.Exists(World.Ambience.ShaderPath))
+            problems.Add("shader missing: " + World.Ambience.ShaderPath);
+
         // Proves the C# battle maths reproduces the legacy JS formulas exactly.
         if (!Battle.FormulaCheck.RunAndReport())
             problems.Add("battle formulas diverge from legacy");

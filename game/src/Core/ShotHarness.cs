@@ -22,12 +22,14 @@ public partial class ShotHarness : Node
         var outName = "shot.png";
         var settleFrames = 6;
         string? menuName = null;
+        string? mapId = null;
 
         foreach (var arg in OS.GetCmdlineUserArgs())
         {
             if (arg.StartsWith("--scene=")) scenePath = arg["--scene=".Length..];
             else if (arg.StartsWith("--out=")) outName = arg["--out=".Length..];
             else if (arg.StartsWith("--menu=")) menuName = arg["--menu=".Length..];
+            else if (arg.StartsWith("--map=")) mapId = arg["--map=".Length..];
             else if (arg.StartsWith("--frames=")) int.TryParse(arg["--frames=".Length..], out settleFrames);
         }
 
@@ -53,8 +55,26 @@ public partial class ShotHarness : Node
 
             var packed = GD.Load<PackedScene>(scenePath);
             var instance = packed.Instantiate();
+
             AddChild(instance);
             GD.Print($"shot: instantiated {scenePath}");
+
+            // Reloading after _Ready rather than setting StartMapId before it:
+            // the saved state's own map wins over StartMapId, and LoadMap with
+            // no coordinates uses the target map's spawn instead of carrying
+            // the previous map's ones into a wall. Without this every world
+            // shot is of the prologue, which is deliberately almost black.
+            if (mapId is not null && instance is World.WorldScene world)
+            {
+                if (!GameData.Maps.ContainsKey(mapId))
+                {
+                    GD.PushError($"shot: unknown map '{mapId}'");
+                    GetTree().Quit(1);
+                    return;
+                }
+                world.LoadMap(mapId);
+                GD.Print($"shot: moved to map {mapId}");
+            }
         }
 
         // Several frames, not one: cameras smooth toward their target and

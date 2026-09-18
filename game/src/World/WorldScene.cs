@@ -37,6 +37,7 @@ public partial class WorldScene : Node2D
     private Node2D _tileLayer = null!;
     private Node2D _entityLayer = null!;
     private Camera2D _camera = null!;
+    private Ambience _ambience = null!;
     private CanvasLayer _hud = null!;
     private Label _hudLabel = null!;
 
@@ -80,6 +81,9 @@ public partial class WorldScene : Node2D
             PositionSmoothingSpeed = 8f,
         };
         AddChild(_camera);
+
+        _ambience = new Ambience { Name = "Ambience" };
+        AddChild(_ambience);
 
         BuildHud();
 
@@ -128,9 +132,11 @@ public partial class WorldScene : Node2D
         UpdateHud();
 
         // A map with an encounter table is wilderness and a map without one is
-        // a settlement or interior, so the theme follows from the data instead
-        // of a per-map list that would drift as maps are added.
-        Core.AudioEngine.PlayMusic(_map.Encounters is not null ? "route" : "town");
+        // a settlement or interior, so the theme and the light follow from the
+        // data instead of a per-map list that would drift as maps are added.
+        var outdoor = _map.Encounters is not null;
+        Core.AudioEngine.PlayMusic(outdoor ? "route" : "town");
+        _ambience.SetOutdoor(outdoor);
 
         var firstVisit = _visitedMaps.Add(mapId);
         if (_map.OnEnter is { } beat) _story.Run(beat, firstVisit);
