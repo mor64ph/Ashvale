@@ -40,6 +40,12 @@ public partial class Boot : Node2D
 
         GD.Print($"Maps: {GameData.Maps.Count}, tile kinds: {GameData.TileDefs.Count}");
 
+        // Plays thousands of battles headlessly: proves turns terminate and
+        // battle state stays sane across many rounds, which a single-shot
+        // formula check cannot show.
+        var simOk = Battle.BattleSim.RunAndReport();
+        if (!simOk) problems.Add("battle simulation problems");
+
         // Headless smoke-test path used by CI and tools/godot.sh --headless.
         //
         // DisplayServer.GetName() is the reliable probe. OS.HasFeature("headless")

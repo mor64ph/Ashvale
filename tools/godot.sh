@@ -69,8 +69,11 @@ case "$MODE" in
     exit "${PIPESTATUS[0]}"
     ;;
   --headless|headless)
+    # Runs Boot.tscn explicitly: the project's main scene is now the game
+    # itself, and Boot is the validation harness (data, formulas, map
+    # reachability, battle sim).
     # Filter Godot's benign shutdown noise so real errors stand out.
-    "$GODOT" --headless --path "$GAME" "$@" 2>&1 \
+    "$GODOT" --headless --path "$GAME" res://scenes/Boot.tscn "$@" 2>&1 \
       | grep -v "RID allocations\|PagedAllocator\|Thread object\|wait_to_finish\|at: ~"
     exit "${PIPESTATUS[0]}"
     ;;

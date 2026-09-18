@@ -27,7 +27,9 @@ ashvale/
 | Mobile on-screen controls | **complete** — d-pad + buttons, auto-hiding |
 | Sprite pipeline + rule validators | **complete** — [design/04](design/04-ART-PIPELINE.md) |
 | Creature art | **3 of 100** authored; see the limitation note in design/04 |
-| Battle scene / UI / save system | not started |
+| Battle scene + turn resolution | **complete** — playable, 1,960-battle sim in CI |
+| World to battle and back | **complete** — the core loop closes |
+| Save system, dialogue, shops, story beats | not started |
 
 ---
 
@@ -61,7 +63,7 @@ winget install Microsoft.DotNet.SDK.8      # or the dot.net install script
 Then:
 
 ```bash
-tools/godot.sh                     # run the game
+tools/godot.sh                     # play the game (Game.tscn)
 tools/godot.sh --headless          # smoke test: loads, validates, cross-checks, exits
 tools/godot.sh --editor            # open the Godot editor
 tools/godot.sh --preview-touch     # render the touch-control layout to a PNG
@@ -82,6 +84,10 @@ It is not just "does it start". In ~7s it verifies:
 - **flood-fill reachability** — that warps, NPCs and encounter tiles can
   actually be walked to from the spawn
 - the battle formulas still match the legacy JS exactly, over 100 cases
+- **1,960 battles** play to completion headlessly, asserting that turns
+  terminate and state stays sane (no negative HP, no orphaned sleep counters,
+  no stalls). Split into even-level and mismatched cohorts, because mixing them
+  makes the turn average meaningless
 - all 8 input actions are registered
 
 That reachability check found a real bug in the shipped legacy build: **Maren's
