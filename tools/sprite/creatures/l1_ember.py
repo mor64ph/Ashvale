@@ -44,8 +44,9 @@ def cindermouse() -> CreatureArt:
         s.add(capsule(R, lx, 24.8, lx + 0.3, 26.6, 1.2, 1.0), elevation=0.05)
     # Tail, thin and dragging.
     s.add(capsule(R, 24.6, 22.0, 29.0, 18.6, 1.2, 0.5), elevation=0.15)
-    # Ash matted into points along the spine — the material read.
-    s.add(polygon(R, [(13, 15.4), (15, 13.9), (17, 15.2), (19, 14.1), (21, 15.6)]),
+    # Ash matted into points along the spine — the material read. Kept behind
+    # the skull so it does not read as a highlight across the face.
+    s.add(polygon(R, [(14.5, 15.8), (16.5, 14.2), (18.5, 15.4), (20.5, 14.4), (22, 16.0)]),
           elevation=0.6, accent=True)
     # Whisker roots vent heat: the only emissive on the unmarked stage.
     s.add(ellipse(R, 6.6, 18.2, 1.5, 1.0), elevation=0.7, emissive=True)
@@ -140,10 +141,15 @@ def infernat() -> CreatureArt:
     s.add(capsule(R, 50, 45.5, 60, 49.5, 3.0, 1.2), elevation=0.2)
 
     # --- plate gaps: where the light is ------------------------------------
-    for gy in (37.5, 43.0, 48.0):
-        s.add(polygon(R, [(26, gy), (46, gy - 1.4), (46, gy + 0.9), (26, gy + 2.2)]),
+    # Thin and BROKEN, not continuous bands. Full-width bands at this scale
+    # read as bright ribs and flatten the body into stripes; short offset
+    # cracks read as plates that do not quite meet.
+    for gx, gy, gw in ((27, 38.0, 7), (38, 36.8, 6), (29, 44.5, 6), (41, 45.5, 5),
+                       (33, 49.5, 6)):
+        s.add(polygon(R, [(gx, gy), (gx + gw, gy - 0.7),
+                          (gx + gw, gy + 0.5), (gx, gy + 1.2)]),
               elevation=0.62, emissive=True)
-    s.add(polygon(R, [(22, 33), (30, 30.5), (38, 32.5), (30, 35)]),
+    s.add(polygon(R, [(24, 33.5), (30, 31.5), (35, 33.0), (30, 34.6)]),
           elevation=0.75, accent=True)
 
     return CreatureArt(

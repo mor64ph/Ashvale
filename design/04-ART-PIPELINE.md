@@ -30,9 +30,16 @@ for vy in (13,19,25,31):                     # vent slots, genuinely carved
     s.add(polygon(R, [(29,vy),(37,vy-1),(37,vy+2.4),(29,vy+3.4)]), subtract=True)
 ```
 
-Shading, outline, rim light and the emissive mask are then **derived** from the
-form field, so all 100 creatures are lit consistently without an artist doing it
-100 times. Colour comes from type + material (`palette.py`), so colour is
+Shading, outline, rim light, **internal occlusion contours** and the emissive
+mask are then **derived** from the form field, so all 100 creatures are lit
+consistently without an artist doing it 100 times.
+
+The occlusion contours matter more than they sound. Composed forms otherwise
+read as one soft blob because nothing marks where one part ends and the part
+behind it begins — the biggest single cause of the "amateur" look in generated
+pixel art. Detecting a step *down* in the elevation field and darkening the
+lower side draws that contour automatically, so Infernat's chimney reads as
+sitting on a back rather than melting into it. Colour comes from type + material (`palette.py`), so colour is
 *shared* and **form** is what distinguishes creatures — the inverse of the
 legacy approach, where form was shared and colour was the only difference.
 
@@ -115,3 +122,18 @@ same way the validator measures it.
 |---|---|---|
 | L1 Ember (Cindermouse → Emberat → Infernat) | 3 | structural pass done |
 | remaining 97 | — | not started |
+
+### Two aesthetic faults found by actually zooming in
+
+Worth recording, because both were invisible in a thumbnail and obvious at 6×:
+
+1. **Emissive cracks were full-width bands.** Three ~3px bands spanning
+   Infernat's whole body read as bright *ribs* and flattened it into stripes.
+   Replaced with five short, offset cracks, which read as plates that do not
+   quite meet.
+2. **Cindermouse's spine accent crossed its skull**, reading as a highlight
+   smeared over the face. Pulled back behind the head.
+
+Neither was caught by the validators, and neither could be — they are rule-
+conformant. This is the part that needs an eye, which is the argument for an
+artist rather than more rules.

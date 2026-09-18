@@ -1,0 +1,107 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  GODOT_VERSION: 4.7.2
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+  DOTNET_NOLOGO: 1
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Install Python deps
+        run: pip install --quiet pillow numpy
+
+      # The porter fails if the legacy data defines a table it does not know
+      # how to write, so this also guards against silently dropped content.
+      - name: Port legacy data
+        run: node tools/port_data.js
+
+      # Regenerating the fixture and diffing it proves the committed
+      # expectations still match what the legacy JS actually computes. If the
+      # legacy formulas were edited, this fails rather than letting the C#
+      # cross-check validate against stale numbers.
+      - name: Check the battle-formula fixture is current
+        run: |
+          cp game/data/formula_fixture.json /tmp/fixture_committed.json
+          node tools/crossvalidate.js
+          if ! diff -q /tmp/fixture_committed.json game/data/formula_fixture.json; then
+            echo "::error::formula_fixture.json is stale — re-run node tools/crossvalidate.js and commit"
+            diff /tmp/fixture_committed.json game/data/formula_fixture.json | head -40
+            exit 1
+          fi
+
+      # Enforces the Silhouette Law, evolution differentiation, asymmetry and
+      # eye distribution. See design/04-ART-PIPELINE.md.
+      - name: Validate creature art rules
+        run: python -m tools.sprite.build --check
+
+      - name: Cache Godot
+        id: godot-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/godot
+          key: godot-mono-${{ env.GODOT_VERSION }}
+
+      - name: Install Godot (Mono)
+        if: steps.godot-cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot && cd ~/godot
+          base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
+          file="Godot_v${GODOT_VERSION}-stable_mono_linux_x86_64.zip"
+          curl -fsSL -o godot.zip "${base}/${file}"
+          unzip -q godot.zip
+          mv "Godot_v${GODOT_VERSION}-stable_mono_linux_x86_64" runtime
+
+      - name: Build
+        run: dotnet build game/Ashvale.csproj -v minimal
+
+      - name: Import assets
+        run: |
+          godot="$HOME/godot/runtime/Godot_v${GODOT_VERSION}-stable_mono_linux.x86_64"
+          "$godot" --headless --path game --import
+
+      # Boot.tscn is the validation harness: data cross-references, map tile
+      # legality, flood-fill reachability, the legacy formula cross-check, and
+      # ~2000 simulated battles. It exits non-zero if any of those fail.
+      - name: Smoke test
+        run: |
+          godot="$HOME/godot/runtime/Godot_v${GODOT_VERSION}-stable_mono_linux.x86_64"
+          set -o pipefail
+          "$godot" --headless --path game res://scenes/Boot.tscn 2>&1 \
+            | tee /tmp/smoke.log \
+            | grep -v "RID allocations\|PagedAllocator\|Thread object\|wait_to_finish\|at: ~"
+          # Godot can exit 0 even after PushError, so assert on the log too.
+          if grep -q "^ERROR" /tmp/smoke.log; then
+            echo "::error::smoke test logged errors"
+            exit 1
+          fi
+          grep -q "Headless smoke test complete" /tmp/smoke.log
+
+      - name: Uncommitted data drift
+        run: |
+          if ! git diff --quiet -- game/data; then
+            echo "::error::game/data differs from committed state after re-porting"
+            git diff --stat -- game/data
+            exit 1
+          fi

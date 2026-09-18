@@ -238,6 +238,24 @@ def shade(sprite: Sprite, palette, light=(-0.55, -0.8)) -> tuple[np.ndarray, np.
     # keep a hard boundary against the background on their dark side.
     idx[sil & (depth == 0) & (lit < -0.34)] = 0
 
+    # Internal occlusion edges.
+    #
+    # Composed forms otherwise read as one soft blob, because nothing marks
+    # where one part ends and the part behind it begins — the single biggest
+    # cause of the "amateur" look in generated pixel art. Detecting a step DOWN
+    # in the elevation field and darkening the lower side draws that contour
+    # automatically, so a chimney reads as sitting on a back rather than
+    # merging into it.
+    elev_masked = np.where(sil, elev, -1e9)
+    padded = np.pad(elev_masked, 1, constant_values=-1e9)
+    neighbour_max = np.maximum.reduce([
+        padded[:-2, 1:-1], padded[2:, 1:-1], padded[1:-1, :-2], padded[1:-1, 2:],
+    ])
+    span = max(elev_masked[sil].max() - elev_masked[sil].min(), 1e-6)
+    step_down = (neighbour_max - elev_masked) > span * 0.12
+    idx[inner & step_down] = 1                      # contour in shadow
+    idx[inner & step_down & (lit < 0.1)] = 0        # harder where unlit
+
     accent = sprite.flag_field("accent")
     emis = sprite.flag_field("emissive")
     idx[accent & inner] = 4

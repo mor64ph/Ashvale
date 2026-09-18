@@ -10,5 +10,8 @@ bin/
 obj/
 *.user
 
-# Generated sprite output — rebuild with `python -m tools.sprite.build`
-assets/creatures/
+# Creature sprites ARE committed: they are deterministic output of
+# tools/sprite/, but committing them means a fresh clone is runnable without
+# a Python toolchain. The contact sheet is a dev artifact, so not committed.
+assets/creatures/_contact_sheet.png
+assets/creatures/_contact_sheet.png.import
