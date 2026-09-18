@@ -10,3 +10,6 @@ Thumbs.db
 
 # Exported builds
 dist/
+
+# Agent isolation worktrees
+.claude/

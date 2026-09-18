@@ -43,9 +43,15 @@ public static class TileArt
     }
 
     /// <summary>
-    /// A stable value in [0,1) for a cell. Same mix as the legacy build so
-    /// tiles scatter identically; the casts matter because JavaScript's `|0`
-    /// is a signed 32-bit truncation and `>>>` is an unsigned shift.
+    /// A stable value in [0,1) for a cell.
+    ///
+    /// The final mix is deliberately unsigned, which is where this diverges
+    /// from the legacy build. Legacy's `_rand` did `n ^ (n >> 16)` with an
+    /// arithmetic shift, so the two sign bits always cancelled and the result
+    /// could never exceed 0.5 — measured max 0.49999 over 57,600 cells. Every
+    /// `rnd > 0.5` branch below was therefore dead, and the second authored
+    /// colour of dirt, wall, grass, sand, cobble, marsh and scorch had never
+    /// been drawn in either build. Unsigned here restores a uniform 0..1.
     /// </summary>
     public static float Hash(int x, int y)
     {
@@ -53,7 +59,8 @@ public static class TileArt
         {
             var n = x * 374761393 + y * 668265263;
             n = (n ^ (n >> 13)) * 1274126177;
-            return (uint)(n ^ (n >> 16)) / 4294967296f;
+            var h = (uint)n;
+            return (h ^ (h >> 16)) / 4294967296f;
         }
     }
 
