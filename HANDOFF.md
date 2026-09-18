@@ -1,0 +1,245 @@
+# Ashvale — status and handoff
+
+Last updated: 2026-09-18. Read this first when picking the project back up.
+
+---
+
+## 1. How to play it right now
+
+The Windows build is already packaged. Nothing to install.
+
+```
+dist/windows/Ashvale.exe
+```
+
+Double-click it, or from Git Bash:
+
+```bash
+cd "C:/Users/hrisit.biswas/personal projects/ashvale"
+dist/windows/Ashvale.exe
+```
+
+`dist/` is gitignored, so on a fresh clone you must build it first — see §2.
+
+### Controls
+
+| Action | Keys |
+|---|---|
+| Move | Arrow keys or **WASD** |
+| Confirm / talk / advance text | **Z**, Space, Enter |
+| Cancel / back | **X**, Escape |
+| Open menu | **C**, Tab |
+| Run (hold) | **Shift** |
+
+On a touch device an on-screen d-pad and buttons appear automatically and hide
+again when a key is pressed.
+
+### What to do in the first five minutes
+
+1. Title screen → **New Game**.
+2. Walk through the prologue, then into **Emberreach** (the starting town).
+3. Talk to **Maren** at the forge — she grants the `leaveEmberreach` flag.
+   **Until you do this the town exits stay locked.** This is intentional, not a
+   bug, and it is the single most common "the game seems stuck" cause.
+4. Press **C** to open the menu: party, summary, bag, Kinlog, reserve, quests,
+   options. Options has volume, text speed, battle animations, difficulty and
+   full key rebinding.
+5. Walk into tall grass outside town to trigger a wild encounter.
+
+### Verifying a build without playing it
+
+```bash
+dist/windows/Ashvale.exe --headless -- --self-check
+```
+
+Runs the entire check suite against the packed data and exits non-zero on any
+problem. The `--` matters: Godot consumes everything before it.
+
+---
+
+## 2. Building from source
+
+Requires **Godot 4.7.2 Mono** and the **.NET 9 SDK** (see the retarget note in
+§4 — net8.0 will no longer work for Android).
+
+```bash
+winget install GodotEngine.GodotEngine.Mono
+# .NET 9 must live at ~/.dotnet, which is where tools/godot.sh looks:
+powershell -File dotnet-install.ps1 -Channel 9.0 -NoPath -InstallDir "$HOME/.dotnet"
+```
+
+Everything goes through one script. Do not call `godot` directly — see §5.
+
+```bash
+tools/godot.sh                  # play
+tools/godot.sh --headless       # full check suite, ~7s, exits non-zero on failure
+tools/godot.sh --editor         # open the Godot editor
+tools/godot.sh --import         # reimport assets (needed after adding any asset)
+tools/godot.sh --export         # Windows + Linux into dist/
+tools/godot.sh --export Android # Android APK (see §3 — currently blocked)
+tools/godot.sh --shot-menu party  # render a menu to a PNG for review
+tools/godot.sh --preview-touch    # render the touch layout to a PNG
+
+node tools/port_data.js         # re-port legacy JS data into game/data/*.json
+node tools/crossvalidate.js     # regenerate the battle-formula fixture
+python -m tools.sprite.build    # render creature sprites + enforce art rules
+python -m tools.audio.build     # regenerate all procedural audio
+```
+
+---
+
+## 3. Where things stand
+
+### Done
+
+| Area | Notes |
+|---|---|
+| Data port | all 11 legacy tables → JSON, coverage-guarded |
+| Battle formulas | pinned to legacy JS by a 100-case fixture |
+| Battle scene | 1,960-battle headless sim runs in CI |
+| Overworld | movement, collision, warps, encounters, 32 maps |
+| Saves | atomic 3-slot + autosave |
+| Menus | 8 screens: party, summary, bag, Kinlog, reserve, quests, shops, options |
+| NPCs | 29 talk actions, TMs, healers, quest turn-ins |
+| Evolution | actually mutates the creature in place, mid-battle safe |
+| Audio | 21 procedurally synthesized WAVs (17 SFX + 4 music loops), no recorded assets |
+| Settings | volume, text speed, battle anims, difficulty, key rebinds → `user://settings.json` |
+| Creature art | all 100 species authored and validated |
+| Packaging | Windows + Linux + **Android APK**, self-verifying via `--self-check` |
+
+### Not done
+
+| Area | State |
+|---|---|
+| Web export | **impossible**, not a todo. Godot 4 refuses C#/.NET → Web. Browser play is served by `legacy-web/` at the old art level |
+| iOS export | not attempted; needs a Mac |
+| APK on real hardware | **the APK builds but has never been installed or run on a device** — see §4 |
+| Act 2+ content | not written. The game is Act 1 only |
+
+---
+
+## 4. Android — done building, never run on a device
+
+`tools/godot.sh --export Android` now produces a **98 MB arm64-v8a APK** at
+`dist/android/Ashvale.apk`, verified to contain `AndroidManifest.xml`,
+`classes.dex`, `libgodot_android.so` and the Mono runtime libraries.
+
+Getting there needed all of the following, all now committed:
+
+- OpenJDK 17 installed, `java_sdk_path` set in Godot's editor settings
+- Android SDK: `build-tools;34.0.0`, `platforms;android-34`, `platform-tools`
+- Debug keystore at `~/.android/debug.keystore` (alias `androiddebugkey`, password `android`)
+- Android preset in `game/export_presets.cfg` (arm64-v8a, `com.ashvale.act1`)
+- `Android` case added to the preset table in `tools/godot.sh`
+- **Retargeted `net8.0` → `net9.0`** in `game/Ashvale.csproj`. Godot 4.7's Android
+  export template carries only a .NET 9 runtime and refuses an older target.
+  .NET 9 must be installed to `~/.dotnet`, the root `tools/godot.sh` uses.
+- **`rendering/textures/vram_compression/import_etc2_astc=true`** in
+  `project.godot`. Android export requires ETC2/ASTC. Changing this forces a
+  full `tools/godot.sh --import`, which recompresses every texture and takes
+  minutes.
+
+### The misleading part
+
+The export prints `ERROR: Project export for preset "Android" failed.` **and
+writes a perfectly good APK anyway.** It also prints `Exporting to Android when
+using C#/.NET is experimental.`, which reads like a blocker and is not. This is
+the same Godot 4.7 behaviour that `tools/godot.sh` already guards against for
+desktop: **judge an export by whether the artifact appeared, never by the exit
+code or the error text.**
+
+### Next action
+
+Install it and see whether it actually runs:
+
+```bash
+adb install -r dist/android/Ashvale.apk
+```
+
+C# on Android is genuinely experimental in Godot 4.7, so a clean build is not
+evidence of a working game. Expect to test touch controls, the on-screen d-pad,
+audio, and save/load to `user://` before trusting it. If it misbehaves, the
+next lever is the Gradle build (`gradle_build/use_gradle_build=true` in the
+preset, which needs the Android build template installed from the editor).
+
+---
+
+## 5. Traps worth remembering
+
+These all fail **silently**, which is why `tools/godot.sh` exists:
+
+1. **Godot Mono needs `dotnet` on PATH.** It shells out to `dotnet --list-sdks`
+   at startup; if that fails it aborts *before running any scene*, with no
+   output at all. A `-NoPath` .NET install triggers this.
+2. **`godot.exe` from WinGet is the GUI binary** — it detaches from the console
+   and prints nothing, hiding trap 1 completely. Always use `*_console.exe`.
+3. **Godot cannot parse Git Bash paths.** `--path /c/Users/...` produces no
+   output and no error. Must go through `cygpath -w`.
+4. **Godot does not rebuild C# for you.** Running a scene uses the existing
+   assembly, so a source change is silently tested against the *previous* build.
+   `tools/godot.sh --headless` now builds first for exactly this reason.
+5. **Generated assets are invisible until imported.** A `.wav` can exist on disk
+   and in git while `ResourceLoader.Exists()` returns false, so the game runs in
+   silence with nothing failing. `Boot.VerifyAudio()` now catches this. Commit
+   the `.import` sidecars.
+6. **`OS.HasFeature("headless")` is not a Godot 4 tag**, and `OS.GetCmdlineArgs()`
+   holds only user args. Probe `DisplayServer.GetName()` instead — testing the
+   other two leaves a headless run going forever, which looks like a hang.
+7. **Release export templates refuse scene-path overrides.** That is why
+   `--self-check` exists as a flag instead of pointing at `Boot.tscn`.
+8. **Godot 4.7 Mono often does not return after an export finishes.** The pack is
+   written, `[ DONE ] savepack` prints, then it sits. Judge exports by whether
+   the artifact appeared, never by the exit code.
+
+### The bug worth not re-introducing
+
+`npc.talk` was a **live function** on 29 NPCs — Maren, all ten quest givers, all
+four shops, all four healers. `JSON.stringify` drops functions silently, so they
+all ported with an id, a name, and no behaviour. Emberreach's exits need
+`leaveEmberreach`, the Circle of Stone needs `sigil1`, the Corium ridge needs
+`sigil2` — and all three were granted *only* by those closures. **The game was
+unfinishable and every automated check passed**, because per-map flood-fill
+reachability is happy when each map is individually walkable.
+
+Two guards now exist: `portNpcTalk()` in the porter extracts closures into
+declarative actions and fails loudly on any shape it does not recognise, and
+`WorldCheck.CheckProgressionGates()` proves every flag-gated warp has something
+that can actually set its flag. If you add a gated warp, add its flag to
+`StoryBeats.GrantableFlags` or the check will (correctly) fail.
+
+---
+
+## 6. Future possibilities
+
+Roughly in order of value per unit effort:
+
+- **Run the APK on a real phone** (§4). It builds; nobody has played it.
+- **Act 2 content.** The engine, menus, shops, quests and battle system all
+  work; what is missing is written content. Maps and NPCs are plain JSON in
+  `game/data/`, so this is authoring, not engineering.
+- **Use the shaders the rewrite was for.** The whole reason for leaving Canvas
+  2D was lighting, emissive masks and post-processing — and none of that has
+  actually been used yet. The mobile renderer is already selected.
+- **Battle animations.** There is a `BattleAnims` setting that currently gates
+  very little. Sprite slides, hit flashes and screen shake would land well.
+- **Music per area.** Currently a map with an encounter table plays `route` and
+  one without plays `town`. Derived from data rather than hand-mapped, which is
+  good, but four tracks is thin for 32 maps.
+- **iOS**, if a Mac ever appears.
+- **Widen the audio palette.** `tools/audio/` synthesizes everything from code;
+  adding a track is writing a pattern, not recording anything.
+
+---
+
+## 7. Layout
+
+```
+ashvale/
+├── design/        art direction + all 100 creature redesigns
+├── game/          the Godot 4 / C# build
+│   ├── data/      ported JSON tables — species, moves, maps, quests, shops
+│   ├── src/       C#: Core, Battle, World, UI
+│   └── assets/    sprites + generated audio
+├── legacy-web/    the original vanilla-JS Act 1 — complete and playable in a browser
+└── tools/         godot.sh launcher, data porter, sprite + audio builders
+```

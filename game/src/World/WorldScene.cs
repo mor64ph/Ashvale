@@ -203,6 +203,7 @@ public partial class WorldScene : Node2D
 
     private void OpenMenu(UI.MenuScreen screen)
     {
+        Core.AudioEngine.Play("open");
         _menu = screen;
         AddChild(screen);
         screen.Closed += () =>

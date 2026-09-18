@@ -12,6 +12,9 @@ ashvale/
 └── tools/         data porter, launcher
 ```
 
+**Picking this up after a break?** Read [HANDOFF.md](HANDOFF.md) — how to play
+it, where every thread stands, and the traps that fail silently.
+
 ---
 
 ## Status
@@ -32,8 +35,11 @@ ashvale/
 | Saves, dialogue, story beats, title screen | **complete** — atomic 3-slot + autosave |
 | Menus: party, summary, bag, Kinlog, reserve, quests, shops | **complete** — 8 screens |
 | NPC interaction: 29 talk actions, TMs, healers, quest turn-ins | **complete** |
-| Packaged builds | **Windows + Linux**; Web is impossible, see [Packaging](#packaging) |
-| Audio, Android/iOS export | not started |
+| Audio | **complete** — 21 procedurally synthesized WAVs, no recorded assets |
+| Settings: volume, text speed, difficulty, key rebinds | **complete** |
+| Packaged builds | **Windows + Linux + Android**; Web is impossible, see [Packaging](#packaging) |
+| APK on real hardware | **not tested** — it builds, nobody has played it |
+| iOS export | not attempted; needs a Mac |
 
 ---
 
@@ -57,11 +63,14 @@ measurements and the fix.
 
 ## Running the new build
 
-Requires **Godot 4.7 Mono** and the **.NET 8 SDK**.
+Requires **Godot 4.7 Mono** and the **.NET 9 SDK**. (Not .NET 8: Godot 4.7's
+Android export template carries only a .NET 9 runtime and refuses an older
+target, so the project targets `net9.0`.)
 
 ```bash
 winget install GodotEngine.GodotEngine.Mono
-winget install Microsoft.DotNet.SDK.8      # or the dot.net install script
+# .NET 9 must land in ~/.dotnet, which is where tools/godot.sh looks for it:
+powershell -File dotnet-install.ps1 -Channel 9.0 -NoPath -InstallDir "$HOME/.dotnet"
 ```
 
 Then:
@@ -149,8 +158,9 @@ Export templates for Godot 4.7.2 **Mono** must be installed (they are a separate
 ~1.2 GB download from the editor, and the non-Mono templates will not work).
 
 ```bash
-tools/godot.sh --export            # both targets into dist/
+tools/godot.sh --export            # Windows + Linux into dist/
 tools/godot.sh --export Linux      # one target
+tools/godot.sh --export Android    # arm64-v8a APK into dist/android/
 ```
 
 Godot 4.7 Mono often does not return after an export finishes — the pack is
@@ -158,7 +168,7 @@ written, `[ DONE ] savepack` is printed, and the process then sits there. The
 script bounds each export and judges it by whether the artifact appeared, so a
 hung exit cannot be mistaken for a failed build (or the reverse).
 
-Both targets pack byte-identical data — the two `Ashvale.pck` files hash the
+The two desktop targets pack byte-identical data — the two `Ashvale.pck` files hash the
 same — so validating one validates the other's content.
 
 ### Verifying a shipped build
@@ -174,6 +184,18 @@ This exists because release export templates **refuse a scene-path override**
 outside a shipped build. Without the flag there is no way to verify the artifact
 that actually ships, only the project it was built from. Note the `--` : Godot
 eats everything before it, and `OS.GetCmdlineUserArgs()` only sees what follows.
+
+### Android
+
+The APK builds, at 98 MB arm64-v8a. Getting there needed a `net9.0` retarget,
+ETC2/ASTC texture compression enabled, JDK 17, the Android SDK and a debug
+keystore — all of it recorded in [HANDOFF.md](HANDOFF.md#4-android--done-building-never-run-on-a-device).
+
+Two things mislead here. The export prints `ERROR: Project export for preset
+"Android" failed.` **and writes a good APK anyway**, and it warns that C#/.NET
+on Android is experimental, which reads like a blocker and is not. Judge it by
+the artifact. And a clean build is not a working game: **nobody has run this on
+a device yet.**
 
 ### Web is not possible with this project
 

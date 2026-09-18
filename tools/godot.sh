@@ -83,6 +83,7 @@ case "$MODE" in
       case "$PRESET" in
         "Windows Desktop") OUT="$ROOT/dist/windows/Ashvale.exe" ;;
         Linux)             OUT="$ROOT/dist/linux/Ashvale.x86_64" ;;
+        Android)           OUT="$ROOT/dist/android/Ashvale.apk" ;;
         *) echo "error: unknown preset '$PRESET'" >&2; exit 1 ;;
       esac
       rm -f "$OUT"
