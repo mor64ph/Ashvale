@@ -56,6 +56,10 @@ public partial class Boot : Node2D
         if (missingActions.Count > 0)
             problems.Add("input map missing: " + string.Join(", ", missingActions));
 
+        var missingAudio = VerifyAudio();
+        if (missingAudio.Count > 0)
+            problems.Add("audio not importable: " + string.Join(", ", missingAudio));
+
         // Proves the C# battle maths reproduces the legacy JS formulas exactly.
         if (!Battle.FormulaCheck.RunAndReport())
             problems.Add("battle formulas diverge from legacy");
@@ -75,6 +79,35 @@ public partial class Boot : Node2D
 
         foreach (var problem in problems) GD.PushError("check failed: " + problem);
         return problems;
+    }
+
+    /// <summary>
+    /// Every sound the code can ask for must be a resource Godot can load.
+    ///
+    /// A generated .wav that has never been imported exists happily on disk and
+    /// in git while being invisible to ResourceLoader, so the game runs in
+    /// silence with nothing failing. That is precisely what happened when the
+    /// audio was first generated, and only this check makes it loud.
+    /// </summary>
+    private static List<string> VerifyAudio()
+    {
+        string[] effects =
+        {
+            "cursor", "confirm", "cancel", "open", "hit", "hit_weak", "hit_strong",
+            "faint", "capture", "levelup", "encounter", "status", "evolve",
+            "heal", "buy", "warp", "deny",
+        };
+        string[] tracks = { "title", "town", "route", "battle" };
+
+        var missing = new List<string>();
+        foreach (var name in effects)
+            if (!ResourceLoader.Exists($"res://assets/audio/sfx/{name}.wav")) missing.Add($"sfx/{name}");
+        foreach (var name in tracks)
+            if (!ResourceLoader.Exists($"res://assets/audio/music/{name}.wav")) missing.Add($"music/{name}");
+
+        if (missing.Count == 0)
+            GD.Print($"Audio: {effects.Length} effects + {tracks.Length} tracks importable");
+        return missing;
     }
 
     /// <summary>

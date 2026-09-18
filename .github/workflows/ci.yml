@@ -56,6 +56,11 @@ jobs:
       - name: Validate creature art rules
         run: python -m tools.sprite.build --check
 
+      # The WAVs are committed so a fresh clone is playable without Python, the
+      # same rule the sprites follow. This proves they still match the code.
+      - name: Check generated audio is current
+        run: python -m tools.audio.build --check
+
       - name: Cache Godot
         id: godot-cache
         uses: actions/cache@v4

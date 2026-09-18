@@ -124,6 +124,7 @@ public partial class ShotHarness : Node
             "reserve" => new BoxScreen { State = state },
             "quests" => new QuestScreen { State = state },
             "summary" => new SummaryScreen { Subject = state.LiveParty[0] },
+            "options" => new OptionsScreen(),
             "shop" => GameData.FindShop("voltspire") is { } shop
                 ? new ShopScreen { State = state, Shop = shop }
                 : null,

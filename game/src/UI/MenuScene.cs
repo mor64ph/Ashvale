@@ -18,7 +18,7 @@ public sealed partial class MenuScene : MenuScreen
 
     private static readonly string[] Entries =
     {
-        "Party", "Bag", "Kinlog", "Reserve", "Quests", "Save", "Close",
+        "Party", "Bag", "Kinlog", "Reserve", "Quests", "Options", "Save", "Close",
     };
 
     private string? _notice;
@@ -40,10 +40,11 @@ public sealed partial class MenuScene : MenuScreen
             case "Kinlog": OpenChild(new KinlogScreen { State = State }); break;
             case "Reserve": OpenChild(new BoxScreen { State = State }); break;
             case "Quests": OpenChild(new QuestScreen { State = State }); break;
+            case "Options": OpenChild(new OptionsScreen()); break;
             case "Save":
-                _notice = SaveSystem.Save(State, 1)
-                    ? "Saved to slot 1."
-                    : "Could not write the save.";
+                var saved = SaveSystem.Save(State, 1);
+                AudioEngine.Play(saved ? "confirm" : "deny");
+                _notice = saved ? "Saved to slot 1." : "Could not write the save.";
                 Refresh();
                 break;
             default: Close(); break;

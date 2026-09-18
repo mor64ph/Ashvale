@@ -242,6 +242,7 @@ public partial class BattleScene : Node2D
 
         if (chance <= 0.0)
         {
+            Core.AudioEngine.Play("deny");
             Say($"{_foe.DisplayName} will not be bonded.");
             FoeTurnThenMenu();
             return;
@@ -250,6 +251,7 @@ public partial class BattleScene : Node2D
         if (_rng.NextDouble() < chance)
         {
             var where = State.AddWyldkin(_foe);
+            Core.AudioEngine.Play("capture");
             Say(where == "party"
                 ? $"Gotcha! {_foe.DisplayName} joined the party."
                 : $"Gotcha! {_foe.DisplayName} was sent to the reserve.");
@@ -328,6 +330,11 @@ public partial class BattleScene : Node2D
         var result = Combat.CalcDamage(user, target, moveId, _rng);
         target.Hp = Math.Max(0, target.Hp - result.Damage);
 
+        // Pitched by effectiveness, so the player hears whether a hit landed
+        // well before reading the line that says so.
+        Core.AudioEngine.PlayHit(result.Multiplier);
+        if (target.IsFainted) Core.AudioEngine.Play("faint");
+
         if (result.Crit) Say("A critical hit!");
         if (Combat.EffectivenessText(result.Multiplier) is { } eff) Say(eff);
 
@@ -369,8 +376,10 @@ public partial class BattleScene : Node2D
         if (_foe.IsFainted)
         {
             var xp = _foe.XpReward;
-            foreach (var level in _active.GainXp(xp)) Say($"{_active.DisplayName} grew to level {level}!");
+            var levels = _active.GainXp(xp);
+            foreach (var level in levels) Say($"{_active.DisplayName} grew to level {level}!");
             Say($"{_active.DisplayName} gained {xp} XP.");
+            if (levels.Count > 0) Core.AudioEngine.Play("levelup");
 
             // Evolution can chain: a single battle may grant enough levels to
             // clear two thresholds, so keep going until none is pending. The
@@ -381,6 +390,7 @@ public partial class BattleScene : Node2D
                 var wasNamed = _active.Nickname is not null;
                 var before = _active.DisplayName;
                 State.Evolve(_active, into);
+                Core.AudioEngine.Play("evolve");
                 Say(wasNamed
                     ? $"{before} is changing... and is now a {_active.Species.Name}!"
                     : $"{before} is changing... into {_active.Species.Name}!");

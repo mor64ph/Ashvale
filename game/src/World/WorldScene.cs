@@ -127,6 +127,11 @@ public partial class WorldScene : Node2D
         _entityLayer.QueueRedraw();
         UpdateHud();
 
+        // A map with an encounter table is wilderness and a map without one is
+        // a settlement or interior, so the theme follows from the data instead
+        // of a per-map list that would drift as maps are added.
+        Core.AudioEngine.PlayMusic(_map.Encounters is not null ? "route" : "town");
+
         var firstVisit = _visitedMaps.Add(mapId);
         if (_map.OnEnter is { } beat) _story.Run(beat, firstVisit);
     }
@@ -389,6 +394,7 @@ public partial class WorldScene : Node2D
                     return;
                 }
                 State.HealParty();
+                Core.AudioEngine.Play("heal");
                 Dialogue.Say(action.Pages ?? new List<string> { "Your party is fully restored." });
                 UpdateHud();
                 return;
@@ -521,9 +527,11 @@ public partial class WorldScene : Node2D
             if (warp.X != _playerCell.X || warp.Y != _playerCell.Y) continue;
             if (warp.RequireFlag is { } need && !State.Flag(need))
             {
+                Core.AudioEngine.Play("deny");
                 if (warp.LockedMsg is { } msg) Dialogue.Say(msg);
                 return;
             }
+            Core.AudioEngine.Play("warp");
             LoadMap(warp.To, warp.Tx, warp.Ty, warp.Facing);
             return;
         }
@@ -560,8 +568,13 @@ public partial class WorldScene : Node2D
             ? entry.MinLevel
             : _rng.Next(entry.MinLevel, entry.MaxLevel + 1);
 
+        // Difficulty shifts the whole band rather than only the ace, so Easy
+        // stays easy deep into a route instead of only at its start.
+        level = Math.Clamp(level + Core.Settings.Current.DifficultyOffset, 2, 100);
+
         State.Seen.Add(entry.SpeciesId);
         _encounterCooldown = 3;
+        Core.AudioEngine.Play("encounter");
         EmitSignal(SignalName.WildEncounter, entry.SpeciesId, level);
     }
 

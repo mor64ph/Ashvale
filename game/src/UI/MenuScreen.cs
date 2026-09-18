@@ -115,6 +115,7 @@ public abstract partial class MenuScreen : CanvasLayer
             if (step != 0)
             {
                 Cursor += step;
+                Core.AudioEngine.Play("cursor");
                 OnCursorMoved();
                 Refresh();
                 GetViewport().SetInputAsHandled();
@@ -161,6 +162,7 @@ public abstract partial class MenuScreen : CanvasLayer
     protected void Close()
     {
         Visible = false;
+        Core.AudioEngine.Play("cancel");
         EmitSignal(SignalName.Closed);
     }
 

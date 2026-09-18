@@ -14,8 +14,11 @@ namespace Ashvale.UI;
 /// </summary>
 public partial class DialogueBox : CanvasLayer
 {
-    /// <summary>Characters revealed per second. 0 reveals instantly.</summary>
-    [Export] public float TextSpeed { get; set; } = 48f;
+    /// <summary>
+    /// Characters revealed per second, read from the player's setting on every
+    /// page so a change in Options takes effect without reopening the box.
+    /// </summary>
+    private static float TextSpeed => Core.Settings.Current.TextCharactersPerSecond;
 
     private Control _root = null!;
     private Label _body = null!;

@@ -43,6 +43,9 @@ public partial class GameRoot : Node
         }
 
         GameData.Load();
+        AudioEngine.Ensure(this);
+        Settings.Current.ApplyBinds();
+        AudioEngine.PlayMusic("title");
 
         _dialogue = new DialogueBox { Name = "Dialogue" };
         AddChild(_dialogue);
@@ -85,6 +88,7 @@ public partial class GameRoot : Node
     {
         _state = state;
         _title.Visible = false;
+        AudioEngine.PlayMusic(null);   // the map's own theme starts on load
 
         _world = new WorldScene { Name = "World", State = _state, Dialogue = _dialogue };
         _world.WildEncounter += OnWildEncounter;
@@ -142,10 +146,11 @@ public partial class GameRoot : Node
             ? (int)Math.Round(_state.LiveParty.Average(w => w.Level))
             : 5;
 
+        var offset = Settings.Current.DifficultyOffset;
         var foes = npc.Team.Select(t =>
         {
             var lvl = npc.Scale ? Math.Max(t.Level, avg + (t.Boss ? 1 : -1)) : t.Level;
-            return Wyldkin.Create(t.SpeciesId, Math.Clamp(lvl, 2, 100));
+            return Wyldkin.Create(t.SpeciesId, Math.Clamp(lvl + offset, 2, 100));
         }).ToList();
 
         StartBattle(new BattleSetup
@@ -251,6 +256,7 @@ public partial class GameRoot : Node
         if (_world is not null) { _world.QueueFree(); _world = null; }
         _title.RefreshSaves();
         _title.Visible = true;
+        AudioEngine.PlayMusic("title");
         GD.Print("[root] returned to title");
     }
 }
