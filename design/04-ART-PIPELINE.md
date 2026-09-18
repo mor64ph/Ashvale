@@ -39,9 +39,11 @@ read as one soft blob because nothing marks where one part ends and the part
 behind it begins — the biggest single cause of the "amateur" look in generated
 pixel art. Detecting a step *down* in the elevation field and darkening the
 lower side draws that contour automatically, so Infernat's chimney reads as
-sitting on a back rather than melting into it. Colour comes from type + material (`palette.py`), so colour is
-*shared* and **form** is what distinguishes creatures — the inverse of the
-legacy approach, where form was shared and colour was the only difference.
+sitting on a back rather than melting into it.
+
+Colour comes from type + material (`palette.py`), so colour is *shared* and
+**form** is what distinguishes creatures — the inverse of the legacy approach,
+where form was shared and colour was the only difference.
 
 ## The part that matters most: it is checked
 
