@@ -131,10 +131,7 @@ public partial class WorldScene : Node2D
         _entityLayer.QueueRedraw();
         UpdateHud();
 
-        // A map with an encounter table is wilderness and a map without one is
-        // a settlement or interior, so the theme follows from the data instead
-        // of a per-map list that would drift as maps are added.
-        Core.AudioEngine.PlayMusic(_map.Encounters is not null ? "route" : "town");
+        PlayMapMusic();
         _ambience.Apply(_map);
 
         var firstVisit = _visitedMaps.Add(mapId);
@@ -671,6 +668,18 @@ public partial class WorldScene : Node2D
     public void ShowCredits() => EmitSignal(SignalName.CreditsRequested);
 
     /// <summary>Re-reads position from state and refreshes, after a battle.</summary>
+    /// <summary>
+    /// Starts the current map's theme. A map with an encounter table is
+    /// wilderness and a map without one is a settlement or interior, so the
+    /// theme follows from the data instead of a per-map list that would drift
+    /// as maps are added.
+    ///
+    /// Public because returning from a battle has to put it back, and the
+    /// battle does not know which map it was interrupting.
+    /// </summary>
+    public void PlayMapMusic() =>
+        Core.AudioEngine.PlayMusic(_map.Encounters is not null ? "route" : "town");
+
     public void ResumeFromState()
     {
         _encounterCooldown = 3;

@@ -22,6 +22,9 @@ public partial class AudioEngine : Node
     private AudioStreamPlayer _music = null!;
     private string? _playing;
 
+    /// <summary>Run when a one-shot fanfare ends, to hand the music back.</summary>
+    private System.Action? _afterFanfare;
+
     private static readonly Dictionary<string, AudioStream> Cache = new();
 
     public override void _Ready()
@@ -40,6 +43,13 @@ public partial class AudioEngine : Node
         AddChild(_music);
         _music.Finished += () =>
         {
+            if (_afterFanfare is { } resume)
+            {
+                _afterFanfare = null;
+                resume();
+                return;
+            }
+
             // Belt and braces: the streams are marked looping, but a stream
             // that failed to import would otherwise stop silently.
             if (_playing is not null && Settings.Current.VolumeFactor > 0) _music.Play();
@@ -122,6 +132,36 @@ public partial class AudioEngine : Node
         _instance._music.Stream = stream;
         _instance._music.VolumeDb = LinearToDb(Settings.Current.VolumeFactor * 0.7);
         if (Settings.Current.VolumeFactor > 0.0) _instance._music.Play();
+    }
+
+    /// <summary>
+    /// Plays a track once and then runs <paramref name="onFinished"/>, which is
+    /// how the victory fanfare hands the field music back.
+    ///
+    /// <paramref name="onFinished"/> runs even when there is no sound — muted,
+    /// or the track is missing — because the caller is using it to restore
+    /// music, and silently skipping it would leave the game silent until the
+    /// next map change.
+    /// </summary>
+    public static void PlayFanfare(string name, System.Action onFinished)
+    {
+        if (_instance is null) { onFinished(); return; }
+
+        var stream = Settings.Current.VolumeFactor > 0.0
+            ? Load($"res://assets/audio/music/{name}.wav")
+            : null;
+
+        if (stream is null) { onFinished(); return; }
+
+        // A looping fanfare never ends, so the resume callback never runs and
+        // the field music is gone for the rest of the session.
+        if (stream is AudioStreamWav wav) wav.LoopMode = AudioStreamWav.LoopModeEnum.Disabled;
+
+        _instance._playing = null;
+        _instance._afterFanfare = onFinished;
+        _instance._music.Stream = stream;
+        _instance._music.VolumeDb = LinearToDb(Settings.Current.VolumeFactor * 0.85);
+        _instance._music.Play();
     }
 
     /// <summary>Re-reads the volume setting. Called when the player changes it.</summary>

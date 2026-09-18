@@ -170,6 +170,10 @@ public partial class GameRoot : Node
         // battle ends.
         _touch.ReleaseAll();
 
+        // battle.wav was generated, committed and checked on boot, and nothing
+        // ever played it — every fight ran under the field theme.
+        AudioEngine.PlayMusic(setup.IsWild ? "battle" : "trainer");
+
         _world.ProcessMode = ProcessModeEnum.Disabled;
         _world.Visible = false;
 
@@ -204,6 +208,15 @@ public partial class GameRoot : Node
         _world.Visible = true;
         _world.ProcessMode = ProcessModeEnum.Inherit;
         _world.ResumeFromState();
+
+        // A win earns the fanfare, and the field theme comes back when it
+        // ends. Losing or fleeing goes straight back, since dwelling on either
+        // with a flourish would be an odd thing for the game to do.
+        var world = _world;
+        if (outcome is "won" or "bonded")
+            AudioEngine.PlayFanfare("victory", () => world.PlayMapMusic());
+        else
+            world.PlayMapMusic();
 
         // OnWin is what grants the sigils, so it is claimed before the wipe
         // check — a player who wins and then faints to residual damage keeps

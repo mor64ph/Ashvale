@@ -142,7 +142,7 @@ public partial class Boot : Node2D
             "faint", "capture", "levelup", "encounter", "status", "evolve",
             "heal", "buy", "warp", "deny",
         };
-        string[] tracks = { "title", "town", "route", "battle" };
+        string[] tracks = { "title", "town", "route", "battle", "trainer", "victory" };
 
         var missing = new List<string>();
         foreach (var name in effects)

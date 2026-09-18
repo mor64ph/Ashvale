@@ -126,9 +126,54 @@ def battle() -> np.ndarray:
                drums("xx.xx.x." * 4, step, 0.05))
 
 
+def trainer() -> np.ndarray:
+    """
+    A Warden, not an animal. Squarer and more martial than the wild theme --
+    the same tempo so the two read as the same game, but it marches where the
+    wild theme scurries, and the bass hits on the beat instead of running.
+    """
+    step = 0.135
+    lead = ["a4", "-", "a4", "e5", "-", "e5", "d5", "c5",
+            "b4", "-", "b4", "g4", "-", "g4", "a4", "b4",
+            "c5", "-", "c5", "g4", "-", "g4", "f4", "e4",
+            "d4", "e4", "f4", "g4", "a4", "-", "a4", "-"]
+    bass = ["a2", "a2", "-", "-", "a2", "a2", "-", "-",
+            "e2", "e2", "-", "-", "e2", "e2", "-", "-",
+            "f2", "f2", "-", "-", "c3", "c3", "-", "-",
+            "d2", "d2", "e2", "e2", "a2", "a2", "-", "-"]
+    return mix(channel(lead, step, "square", 0.08, duty=0.5),
+               channel(bass, step, "saw", 0.08, sustain=0.7),
+               drums("x..xx..x" * 4, step, 0.05))
+
+
+def victory() -> np.ndarray:
+    """
+    The one bright thing in the score, and the only track that does not loop.
+
+    Everything else sits in a minor key because the valley is poisoned, but a
+    won fight is the moment the game is allowed to sound pleased. It resolves
+    to a major tonic and then stops dead, because it has to hand the field
+    music back -- AudioEngine.PlayFanfare disables looping for exactly this.
+    """
+    step = 0.115
+    lead = ["e4", "e4", "e4", "-", "a4", "-", "-", "-",
+            "c5", "-", "b4", "-", "a4", "-", "e5", "-",
+            "-", "-", "d5", "-", "c5", "-", "a4", "-",
+            "-", "-", "-", "-", "-", "-", "-", "-"]
+    bass = ["a2", "a2", "a2", "-", "a2", "-", "-", "-",
+            "f2", "-", "g2", "-", "a2", "-", "a2", "-",
+            "-", "-", "d3", "-", "e3", "-", "a2", "-",
+            "-", "-", "-", "-", "-", "-", "-", "-"]
+    return mix(channel(lead, step, "square", 0.095, duty=0.5),
+               channel(bass, step, "triangle", 0.11),
+               drums("xx.x" + "." * 28, step, 0.05))
+
+
 TRACKS = {
     "title": title,
     "town": town,
     "route": route,
     "battle": battle,
+    "trainer": trainer,
+    "victory": victory,
 }
