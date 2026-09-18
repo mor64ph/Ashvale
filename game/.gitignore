@@ -9,3 +9,6 @@ export_presets.cfg
 bin/
 obj/
 *.user
+
+# Generated sprite output — rebuild with `python -m tools.sprite.build`
+assets/creatures/

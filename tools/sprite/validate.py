@@ -1,0 +1,156 @@
+"""Mechanical enforcement of design/00-ART-DIRECTION.md.
+
+The legacy roster's faults were all *checkable*, and none of them were checked:
+
+  - 26 of 31 evolution lines never changed silhouette
+  - 18 creatures shared one shape template
+  - a final form was often its stage-1 at larger scale (Infernat = Cindermouse)
+
+Every one of those would have been caught by `evolution_change()` or
+`roster_uniqueness()` below. The point of this module is that "don't look like
+a cheap copy" stops being a matter of taste and becomes a build failure.
+
+Comparison is *scale-invariant*: silhouettes are cropped to their bounding box
+and resampled to a common grid before being compared. That is essential —
+otherwise "same shape, 20% bigger" reads as a different silhouette, which is
+precisely the legacy mistake.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+import numpy as np
+
+NORM = 32           # comparison grid
+SAME_SHAPE = 0.86   # IoU at or above this == effectively the same silhouette
+EVO_MAX = 0.80      # consecutive stages must differ more than this
+ASYM_MAX = 0.94     # mirror-IoU at or above this == too symmetric
+
+
+@dataclass
+class Finding:
+    severity: str    # "error" | "warn"
+    rule: str
+    message: str
+
+    def __str__(self) -> str:
+        tag = "ERROR" if self.severity == "error" else "warn "
+        return f"  [{tag}] {self.rule}: {self.message}"
+
+
+def normalise(mask: np.ndarray, size: int = NORM) -> np.ndarray:
+    """Crop to content, then nearest-resample to a `size` grid."""
+    ys, xs = np.nonzero(mask)
+    if len(ys) == 0:
+        return np.zeros((size, size), dtype=bool)
+    crop = mask[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+    h, w = crop.shape
+    yi = (np.arange(size) * h // size).clip(0, h - 1)
+    xi = (np.arange(size) * w // size).clip(0, w - 1)
+    return crop[yi][:, xi]
+
+
+def iou(a: np.ndarray, b: np.ndarray) -> float:
+    union = np.logical_or(a, b).sum()
+    if union == 0:
+        return 1.0
+    return float(np.logical_and(a, b).sum() / union)
+
+
+def asymmetry(mask: np.ndarray) -> float:
+    """0 == perfectly mirror-symmetric, higher == more asymmetric."""
+    n = normalise(mask)
+    return 1.0 - iou(n, n[:, ::-1])
+
+
+def check_asymmetry(species_id: str, stage: int, mask: np.ndarray) -> list[Finding]:
+    """design/00 section 3.2 — asymmetry is mandatory above stage 1."""
+    if stage < 2:
+        return []
+    mirror = iou(normalise(mask), normalise(mask)[:, ::-1])
+    if mirror >= ASYM_MAX:
+        return [Finding(
+            "error", "asymmetry",
+            f"{species_id} (stage {stage}) is {mirror:.0%} mirror-symmetric; "
+            f"design/00 s3.2 requires an asymmetric feature above stage 1",
+        )]
+    return []
+
+
+def check_evolution_change(line: list[tuple[str, np.ndarray]]) -> list[Finding]:
+    """design/00 section 3.1 — evolution must break silhouette.
+
+    Scale-invariant by construction, so a bigger-but-identical form fails.
+    """
+    findings: list[Finding] = []
+    for i in range(len(line) - 1):
+        a_id, a_mask = line[i]
+        b_id, b_mask = line[i + 1]
+        score = iou(normalise(a_mask), normalise(b_mask))
+        if score > EVO_MAX:
+            findings.append(Finding(
+                "error", "evolution-silhouette",
+                f"{a_id} -> {b_id} silhouettes are {score:.0%} identical "
+                f"(scale-invariant); evolution must be more than a size bump",
+            ))
+    return findings
+
+
+def check_roster_uniqueness(masks: dict[str, np.ndarray]) -> list[Finding]:
+    """Every creature must be distinguishable in black fill (design/00 s3)."""
+    findings: list[Finding] = []
+    ids = sorted(masks)
+    norms = {i: normalise(masks[i]) for i in ids}
+    for a_idx, a in enumerate(ids):
+        for b in ids[a_idx + 1:]:
+            score = iou(norms[a], norms[b])
+            if score >= SAME_SHAPE:
+                findings.append(Finding(
+                    "error", "roster-uniqueness",
+                    f"{a} and {b} share {score:.0%} of their silhouette; "
+                    f"one of them needs redesigning",
+                ))
+    return findings
+
+
+#: Below this many authored creatures a share-of-roster cap is meaningless —
+#: 2 of 3 creatures is "67%" but says nothing. Gating it keeps the warning
+#: trustworthy instead of training people to ignore the validator.
+EYE_DIST_MIN_ROSTER = 20
+
+
+def check_eye_distribution(eyes: dict[str, str]) -> list[Finding]:
+    """design/00 section 5 — no eye type may exceed 25% of the roster."""
+    if len(eyes) < EYE_DIST_MIN_ROSTER:
+        return []
+    counts: dict[str, int] = {}
+    for e in eyes.values():
+        counts[e] = counts.get(e, 0) + 1
+    total = len(eyes)
+    findings = []
+    for eye_type, n in sorted(counts.items(), key=lambda kv: -kv[1]):
+        share = n / total
+        if share > 0.25:
+            findings.append(Finding(
+                "warn", "eye-distribution",
+                f"eye type '{eye_type}' is {share:.0%} of the roster "
+                f"({n}/{total}); design/00 s5 caps any one type at 25%",
+            ))
+    return findings
+
+
+def report(findings: list[Finding]) -> int:
+    """Print findings; return the number of errors."""
+    errors = [f for f in findings if f.severity == "error"]
+    warns = [f for f in findings if f.severity == "warn"]
+
+    if not findings:
+        print("  design conformance: OK")
+        return 0
+
+    for f in errors:
+        print(str(f))
+    for f in warns:
+        print(str(f))
+    print(f"\n  {len(errors)} error(s), {len(warns)} warning(s)")
+    return len(errors)
