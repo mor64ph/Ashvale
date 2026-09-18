@@ -145,6 +145,7 @@ public partial class WorldScene : Node2D
         _encounterCooldown = 2;
 
         SyncStateToPosition();
+        State.SetFlag(WorldMapData.EnteredFlag(mapId));
         _tileLayer.QueueRedraw();
         _entityLayer.QueueRedraw();
         _lightLayer.QueueRedraw();
@@ -286,7 +287,7 @@ public partial class WorldScene : Node2D
 
         if (@event.IsActionPressed("menu"))
         {
-            OpenMenu(new UI.MenuScene { State = State });
+            OpenMenu(new UI.MenuScene { State = State, Travel = id => LoadMap(id) });
             GetViewport().SetInputAsHandled();
             return;
         }

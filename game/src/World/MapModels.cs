@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -227,6 +228,83 @@ public sealed class EncounterTable
             foreach (var e in Table) total += e.Weight > 0 ? e.Weight : 0;
             return total;
         }
+    }
+}
+
+/// <summary>One place on the basin diagram. Col/row are chart cells, not tiles.</summary>
+public sealed class WorldMapNode
+{
+    [JsonPropertyName("col")] public int Col { get; set; }
+    [JsonPropertyName("row")] public int Row { get; set; }
+    [JsonPropertyName("short")] public string Short { get; set; } = "";
+
+    /// <summary>"city" | "town" | "wild". Only the first two can be travelled to.</summary>
+    [JsonPropertyName("kind")] public string Kind { get; set; } = "wild";
+}
+
+/// <summary>
+/// The basin as the player understands it: eleven places, the roads between
+/// them, and a table putting every other map at one of them. Drives the map
+/// screen and fast travel.
+/// </summary>
+public sealed class WorldMapData
+{
+    [JsonPropertyName("nodes")] public Dictionary<string, WorldMapNode> Nodes { get; set; } = new();
+    [JsonPropertyName("edges")] public List<List<string>> Edges { get; set; } = new();
+
+    /// <summary>Which node a map that is not itself a node belongs to.</summary>
+    [JsonPropertyName("locate")] public Dictionary<string, string> Locate { get; set; } = new();
+
+    /// <summary>Maps that are a route between settlements rather than a place.</summary>
+    [JsonPropertyName("roads")] public Dictionary<string, int> Roads { get; set; } = new();
+
+    /// <summary>Set by WorldScene.LoadMap on arrival; gates fast travel.</summary>
+    public static string EnteredFlag(string mapId) => "entered_" + mapId;
+
+    public string? NodeFor(string mapId) =>
+        Nodes.ContainsKey(mapId) ? mapId : Locate.GetValueOrDefault(mapId);
+
+    public bool IsSettlement(string nodeId) =>
+        Nodes.TryGetValue(nodeId, out var n) && n.Kind is "city" or "town";
+
+    /// <summary>
+    /// Whether the player can set off from this map at all. Standing in a
+    /// settlement or on a road, yes; inside a forge, an archive or a vault, no
+    /// — an interior is somebody's room, usually mid-errand, and vanishing out
+    /// of one is how a scripted scene gets stranded.
+    /// </summary>
+    public bool CanDepart(string mapId) => Nodes.ContainsKey(mapId) || Roads.ContainsKey(mapId);
+
+    public IEnumerable<string> Neighbours(string nodeId)
+    {
+        foreach (var e in Edges)
+        {
+            if (e.Count < 2) continue;
+            if (e[0] == nodeId) yield return e[1];
+            else if (e[1] == nodeId) yield return e[0];
+        }
+    }
+
+    /// <summary>
+    /// Where a wipe puts the player: the settlement they are standing in, or
+    /// the closest visited one along the roads. Fainting happens in the wild,
+    /// so the walk is the ordinary case rather than the fallback.
+    /// </summary>
+    public string? NearestSettlement(string mapId, Func<string, bool> visited)
+    {
+        if (NodeFor(mapId) is not { } from) return null;
+
+        var seen = new HashSet<string> { from };
+        var queue = new Queue<string>();
+        queue.Enqueue(from);
+        while (queue.Count > 0)
+        {
+            var at = queue.Dequeue();
+            if (IsSettlement(at) && visited(at)) return at;
+            foreach (var next in Neighbours(at))
+                if (seen.Add(next)) queue.Enqueue(next);
+        }
+        return null;
     }
 }
 

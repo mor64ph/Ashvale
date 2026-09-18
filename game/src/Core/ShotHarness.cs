@@ -135,6 +135,14 @@ public partial class ShotHarness : Node
         foreach (var quest in GameData.Quests.Values.Where(q => q.StartFlag is not null).Take(3))
             state.SetFlag(quest.StartFlag!);
 
+        // Part-way across the basin and standing on a road, which is the case
+        // the map screen has to get right: some settlements walked to and some
+        // not, and a location that is not itself a place on the chart.
+        state.MapId = "route2";
+        foreach (var mapId in new[] { "prologue", "lakeforest", "emberreach", "route1",
+                                      "circle_stone", "route2", "crossreed", "cinderhearth" })
+            state.SetFlag(World.WorldMapData.EnteredFlag(mapId));
+
         return name switch
         {
             "menu" => new MenuScene { State = state },
@@ -143,6 +151,7 @@ public partial class ShotHarness : Node
             "kinlog" => new KinlogScreen { State = state },
             "reserve" => new BoxScreen { State = state },
             "quests" => new QuestScreen { State = state },
+            "map" => new MapScreen { State = state, OnTravel = _ => { } },
             "summary" => new SummaryScreen { Subject = state.LiveParty[0] },
             "options" => new OptionsScreen(),
 
