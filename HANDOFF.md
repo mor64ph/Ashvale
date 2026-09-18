@@ -41,9 +41,11 @@ again when a key is pressed.
 3. Talk to **Maren** at the forge — she grants the `leaveEmberreach` flag.
    **Until you do this the town exits stay locked.** This is intentional, not a
    bug, and it is the single most common "the game seems stuck" cause.
-4. Press **C** to open the menu: party, summary, bag, Kinlog, reserve, quests,
-   options. Options has volume, text speed, battle animations, difficulty and
-   full key rebinding.
+4. Press **C** to open the menu: party, summary, bag, Kinlog, reserve, map,
+   quests, options. Options has volume, text speed, battle animations,
+   difficulty and full key rebinding. Map is the basin chart, and fast travel
+   back to any settlement already entered — from a road or a settlement, not
+   from indoors.
 5. Walk into tall grass outside town to trigger a wild encounter.
 
 ### Verifying a build without playing it
@@ -101,7 +103,8 @@ python -m tools.audio.build     # regenerate all procedural audio
 | Overworld | movement, collision, warps, encounters, 32 maps |
 | Water and sight | trainer line-of-sight with an alert and an approach walk; two rod tiers, a drift harness, and per-map water encounter tables — all in the hand-authored `game/data/overworld.json` |
 | Saves | atomic 3-slot + autosave |
-| Menus | 8 screens: party, summary, bag, Kinlog, reserve, quests, shops, options |
+| Menus | 9 screens: party, summary, bag, Kinlog, reserve, map, quests, shops, options |
+| World map | basin chart with roads and discovery state, plus fast travel to any settlement entered |
 | NPCs | 29 talk actions, TMs, healers, quest turn-ins |
 | Evolution | actually mutates the creature in place, mid-battle safe |
 | Audio | 23 procedurally synthesized WAVs (17 SFX + 6 music tracks), no recorded assets |
@@ -239,9 +242,15 @@ These all fail **silently**, which is why `tools/godot.sh` exists:
 
 The recurring defect in this project is not broken code — it is **working code
 nobody calls, and authored data nobody reads.** Every check so far proves a
-thing *can* load, never that anything loads it. Four instances so far:
+thing *can* load, never that anything loads it. Six instances so far:
 
 - `npc.talk` on 29 NPCs, dropped by `JSON.stringify` (below) — the worst one.
+- **`worldmap.json`**: ported with the first data pass and never loaded, so the
+  Map tab and *all* fast travel were simply absent from the rewrite. Now read
+  by `GameData.WorldMap`, drawn by `MapScreen`, and guarded by a check that
+  every node on the chart can actually be walked to.
+  **`encounters.json` and `questorder.json` are still in this state** — the
+  porter writes them, nothing in `game/src/` opens them.
 - **`MapData.Ambient`**: 31 of 32 maps carry a distinct authored ambient
   colour that was ported and never read, so every map was lit identically.
   `MapData.Tint` is still only read on the one dark map that sets it.

@@ -24,6 +24,7 @@ public static class GameData
 
     public static IReadOnlyDictionary<string, World.MapData> Maps { get; private set; } = new Dictionary<string, World.MapData>();
     public static IReadOnlyDictionary<string, World.TileDef> TileDefs { get; private set; } = new Dictionary<string, World.TileDef>();
+    public static World.WorldMapData WorldMap { get; private set; } = new();
 
     /// <summary>The hand-authored table the porter never overwrites.</summary>
     public static World.OverworldData Overworld { get; private set; } = new();
@@ -49,6 +50,7 @@ public static class GameData
         Shops = Read<Dictionary<string, ShopDef>>("res://data/shops.json");
         var maps = Read<Dictionary<string, World.MapData>>("res://data/maps.json");
         TileDefs = Read<Dictionary<string, World.TileDef>>("res://data/tiledefs.json");
+        WorldMap = Read<World.WorldMapData>("res://data/worldmap.json");
 
         Overworld = Read<World.OverworldData>("res://data/overworld.json");
         foreach (var (id, tool) in Overworld.Tools) items[id] = tool;
@@ -82,7 +84,7 @@ public static class GameData
 
         GD.Print($"GameData loaded: {Species.Count} species, {Moves.Count} moves, " +
                  $"{Items.Count} items, {Quests.Count} quests, {Shops.Count} shops, " +
-                 $"{Types.Chart.Count} attacking types.");
+                 $"{Types.Chart.Count} attacking types, {WorldMap.Nodes.Count} world-map nodes.");
     }
 
     /// <summary>
@@ -425,6 +427,38 @@ public static class GameData
         foreach (var id in Overworld.Tools.Keys)
             if (!given.Contains(id))
                 problems.Add($"tool '{id}' is defined but nothing in the world gives it out");
+        // --- world map -----------------------------------------------------
+        foreach (var (nodeId, node) in WorldMap.Nodes)
+        {
+            if (!Maps.ContainsKey(nodeId))
+                problems.Add($"world map node '{nodeId}' is not a map");
+            else if (Maps[nodeId].Spawn is null)
+                problems.Add($"world map node '{nodeId}' has no spawn, so fast travel cannot land there");
+            if (node.Kind is not ("city" or "town" or "wild"))
+                problems.Add($"world map node '{nodeId}' has unrecognised kind '{node.Kind}'");
+        }
+
+        foreach (var edge in WorldMap.Edges)
+            if (edge.Count != 2 || !WorldMap.Nodes.ContainsKey(edge[0]) || !WorldMap.Nodes.ContainsKey(edge[1]))
+                problems.Add("world map road [" + string.Join(", ", edge) + "] references an unknown node");
+
+        foreach (var (mapId, nodeId) in WorldMap.Locate)
+        {
+            if (!Maps.ContainsKey(mapId))
+                problems.Add($"world map places unknown map '{mapId}'");
+            if (!WorldMap.Nodes.ContainsKey(nodeId))
+                problems.Add($"world map places '{mapId}' at unknown node '{nodeId}'");
+        }
+
+        foreach (var mapId in WorldMap.Roads.Keys)
+            if (!Maps.ContainsKey(mapId))
+                problems.Add($"world map calls unknown map '{mapId}' a road");
+
+        // A map with no place on the chart cannot say where the player is
+        // standing, and fast travel out of it would be a guess.
+        foreach (var mapId in Maps.Keys)
+            if (WorldMap.NodeFor(mapId) is null)
+                problems.Add($"map '{mapId}' has no place on the world map");
 
         return problems;
     }

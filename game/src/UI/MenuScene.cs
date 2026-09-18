@@ -18,10 +18,12 @@ public sealed partial class MenuScene : MenuScreen
 
     /// <summary>Raised when an escape item has moved the player. Closes the menu.</summary>
     public System.Action? OnTravel { get; init; }
+    /// <summary>Fast travel, supplied by the world. Null where there is no world.</summary>
+    public System.Action<string>? Travel { get; init; }
 
     private static readonly string[] Entries =
     {
-        "Party", "Bag", "Kinlog", "Reserve", "Quests", "Options", "Save", "Close",
+        "Party", "Bag", "Kinlog", "Reserve", "Map", "Quests", "Options", "Save", "Close",
     };
 
     private string? _notice;
@@ -48,6 +50,16 @@ public sealed partial class MenuScene : MenuScreen
                 break;
             case "Kinlog": OpenChild(new KinlogScreen { State = State }); break;
             case "Reserve": OpenChild(new BoxScreen { State = State }); break;
+
+            // Closing before travelling, so the world is loading behind a menu
+            // that is already on its way out rather than under a live one.
+            case "Map":
+                OpenChild(new MapScreen
+                {
+                    State = State,
+                    OnTravel = Travel is null ? null : id => { Close(); Travel(id); },
+                });
+                break;
             case "Quests": OpenChild(new QuestScreen { State = State }); break;
             case "Options": OpenChild(new OptionsScreen()); break;
             case "Save":

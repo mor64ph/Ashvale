@@ -35,7 +35,8 @@ it, where every thread stands, and the traps that fail silently.
 | Battle presentation | **complete** — slides, lunges, effectiveness-scaled recoil, draining meters |
 | World to battle and back | **complete** — the core loop closes |
 | Saves, dialogue, story beats, title screen | **complete** — atomic 3-slot + autosave |
-| Menus: party, summary, bag, Kinlog, reserve, quests, shops | **complete** — 8 screens |
+| Menus: party, summary, bag, Kinlog, reserve, map, quests, shops | **complete** — 9 screens |
+| World map + fast travel | **complete** — basin chart, travel to any settlement entered |
 | NPC interaction: 29 talk actions, TMs, healers, quest turn-ins | **complete** |
 | Audio | **complete** — 23 procedurally synthesized WAVs, no recorded assets |
 | Battle + victory music | **complete** — wild / trainer themes, fanfare on a win |
@@ -90,7 +91,7 @@ tools/godot.sh --editor            # open the Godot editor
 tools/godot.sh --preview-touch     # render the touch-control layout to a PNG
 
 # Render any screen to a PNG for review, without a device or a human:
-#   menu | party | summary | bag | kinlog | reserve | quests | shop | options | battle
+#   menu | party | summary | bag | kinlog | reserve | map | quests | shop | options | battle
 tools/godot.sh --shot-menu battle
 tools/godot.sh --shot-menu battle --time=21 --weather=rain
 
@@ -128,6 +129,9 @@ It is not just "does it start". In ~7s it verifies:
 - **progression gates** — that every flag a warp waits on can actually be set
   by something. Per-map reachability cannot see this: each map is walkable on
   its own while the game as a whole is unfinishable
+- **world-map nodes** — that every settlement on the basin chart can be reached
+  by walking the warp graph, so `entered_<map>` can be set and fast travel to
+  it is live rather than a marker that never lights up
 - every NPC talk action resolves to a beat, quest or shop that exists
 
 Three real bugs these found:
@@ -152,11 +156,12 @@ sprite was unreachable in play.
 
 Not broken code — **working code nobody calls, and authored work nobody
 ported.** Every check here proves a thing *can* load; none of them proved
-anything loads it. Five instances so far, none of which failed a single test:
+anything loads it. Six instances so far, none of which failed a single test:
 
 | Thing | State when found |
 |---|---|
 | `npc.talk` on 29 NPCs | dropped silently by `JSON.stringify`; **the game could not be finished** |
+| `worldmap.json` | ported, committed, never loaded — the string "worldmap" appeared nowhere in `game/src/`. A whole menu tab and **all fast travel** were missing across 32 maps and 94 warps |
 | `MapData.Ambient` | 31 of 32 maps carry a distinct authored colour, ported and never read — every map lit identically |
 | `battle.wav` | generated, committed, asserted loadable on boot; `PlayMusic("battle")` appeared nowhere, so fights used the field theme |
 | The whole tileset | 28 animated tile kinds, 8 prop sprites and a character renderer sat in `legacy-web/` while the Godot build drew one flat rectangle per tile, looking worse than the build it replaced |

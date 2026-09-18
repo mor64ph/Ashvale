@@ -166,6 +166,20 @@ public static class WorldCheck
             }
         }
 
+        // entered_<mapId> is set by LoadMap on arrival, so it is grantable for
+        // any map a warp can actually reach — and for no others. A world-map
+        // node outside that set is a settlement nothing can enter, which means
+        // a permanently dead fast-travel destination and a marker on the chart
+        // the player can never light up.
+        var enterable = MapsByWarp();
+        foreach (var mapId in enterable) granted.Add(WorldMapData.EnteredFlag(mapId));
+
+        foreach (var nodeId in GameData.WorldMap.Nodes.Keys)
+            if (!enterable.Contains(nodeId))
+                problems.Add($"world map node '{nodeId}' cannot be reached by any warp, so " +
+                             $"'{WorldMapData.EnteredFlag(nodeId)}' can never be set and fast " +
+                             "travel there is dead");
+
         foreach (var (mapId, map) in GameData.Maps)
         {
             foreach (var warp in map.Warps)
@@ -178,6 +192,26 @@ public static class WorldCheck
         }
 
         return problems;
+    }
+
+    /// <summary>
+    /// Every map the player can arrive on, walking the warp graph.
+    ///
+    /// Two seeds, not one: the prologue closes with a scripted LoadMap into
+    /// Emberreach rather than a warp, so starting only from the prologue makes
+    /// the entire basin look unreachable.
+    /// </summary>
+    private static HashSet<string> MapsByWarp()
+    {
+        var seen = new HashSet<string> { "prologue", "emberreach" };
+        var queue = new Queue<string>(seen);
+        while (queue.Count > 0)
+        {
+            if (!GameData.Maps.TryGetValue(queue.Dequeue(), out var map)) continue;
+            foreach (var warp in map.Warps)
+                if (seen.Add(warp.To)) queue.Enqueue(warp.To);
+        }
+        return seen;
     }
 
     /// <summary>Runs the checks and prints a summary. Returns true when clean.</summary>

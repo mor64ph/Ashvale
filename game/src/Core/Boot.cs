@@ -63,6 +63,7 @@ public partial class Boot : Node2D
         problems.AddRange(VerifyBattleFx());
         problems.AddRange(VerifySky());
         problems.AddRange(VerifyItems());
+        problems.AddRange(VerifyRespawn());
 
         // Same silent-asset trap as the audio: a shader that is not in the
         // export is a null material and an ungraded screen, with no error.
@@ -280,6 +281,34 @@ public partial class Boot : Node2D
 
         if (problems.Count == 0)
             GD.Print($"Items: {GameData.Items.Count} defined, all obtainable, every kind does something");
+        return problems;
+    }
+
+    /// <summary>
+    /// A wipe is meant to return the player to the last settlement. It spent
+    /// the whole rewrite hardcoded to Emberreach under a comment saying exactly
+    /// that, which is the sort of claim only an assertion keeps honest.
+    /// </summary>
+    private static List<string> VerifyRespawn()
+    {
+        var problems = new List<string>();
+        var wm = GameData.WorldMap;
+        var visited = new HashSet<string> { "emberreach", "circle_stone", "tidereach" };
+
+        var onRoad = wm.NearestSettlement("salt_road", visited.Contains);
+        if (onRoad != "tidereach")
+            problems.Add($"respawn: fainting on the salt road lands in '{onRoad}', not Tidereach");
+
+        // A wild node has no settlement of its own, so the walk has to leave it.
+        var inWild = wm.NearestSettlement("corium_ridge", visited.Contains);
+        if (inWild != "circle_stone")
+            problems.Add($"respawn: fainting on the Corium ridge lands in '{inWild}'");
+
+        if (wm.NearestSettlement("prologue", _ => false) is { } invented)
+            problems.Add($"respawn: nothing visited, yet the walk produced '{invented}'");
+
+        if (problems.Count == 0)
+            GD.Print("Respawn: walks the roads to the nearest settlement entered");
         return problems;
     }
 

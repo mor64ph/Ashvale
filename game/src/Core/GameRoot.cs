@@ -238,13 +238,16 @@ public partial class GameRoot : Node
         if (_state.PartyWiped)
         {
             _state.HealParty();
+            var home = GameData.WorldMap.NearestSettlement(
+                _state.MapId, id => _state.Flag(WorldMapData.EnteredFlag(id))) ?? "emberreach";
+            var homeName = GameData.Maps.TryGetValue(home, out var m) ? m.Name : home;
             _dialogue.Say(new[]
             {
                 "Everything goes white at the edges, and then someone is holding you up.",
-                "You wake in Emberreach. Maren does not say anything about it, which is its own kindness.",
+                $"You wake in {homeName}. Nobody says anything about it, which is its own kindness.",
             }, onDone: () =>
             {
-                _world.LoadMap("emberreach", 3, 4, "down");
+                _world.LoadMap(home);
                 SaveSystem.Autosave(_state);
             });
             return;
