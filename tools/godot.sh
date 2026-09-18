@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+# Ashvale — Godot launcher.
+#
+# Two environment traps this exists to avoid:
+#
+# 1. .NET is installed per-user at ~/.dotnet with -NoPath, so it is NOT on the
+#    system PATH. Godot Mono shells out to `dotnet --list-sdks` during startup;
+#    when that fails it aborts BEFORE running any scene, and the only symptom is
+#    that nothing happens. DOTNET_ROOT + PATH below is the fix.
+#
+# 2. The WinGet shim `godot.exe` is the GUI binary: it detaches from the console
+#    and prints nothing, which hides the error above completely. Always use the
+#    *_console.exe binary for scripted runs.
+#
+# Usage:
+#   tools/godot.sh                 # run the game
+#   tools/godot.sh --headless      # headless smoke test
+#   tools/godot.sh --editor        # open the editor
+#   tools/godot.sh --import        # reimport assets only
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+# Godot is a native Windows binary: it cannot parse Git Bash paths like
+# /c/Users/... and silently produces no output when handed one. Everything
+# passed to --path must be converted to a Windows path first.
+GAME="$(cygpath -w "$ROOT/game" 2>/dev/null || echo "$ROOT/game")"
+
+DOTNET_DIR="$HOME/.dotnet"
+if [ ! -x "$DOTNET_DIR/dotnet.exe" ] && [ ! -x "$DOTNET_DIR/dotnet" ]; then
+  echo "error: .NET SDK not found at $DOTNET_DIR" >&2
+  echo "  install with: winget install Microsoft.DotNet.SDK.8" >&2
+  echo "  or:           https://dot.net/v1/dotnet-install.ps1 -Channel 8.0" >&2
+  exit 1
+fi
+
+export DOTNET_ROOT
+DOTNET_ROOT="$(cygpath -w "$DOTNET_DIR" 2>/dev/null || echo "$DOTNET_DIR")"
+export PATH="$DOTNET_DIR:$PATH"
+
+GODOT="${GODOT_BIN:-}"
+if [ -z "$GODOT" ]; then
+  # Prefer the console binary; the plain .exe swallows stdout (trap 2 above).
+  # Search from $HOME, not $LOCALAPPDATA: the latter is a Windows-style path
+  # ("C:\Users\...") that Git Bash's find cannot traverse, and passing it makes
+  # find hang rather than fail. -maxdepth keeps this bounded.
+  WINGET_PKGS="$HOME/AppData/Local/Microsoft/WinGet/Packages"
+  if [ -d "$WINGET_PKGS" ]; then
+    GODOT="$(find "$WINGET_PKGS" -maxdepth 3 -iname 'Godot_v*_console.exe' 2>/dev/null | head -1 || true)"
+  fi
+fi
+if [ -z "$GODOT" ] || [ ! -x "$GODOT" ]; then
+  echo "error: Godot console binary not found." >&2
+  echo "  install with: winget install GodotEngine.GodotEngine.Mono" >&2
+  echo "  or set GODOT_BIN to the *_console.exe path" >&2
+  exit 1
+fi
+
+MODE="${1:-run}"
+shift || true
+
+case "$MODE" in
+  --editor|editor) exec "$GODOT" --path "$GAME" --editor "$@" ;;
+  --import|import) exec "$GODOT" --headless --path "$GAME" --import "$@" ;;
+  --headless|headless)
+    # Filter Godot's benign shutdown noise so real errors stand out.
+    "$GODOT" --headless --path "$GAME" "$@" 2>&1 \
+      | grep -v "RID allocations\|PagedAllocator\|Thread object\|wait_to_finish\|at: ~"
+    exit "${PIPESTATUS[0]}"
+    ;;
+  run|*) exec "$GODOT" --path "$GAME" "$MODE" "$@" ;;
+esac

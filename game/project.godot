@@ -1,0 +1,81 @@
+; Ashvale — Godot 4 / C# project
+;
+; Base viewport is 384x216 (16:9). That integer-scales cleanly:
+;   x2 = 768x432, x3 = 1152x648, x5 = 1920x1080.
+; The legacy web build was 256x192 (4:3) which letterboxed badly on phones.
+;
+; Tiles stay 16px (map data is grid-indexed, so tile pixel size is free).
+; Battle creature sprites are 32/64/128 per design/00-ART-DIRECTION.md §7.
+
+config_version=5
+
+[application]
+
+config/name="Ashvale"
+config/description="Act 1: Roots in Ash — a creature-collector RPG in the ash basin."
+config/version="0.1.0"
+run/main_scene="res://scenes/Boot.tscn"
+config/features=PackedStringArray("4.7", "C#", "Mobile")
+config/icon="res://icon.svg"
+
+[dotnet]
+
+project/assembly_name="Ashvale"
+
+[display]
+
+window/size/viewport_width=384
+window/size/viewport_height=216
+window/size/window_width_override=1152
+window/size/window_height_override=648
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=1
+
+[input]
+
+move_up={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"keycode":4194320),Object(InputEventKey,"keycode":87),Object(InputEventJoypadMotion,"axis":1,"axis_value":-1.0)]
+}
+move_down={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"keycode":4194322),Object(InputEventKey,"keycode":83),Object(InputEventJoypadMotion,"axis":1,"axis_value":1.0)]
+}
+move_left={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"keycode":4194319),Object(InputEventKey,"keycode":65),Object(InputEventJoypadMotion,"axis":0,"axis_value":-1.0)]
+}
+move_right={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"keycode":4194321),Object(InputEventKey,"keycode":68),Object(InputEventJoypadMotion,"axis":0,"axis_value":1.0)]
+}
+confirm={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"keycode":90),Object(InputEventKey,"keycode":32),Object(InputEventKey,"keycode":4194309),Object(InputEventJoypadButton,"button_index":0)]
+}
+cancel={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"keycode":88),Object(InputEventKey,"keycode":4194305),Object(InputEventJoypadButton,"button_index":1)]
+}
+menu={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"keycode":67),Object(InputEventKey,"keycode":4194306),Object(InputEventJoypadButton,"button_index":6)]
+}
+run={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"keycode":4194325),Object(InputEventJoypadButton,"button_index":2)]
+}
+
+[input_devices]
+
+pointing/emulate_mouse_from_touch=true
+
+[rendering]
+
+renderer/rendering_method="mobile"
+renderer/rendering_method.mobile="mobile"
+textures/canvas_textures/default_texture_filter=0
+2d/snap/snap_2d_transforms_to_pixel=true
+2d/snap/snap_2d_vertices_to_pixel=true
+anti_aliasing/quality/msaa_2d=0
