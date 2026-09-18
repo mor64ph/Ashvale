@@ -29,6 +29,10 @@ public partial class Boot : Node2D
 
         VerifyInputMap();
 
+        // Proves the C# battle maths reproduces the legacy JS formulas exactly.
+        var formulasOk = Battle.FormulaCheck.RunAndReport();
+        if (!formulasOk) problems.Add("battle formulas diverge from legacy");
+
         // Headless smoke-test path used by CI and tools/godot.sh --headless.
         //
         // DisplayServer.GetName() is the reliable probe. OS.HasFeature("headless")
