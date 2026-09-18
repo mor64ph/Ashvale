@@ -266,6 +266,32 @@ function portQuests(quests) {
  */
 const MAP_FIXUPS = [
   {
+    map: '*',
+    why:
+      'Kael is a silent protagonist, so the three barred-gate messages cannot ' +
+      'be lines he speaks. Rewritten as narration that says the same thing and ' +
+      'still names what the player needs.',
+    apply(maps) {
+      const want = [
+        ['emberreach', "Kael: There's nothing for me south of here. Not yet.",
+          'You stop at the gate. Whatever is south of here, you are not walking to it without seeing Maren first.'],
+        ['circle_stone', "Kael: I should earn the Circle's Sigil before I move on.",
+          'A Circle warden stands in the south road and does not move. The Sigil of Stone opens it. Nothing a stranger can say does.'],
+        ['circle_haven', "Kael: The path beyond the Weft can wait until I've earned Sable's Sigil.",
+          'A grower straightens up in the gate path and shakes her head. The ridge road opens for Sable’s Sigil, and for no one who has not earned it.'],
+      ];
+      let n = 0;
+      for (const [mapId, from, to] of want) {
+        const hits = (maps[mapId].warps || []).filter((w) => w.lockedMsg === from);
+        if (hits.length !== 2) {
+          throw new Error(`expected 2 warps in '${mapId}' with the Kael-voiced lockedMsg, found ${hits.length} — fixup is stale`);
+        }
+        for (const w of hits) { w.lockedMsg = to; n++; }
+      }
+      return `rewrote ${n} Kael-voiced lockedMsg strings as narration`;
+    },
+  },
+  {
     map: 'emberreach',
     why:
       "Maren's Forge is unreachable in the shipped legacy build. Its only " +
@@ -490,9 +516,10 @@ function applyFixups(maps) {
     return;
   }
   for (const fix of MAP_FIXUPS) {
-    const map = maps[fix.map];
-    if (!map) throw new Error(`fixup targets unknown map '${fix.map}'`);
-    const what = fix.apply(map);
+    // '*' is a fixup that spans maps rather than repairing one.
+    const target = fix.map === '*' ? maps : maps[fix.map];
+    if (!target) throw new Error(`fixup targets unknown map '${fix.map}'`);
+    const what = fix.apply(target);
     console.log(`  ${fix.map}: ${what}`);
   }
 }
@@ -519,6 +546,113 @@ function markIndoorTiles(tileDefs) {
     process.exit(1);
   }
   console.log(`\nindoor ground: ${marked.join(', ')}`);
+}
+
+/* Synthesised Act 1 content — Vesna, the rival.
+ *
+ * legacy-web/ is frozen and game/data/*.json is regenerated from it, so new
+ * authored content can live in neither. Placement enters here, the way derived
+ * species fields already do; everything she SAYS and every team she fields
+ * lives in game/src/World/StoryBeats.cs beside the rest of the Act 1 script.
+ * That split is the one the data already draws — maps say where, beats say what.
+ *
+ * addNpc refuses a cell that is solid, occupied, or the only way to reach a
+ * warp. The last of those matters because WorldCheck.Reachable() flood-fills
+ * TILES and not actors: a person parked in a doorway blocks the player and no
+ * check in this project would see it. That is Maren's Forge again, with a
+ * villager instead of a wall.
+ */
+const VESNA_COLORS = { hair: '#2a2430', body: '#3f4a48', skin: '#d0a882' };
+
+const NEIGHBOURS = [[0, -1], [0, 1], [-1, 0], [1, 0]];
+
+function cellSolid(tileDefs, map, x, y) {
+  const row = map.tiles[y];
+  const ch = row === undefined || x < 0 || x >= row.length ? ' ' : row[x];
+  const def = tileDefs[ch];
+  return def === undefined ? true : !!def.solid;
+}
+
+function openAround(tileDefs, map, x, y) {
+  return NEIGHBOURS
+    .map(([dx, dy]) => [x + dx, y + dy])
+    .filter(([nx, ny]) => !cellSolid(tileDefs, map, nx, ny));
+}
+
+function addNpc(data, mapId, npc) {
+  const map = data.maps[mapId];
+  if (!map) throw new Error(`addition targets unknown map '${mapId}'`);
+  const { x, y } = npc;
+  const at = `${mapId} (${x},${y})`;
+
+  if (cellSolid(data.tileDefs, map, x, y))
+    throw new Error(`'${npc.id}' would stand on a solid tile at ${at}`);
+  if ((map.npcs || []).some((n) => n.x === x && n.y === y))
+    throw new Error(`'${npc.id}' would overlap npc '${map.npcs.find((n) => n.x === x && n.y === y).id}' at ${at}`);
+  if ((map.signs || []).some((s) => s.x === x && s.y === y))
+    throw new Error(`'${npc.id}' would stand on a sign at ${at}`);
+  if ((map.warps || []).some((w) => w.x === x && w.y === y))
+    throw new Error(`'${npc.id}' would stand on a warp at ${at}`);
+  if (openAround(data.tileDefs, map, x, y).length === 0)
+    throw new Error(`'${npc.id}' is walled in at ${at} and could never be spoken to`);
+
+  for (const w of map.warps || []) {
+    const ways = openAround(data.tileDefs, map, w.x, w.y);
+    if (ways.length === 1 && ways[0][0] === x && ways[0][1] === y) {
+      throw new Error(
+        `'${npc.id}' at ${at} is the only approach to the warp to '${w.to}' ` +
+        `at (${w.x},${w.y}) — placing them there seals it`);
+    }
+  }
+
+  map.npcs.push(npc);
+}
+
+function addTrigger(data, mapId, trigger) {
+  const map = data.maps[mapId];
+  if (!map) throw new Error(`addition targets unknown map '${mapId}'`);
+  const { x, y } = trigger;
+  if (cellSolid(data.tileDefs, map, x, y))
+    throw new Error(`trigger '${trigger.run}' sits on a solid tile at ${mapId} (${x},${y}) and can never fire`);
+  if ((map.triggers || []).some((t) => t.x === x && t.y === y))
+    throw new Error(`${mapId} (${x},${y}) already has a trigger`);
+  if ((map.warps || []).some((w) => w.x === x && w.y === y))
+    throw new Error(`trigger '${trigger.run}' sits on the warp at ${mapId} (${x},${y}); the warp fires first`);
+  map.triggers.push(trigger);
+}
+
+function rival(beat) {
+  return { kind: 'human', name: 'Vesna', colors: VESNA_COLORS, talkAction: { kind: 'beat', beat } };
+}
+
+/* Everywhere she is only in the world once Kael has met her. route1's onEnter
+ * is what sets metVesna, and route1 is the only road out of Emberreach, so by
+ * the time any of these maps is reachable the gate has already opened. */
+const AFTER_MEETING = { allOf: [{ flag: 'metVesna', negate: false }] };
+
+function addRival(data) {
+  console.log('\nsynthesised content:');
+
+  // The first sighting rides on route1's map entry rather than a trigger, so
+  // it cannot be walked around — the same trick circleStoneEnter uses for Doran.
+  if (data.maps.route1.onEnter !== undefined) {
+    throw new Error(`route1 already runs onEnter '${data.maps.route1.onEnter}'; the rival's first sighting would overwrite it`);
+  }
+  data.maps.route1.onEnter = 'route1Enter';
+
+  addNpc(data, 'route1', { id: 'vesna_road', x: 11, y: 7, facing: 'right', ...rival('vesnaRoad') });
+  addNpc(data, 'circle_stone', { id: 'vesna_stone', x: 3, y: 5, facing: 'up', visibleIf: AFTER_MEETING, ...rival('vesnaStone') });
+  addNpc(data, 'route2', { id: 'vesna_verge', x: 11, y: 9, facing: 'left', visibleIf: AFTER_MEETING, ...rival('vesnaVerge') });
+  addNpc(data, 'cael_hollow', { id: 'vesna_hollow', x: 8, y: 7, facing: 'up', visibleIf: AFTER_MEETING, ...rival('vesnaHollow') });
+  addNpc(data, 'circle_haven', { id: 'vesna_weft', x: 14, y: 6, facing: 'right', visibleIf: AFTER_MEETING, ...rival('vesnaWeft') });
+
+  // Paired across both walkable columns, the way the Ceris trigger two rows
+  // north of it is, so the scene lands whichever side of the road is taken.
+  addTrigger(data, 'route2', { x: 9, y: 9, once: 'metVesnaVerge', run: 'vesnaVerge' });
+  addTrigger(data, 'route2', { x: 10, y: 9, once: 'metVesnaVerge', run: 'vesnaVerge' });
+
+  console.log('  Vesna: 5 npcs (route1, circle_stone, route2, cael_hollow, circle_haven), ' +
+              '1 map onEnter, 2 triggers');
 }
 
 /* Every table the legacy data files define, and the file each is ported into.
@@ -645,6 +779,7 @@ function main() {
   portVisibility(data.maps);
   applyFixups(data.maps);
   markIndoorTiles(data.tileDefs);
+  addRival(data);
 
   console.log('\nwriting:');
   write('types.json', data.types);
