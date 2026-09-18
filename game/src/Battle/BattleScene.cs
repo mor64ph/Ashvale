@@ -43,6 +43,11 @@ public partial class BattleScene : Node2D
     private CanvasLayer _ui = null!;
     private Label _log = null!, _options = null!, _playerInfo = null!, _foeInfo = null!;
 
+    // The player stands left of the foe, so it lunges right and enters from
+    // the left; the foe is the mirror of that.
+    private readonly BattleFx _playerFx = new(towardFoe: 1f);
+    private readonly BattleFx _foeFx = new(towardFoe: -1f);
+
     public string Outcome { get; private set; } = "";
 
     private string[] MenuItems => Setup.IsWild
@@ -70,6 +75,11 @@ public partial class BattleScene : Node2D
         _stage.Draw += DrawStage;
         BuildUi();
 
+        _playerFx.Bind(_active.Hp);
+        _foeFx.Bind(_foe.Hp);
+        _playerFx.Enter();
+        _foeFx.Enter();
+
         var opener = Setup.IsWild
             ? $"A wild {_foe.DisplayName} blocks the way!"
             : $"{Setup.TrainerName} wants to battle!";
@@ -95,6 +105,23 @@ public partial class BattleScene : Node2D
         _ui.AddChild(l);
         return l;
     }
+
+    public override void _Process(double delta)
+    {
+        // _Ready bails out before building anything if the party is empty, and
+        // _Process still runs on that half-built node.
+        if (_stage is null) return;
+
+        var animate = Settings.Current.BattleAnims;
+        _playerFx.Step(delta, _active.Hp, _active.MaxHp, animate);
+        _foeFx.Step(delta, _foe.Hp, _foe.MaxHp, animate);
+
+        // Only redraw while something is actually moving. A battle sits at the
+        // menu most of the time, and a static screen should cost nothing.
+        if (!_playerFx.Settled || !_foeFx.Settled) _stage.QueueRedraw();
+    }
+
+    private BattleFx FxFor(Wyldkin w) => ReferenceEquals(w, _active) ? _playerFx : _foeFx;
 
     // ---- message queue ---------------------------------------------------
 
@@ -193,6 +220,8 @@ public partial class BattleScene : Node2D
 
         _active.ResetBattleStages();
         _active = target;
+        _playerFx.Bind(_active.Hp);
+        _playerFx.Enter();
         Say($"Go, {_active.DisplayName}!");
         FoeTurnThenMenu();
     }
@@ -333,7 +362,9 @@ public partial class BattleScene : Node2D
         // Pitched by effectiveness, so the player hears whether a hit landed
         // well before reading the line that says so.
         Core.AudioEngine.PlayHit(result.Multiplier);
-        if (target.IsFainted) Core.AudioEngine.Play("faint");
+        FxFor(user).Lunge();
+        FxFor(target).Hit(result.Multiplier);
+        if (target.IsFainted) { Core.AudioEngine.Play("faint"); FxFor(target).Faint(); }
 
         if (result.Crit) Say("A critical hit!");
         if (Combat.EffectivenessText(result.Multiplier) is { } eff) Say(eff);
@@ -367,8 +398,9 @@ public partial class BattleScene : Node2D
         var dmg = Combat.ResidualDamage(w);
         if (dmg <= 0) return;
         w.Hp = Math.Max(0, w.Hp - dmg);
+        FxFor(w).Hit(1.0);
         Say($"{w.DisplayName} is hurt by its {w.Ailment.ToString().ToLowerInvariant()}.");
-        if (w.IsFainted) Say($"{w.DisplayName} fainted!");
+        if (w.IsFainted) { FxFor(w).Faint(); Say($"{w.DisplayName} fainted!"); }
     }
 
     private void Resolve()
@@ -401,6 +433,8 @@ public partial class BattleScene : Node2D
             {
                 _foeIndex++;
                 _foe = Setup.Foes[_foeIndex];
+                _foeFx.Bind(_foe.Hp);
+                _foeFx.Enter();
                 Say($"{Setup.TrainerName} sent out {_foe.DisplayName}!");
                 _afterMessage = Phase.Menu;
                 _phase = Phase.Message;
@@ -418,6 +452,8 @@ public partial class BattleScene : Node2D
             var next = State.LiveParty.FirstOrDefault(w => !w.IsFainted);
             if (next is null) { End("lost"); return; }
             _active = next;
+            _playerFx.Bind(_active.Hp);
+            _playerFx.Enter();
             Say($"Go, {_active.DisplayName}!");
         }
 
@@ -462,19 +498,16 @@ public partial class BattleScene : Node2D
         _stage.QueueRedraw();
     }
 
+    // The blank middle line reserves the row that DrawHpBar draws into. The bar
+    // is a real meter on the stage rather than characters in the label, so it
+    // can drain smoothly instead of stepping a character at a time.
     private static string Describe(Wyldkin w, bool showXp)
     {
-        var ail = w.Ailment == Ailment.None ? "" : $" [{w.Ailment.ToString().ToUpperInvariant()[..3]}]";
-        var xp = showXp ? $"  xp {w.XpProgress():P0}" : "";
-        return $"{w.DisplayName}  Lv{w.Level}{ail}\n{HpBar(w)} {w.Hp}/{w.MaxHp}{xp}";
-    }
-
-    private static string HpBar(Wyldkin w)
-    {
-        const int width = 14;
-        var filled = w.MaxHp <= 0 ? 0 : (int)Math.Round(width * (double)w.Hp / w.MaxHp);
-        filled = Math.Clamp(filled, w.Hp > 0 ? 1 : 0, width);
-        return "[" + new string('=', filled) + new string('.', width - filled) + "]";
+        // Ui.AilmentTag, not the first three letters of the enum: that spells
+        // Burn "BUR" here while every menu shows "BRN".
+        var ail = w.Ailment == Ailment.None ? "" : $" [{Ui.AilmentTag(w.Ailment)}]";
+        var xp = showXp ? $"   xp {w.XpProgress():P0}" : "";
+        return $"{w.DisplayName}  Lv{w.Level}{ail}\n\n{w.Hp}/{w.MaxHp}{xp}";
     }
 
     private static string RenderChoices(IReadOnlyList<string> items, int index) =>
@@ -507,27 +540,55 @@ public partial class BattleScene : Node2D
         return string.Join("    ", lines) + "    [X] back";
     }
 
+    /// <summary>Where the HP meter sits under the first line of an info label.</summary>
+    private static readonly Vector2 BarInset = new(0, 13);
+    private static readonly Vector2 BarSize = new(96, 6);
+
     /// <summary>Draws each combatant's sprite, falling back to a type-coloured
     /// block for any creature whose art has not been rendered.</summary>
     private void DrawStage()
     {
-        DrawCombatant(_foe, new Vector2(272, 54), 1f);
-        DrawCombatant(_active, new Vector2(104, 122), -1f);
+        // Panels first, so a sprite that strays over one is drawn on top of it
+        // rather than being clipped behind it.
+        Ui.DrawPanel(_stage, InfoPanel(_foeInfo));
+        Ui.DrawPanel(_stage, InfoPanel(_playerInfo));
+        Ui.DrawPanel(_stage, new Rect2(4, 152, 376, 58));
+
+        DrawCombatant(_foe, new Vector2(272, 54), 1f, _foeFx);
+        DrawCombatant(_active, new Vector2(104, 122), -1f, _playerFx);
+
+        DrawHpBar(_foeInfo.Position + BarInset, _foe, _foeFx);
+        DrawHpBar(_playerInfo.Position + BarInset, _active, _playerFx);
     }
 
-    private void DrawCombatant(Wyldkin w, Vector2 centre, float faceX)
+    /// <summary>The frame behind an info label, derived from the label's own
+    /// position so the two cannot drift apart. Tall enough for the label's
+    /// three lines at 16px each — the name, the meter's row, and the numbers.</summary>
+    private static Rect2 InfoPanel(Label info) =>
+        new(info.Position - new Vector2(4, 4), new Vector2(BarSize.X + 8, 55));
+
+    private void DrawHpBar(Vector2 at, Wyldkin w, BattleFx fx)
     {
+        var fraction = w.MaxHp <= 0 ? 0.0 : fx.ShownHp / w.MaxHp;
+        Ui.DrawBar(_stage, new Rect2(at, BarSize), fraction, Ui.HpColour(fraction));
+    }
+
+    private void DrawCombatant(Wyldkin w, Vector2 centre, float faceX, BattleFx fx)
+    {
+        centre += fx.Offset;
+        var tint = fx.Modulate;
+
         var path = $"res://assets/creatures/{w.SpeciesId}.png";
         if (ResourceLoader.Exists(path))
         {
             var tex = GD.Load<Texture2D>(path);
             var size = tex.GetSize();
-            _stage.DrawTextureRect(tex, new Rect2(centre - size / 2f, size), false);
+            _stage.DrawTextureRect(tex, new Rect2(centre - size / 2f, size), false, tint);
             return;
         }
 
         var res = w.Species.Resolution;
-        var colour = GameData.TypeColor(w.Species.PrimaryType);
+        var colour = GameData.TypeColor(w.Species.PrimaryType) * tint;
         var box = new Rect2(centre - new Vector2(res, res) / 2f, new Vector2(res, res));
         _stage.DrawRect(box, colour.Darkened(0.35f));
         _stage.DrawRect(box.Grow(-2), colour);

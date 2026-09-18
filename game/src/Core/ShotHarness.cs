@@ -33,7 +33,7 @@ public partial class ShotHarness : Node
 
         if (menuName is not null)
         {
-            if (BuildMenu(menuName) is not { } menu)
+            if (BuildScreen(menuName) is not { } menu)
             {
                 GD.PushError($"shot: unknown menu '{menuName}'");
                 GetTree().Quit(1);
@@ -79,7 +79,7 @@ public partial class ShotHarness : Node
     /// full health and an empty Kinlog, which is the one case where every one of
     /// these screens looks fine no matter what is wrong with it.
     /// </summary>
-    private static MenuScreen? BuildMenu(string name)
+    private static Node? BuildScreen(string name)
     {
         GameData.Load();
         var state = GameState.NewGame();
@@ -125,10 +125,27 @@ public partial class ShotHarness : Node
             "quests" => new QuestScreen { State = state },
             "summary" => new SummaryScreen { Subject = state.LiveParty[0] },
             "options" => new OptionsScreen(),
+
+            // A foe part-way through a fight, so the HP meters are drawn at a
+            // fraction rather than full — a full bar hides both a misplaced
+            // meter and a wrong colour ramp.
+            "battle" => new BattleScene
+            {
+                State = state,
+                Setup = new BattleSetup { Foes = { HurtFoe() }, IsWild = true },
+            },
             "shop" => GameData.FindShop("voltspire") is { } shop
                 ? new ShopScreen { State = state, Shop = shop }
                 : null,
             _ => null,
         };
+    }
+
+    private static Wyldkin HurtFoe()
+    {
+        var foe = Wyldkin.Create("bogbloom", 13);
+        foe.Hp = (int)(foe.MaxHp * 0.35);
+        foe.Ailment = Ailment.Burn;
+        return foe;
     }
 }

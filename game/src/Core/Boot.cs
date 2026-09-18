@@ -60,6 +60,8 @@ public partial class Boot : Node2D
         if (missingAudio.Count > 0)
             problems.Add("audio not importable: " + string.Join(", ", missingAudio));
 
+        problems.AddRange(VerifyBattleFx());
+
         // Proves the C# battle maths reproduces the legacy JS formulas exactly.
         if (!Battle.FormulaCheck.RunAndReport())
             problems.Add("battle formulas diverge from legacy");
@@ -78,6 +80,44 @@ public partial class Boot : Node2D
             problems.Add("battle simulation problems");
 
         foreach (var problem in problems) GD.PushError("check failed: " + problem);
+        return problems;
+    }
+
+    /// <summary>
+    /// The battle animation layer must both animate and, crucially, stop
+    /// animating when the setting is off.
+    ///
+    /// This guards a specific defect rather than a hypothetical one: "Battle
+    /// animations" shipped as an option that saved, displayed and toggled
+    /// itself while nothing in the game ever read it. A settings row that does
+    /// nothing is worse than no row at all, and only an assertion that the flag
+    /// changes observable output can keep that from silently returning.
+    /// </summary>
+    private static List<string> VerifyBattleFx()
+    {
+        const double frame = 1.0 / 60;
+        var problems = new List<string>();
+
+        var on = new Battle.BattleFx(towardFoe: 1f);
+        on.Bind(20);
+        on.Hit(2.0);
+        on.Step(frame, hp: 10, maxHp: 20, animate: true);
+        if (on.Offset == Vector2.Zero)
+            problems.Add("battle fx: a hit moves nothing with animations on");
+        if (Mathf.IsEqualApprox(on.ShownHp, 10f))
+            problems.Add("battle fx: the meter jumps instead of draining");
+
+        var off = new Battle.BattleFx(towardFoe: 1f);
+        off.Bind(20);
+        off.Hit(2.0);
+        off.Step(frame, hp: 10, maxHp: 20, animate: false);
+        if (off.Offset != Vector2.Zero)
+            problems.Add("battle fx: still moving with animations off");
+        if (!Mathf.IsEqualApprox(off.ShownHp, 10f))
+            problems.Add("battle fx: meter still lags with animations off");
+
+        if (problems.Count == 0)
+            GD.Print("Battle fx: animates, and honours the animations setting");
         return problems;
     }
 
