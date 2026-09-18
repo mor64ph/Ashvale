@@ -1,0 +1,423 @@
+{
+  "_note": "Hand-authored. tools/port_data.js NEVER writes this file — items.json and shops.json are generated from legacy-web and are overwritten on every re-port, so anything new lives here and is merged in GameData.Load(). Ids must not collide with items.json.",
+
+  "items": {
+    "slagorb": {
+      "name": "Slag Orb",
+      "kind": "capture",
+      "bonus": 0.6,
+      "price": 30,
+      "sell": 15,
+      "desc": "Cast from smelter runoff. A weak pull, but cheap by the crate."
+    },
+    "wardenorb": {
+      "name": "Warden Orb",
+      "kind": "capture",
+      "bonus": 3.0,
+      "price": 700,
+      "sell": 350,
+      "desc": "Legion issue. The bond takes hold before the Wyldkin can refuse."
+    },
+    "coriumorb": {
+      "name": "Corium Orb",
+      "kind": "capture",
+      "bonus": 5.0,
+      "price": 2000,
+      "sell": 1000,
+      "desc": "Lined with spent fuel glass. Nothing in the basin pulls harder."
+    },
+
+    "grandsalve": {
+      "name": "Grand Salve",
+      "kind": "heal",
+      "power": 250,
+      "price": 420,
+      "sell": 210,
+      "desc": "Thick, black and foul. Restores 250 HP."
+    },
+    "fullsalve": {
+      "name": "Full Salve",
+      "kind": "heal",
+      "power": 9999,
+      "price": 900,
+      "sell": 450,
+      "desc": "Restores a Wyldkin to full health."
+    },
+    "mendingkit": {
+      "name": "Mending Kit",
+      "kind": "heal",
+      "power": 9999,
+      "cures": ["all"],
+      "price": 1600,
+      "sell": 800,
+      "desc": "A field roll of salves and wraps. Full HP, and every ailment gone."
+    },
+
+    "scaldwrap": {
+      "name": "Scald Wrap",
+      "kind": "cure",
+      "cures": ["burn"],
+      "price": 120,
+      "sell": 60,
+      "desc": "Damp linen packed with lake clay. Draws out a burn."
+    },
+    "siltdraught": {
+      "name": "Silt Draught",
+      "kind": "cure",
+      "cures": ["poison"],
+      "price": 120,
+      "sell": 60,
+      "desc": "Grey and gritty. Binds the poison and carries it out."
+    },
+    "gridsalts": {
+      "name": "Grid Salts",
+      "kind": "cure",
+      "cures": ["paralysis"],
+      "price": 120,
+      "sell": 60,
+      "desc": "Scraped from a dead substation. Unlocks a seized body."
+    },
+    "wakingash": {
+      "name": "Waking Ash",
+      "kind": "cure",
+      "cures": ["sleep"],
+      "price": 120,
+      "sell": 60,
+      "desc": "One pinch under the nose. Nothing sleeps through it."
+    },
+    "purgevial": {
+      "name": "Purge Vial",
+      "kind": "cure",
+      "cures": ["all"],
+      "price": 300,
+      "sell": 150,
+      "desc": "Clears burn, poison, paralysis and sleep alike."
+    },
+
+    "revivebrand": {
+      "name": "Revive Brand",
+      "kind": "revive",
+      "power": 1.0,
+      "price": 900,
+      "sell": 450,
+      "desc": "A lit brand pressed to the ribs. Wakes a fainted Wyldkin at full HP."
+    },
+
+    "recallvial": {
+      "name": "Recall Vial",
+      "kind": "pp",
+      "power": 10,
+      "price": 200,
+      "sell": 100,
+      "desc": "Returns 10 uses to one move a Wyldkin has worn down."
+    },
+    "fullrecall": {
+      "name": "Full Recall",
+      "kind": "pp",
+      "power": 0,
+      "price": 400,
+      "sell": 200,
+      "desc": "Restores one move to its full count of uses."
+    },
+    "weftbrew": {
+      "name": "Weft Brew",
+      "kind": "pp",
+      "power": 0,
+      "allMoves": true,
+      "price": 1200,
+      "sell": 600,
+      "desc": "Brewed in the Weft. Every move comes back to full."
+    },
+
+    "forgetonic": {
+      "name": "Forge Tonic",
+      "kind": "boost",
+      "stat": "atk",
+      "stages": 1,
+      "price": 320,
+      "sell": 160,
+      "desc": "Sharpens a Wyldkin's Attack for the rest of the fight."
+    },
+    "wardtonic": {
+      "name": "Ward Tonic",
+      "kind": "boost",
+      "stat": "def",
+      "stages": 1,
+      "price": 320,
+      "sell": 160,
+      "desc": "Hardens a Wyldkin's Defense for the rest of the fight."
+    },
+    "swifttonic": {
+      "name": "Swift Tonic",
+      "kind": "boost",
+      "stat": "spd",
+      "stages": 1,
+      "price": 320,
+      "sell": 160,
+      "desc": "Quickens a Wyldkin's Speed for the rest of the fight."
+    },
+    "keentonic": {
+      "name": "Keen Tonic",
+      "kind": "boost",
+      "stat": "acc",
+      "stages": 1,
+      "price": 320,
+      "sell": 160,
+      "desc": "Steadies a Wyldkin's aim for the rest of the fight."
+    },
+
+    "ashveil": {
+      "name": "Ash Veil",
+      "kind": "field",
+      "field": "repel",
+      "power": 150,
+      "price": 220,
+      "sell": 110,
+      "desc": "Sour ash on the clothes. Wild Wyldkin keep off for 150 steps."
+    },
+    "blackveil": {
+      "name": "Black Veil",
+      "kind": "field",
+      "field": "repel",
+      "power": 350,
+      "price": 420,
+      "sell": 210,
+      "desc": "The same trick, laid on thick. Keeps the wild off for 350 steps."
+    },
+    "carrionlure": {
+      "name": "Carrion Lure",
+      "kind": "field",
+      "field": "lure",
+      "power": 150,
+      "price": 200,
+      "sell": 100,
+      "desc": "Draws the wild in. Encounters come far more often for 150 steps."
+    },
+    "wayrope": {
+      "name": "Way-Rope",
+      "kind": "field",
+      "field": "escape",
+      "price": 180,
+      "sell": 90,
+      "desc": "A knotted line back to the last settlement you rested in."
+    },
+
+    "ashfilter": {
+      "name": "Ash Filter",
+      "kind": "held",
+      "held": "typeBoost",
+      "heldType": "Ash",
+      "heldValue": 1.2,
+      "price": 800,
+      "sell": 400,
+      "desc": "Held: strengthens the bearer's Ash moves."
+    },
+    "emberplate": {
+      "name": "Ember Plate",
+      "kind": "held",
+      "held": "typeBoost",
+      "heldType": "Ember",
+      "heldValue": 1.2,
+      "price": 800,
+      "sell": 400,
+      "desc": "Held: strengthens the bearer's Ember moves."
+    },
+    "verdantburr": {
+      "name": "Verdant Burr",
+      "kind": "held",
+      "held": "typeBoost",
+      "heldType": "Verdant",
+      "heldValue": 1.2,
+      "price": 800,
+      "sell": 400,
+      "desc": "Held: strengthens the bearer's Verdant moves."
+    },
+    "tideglass": {
+      "name": "Tide Glass",
+      "kind": "held",
+      "held": "typeBoost",
+      "heldType": "Tide",
+      "heldValue": 1.2,
+      "price": 800,
+      "sell": 400,
+      "desc": "Held: strengthens the bearer's Tide moves."
+    },
+    "sparkcoil": {
+      "name": "Spark Coil",
+      "kind": "held",
+      "held": "typeBoost",
+      "heldType": "Spark",
+      "heldValue": 1.2,
+      "price": 800,
+      "sell": 400,
+      "desc": "Held: strengthens the bearer's Spark moves."
+    },
+    "stonecore": {
+      "name": "Stone Core",
+      "kind": "held",
+      "held": "typeBoost",
+      "heldType": "Stone",
+      "heldValue": 1.2,
+      "price": 800,
+      "sell": 400,
+      "desc": "Held: strengthens the bearer's Stone moves."
+    },
+    "galevane": {
+      "name": "Gale Vane",
+      "kind": "held",
+      "held": "typeBoost",
+      "heldType": "Gale",
+      "heldValue": 1.2,
+      "price": 800,
+      "sell": 400,
+      "desc": "Held: strengthens the bearer's Gale moves."
+    },
+    "umbrashroud": {
+      "name": "Umbra Shroud",
+      "kind": "held",
+      "held": "typeBoost",
+      "heldType": "Umbra",
+      "heldValue": 1.2,
+      "price": 800,
+      "sell": 400,
+      "desc": "Held: strengthens the bearer's Umbra moves."
+    },
+    "memoryshard": {
+      "name": "Memory Shard",
+      "kind": "held",
+      "held": "typeBoost",
+      "heldType": "Memory",
+      "heldValue": 1.2,
+      "price": 800,
+      "sell": 400,
+      "desc": "Held: strengthens the bearer's Memory moves."
+    },
+    "rebarbrace": {
+      "name": "Rebar Brace",
+      "kind": "held",
+      "held": "guard",
+      "heldValue": 0.85,
+      "price": 900,
+      "sell": 450,
+      "desc": "Held: the bearer takes less damage from every hit."
+    },
+    "swiftgreave": {
+      "name": "Swift Greave",
+      "kind": "held",
+      "held": "speed",
+      "heldValue": 1.15,
+      "price": 900,
+      "sell": 450,
+      "desc": "Held: the bearer moves faster in a fight."
+    },
+    "honedslag": {
+      "name": "Honed Slag",
+      "kind": "held",
+      "held": "critUp",
+      "heldValue": 0.12,
+      "price": 850,
+      "sell": 425,
+      "desc": "Held: the bearer lands critical hits far more often."
+    },
+    "lastcinder": {
+      "name": "Last Cinder",
+      "kind": "held",
+      "held": "pinchHeal",
+      "heldValue": 0.25,
+      "price": 1100,
+      "sell": 550,
+      "desc": "Held: burns itself out to heal the bearer when badly hurt."
+    },
+    "wardknot": {
+      "name": "Ward Knot",
+      "kind": "held",
+      "held": "ailmentWard",
+      "cures": ["all"],
+      "price": 1000,
+      "sell": 500,
+      "desc": "Held: the bearer cannot be burned, poisoned, paralysed or put to sleep."
+    },
+    "stubbornbone": {
+      "name": "Stubborn Bone",
+      "kind": "held",
+      "held": "endure",
+      "price": 1200,
+      "sell": 600,
+      "desc": "Held: the bearer survives one killing blow on a single HP."
+    },
+    "kinbrand": {
+      "name": "Kin Brand",
+      "kind": "held",
+      "held": "xpBoost",
+      "heldValue": 1.5,
+      "price": 1500,
+      "sell": 750,
+      "desc": "Held: the bearer learns half again as fast from every win."
+    },
+    "tollpurse": {
+      "name": "Toll Purse",
+      "kind": "held",
+      "held": "cinderBoost",
+      "heldValue": 2.0,
+      "price": 1200,
+      "sell": 600,
+      "desc": "Held: doubles the Cinders taken from a beaten Warden."
+    },
+
+    "slagnugget": {
+      "name": "Slag Nugget",
+      "kind": "valuable",
+      "sell": 400,
+      "desc": "A fist of cooled smelter metal. Worth something to the right buyer."
+    },
+    "reedpearl": {
+      "name": "Reed Pearl",
+      "kind": "valuable",
+      "sell": 600,
+      "desc": "Grown in a drowned reed bed. Sells well and does nothing else."
+    },
+    "fusedglass": {
+      "name": "Fused Glass",
+      "kind": "valuable",
+      "sell": 900,
+      "desc": "Basin sand caught by the Cinderfall. Collectors pay for the colour."
+    },
+    "legiontoken": {
+      "name": "Legion Token",
+      "kind": "valuable",
+      "sell": 1300,
+      "desc": "An officer's muster token. The Legion buys its own back, quietly."
+    },
+    "coriumsliver": {
+      "name": "Corium Sliver",
+      "kind": "valuable",
+      "sell": 2600,
+      "desc": "Still warm after all these years. Do not carry it long."
+    }
+  },
+
+  "_stockNote": "tm_bramble and tm_nightfall were ported from legacy-web into items.json but appeared in no shop, quest or NPC give — two of the nine TMs could never be obtained. Stocked here; Boot.VerifyItems is what found it.",
+
+  "stock": {
+    "circle_stone": [
+      "slagorb", "scaldwrap", "siltdraught", "gridsalts", "wakingash",
+      "recallvial", "ashveil", "wayrope", "forgetonic", "stonecore", "wardknot",
+      "tm_nightfall"
+    ],
+    "crossreed": [
+      "slagorb", "scaldwrap", "siltdraught", "wakingash", "recallvial",
+      "carrionlure", "wayrope", "verdantburr", "ashfilter", "lastcinder",
+      "tm_bramble"
+    ],
+    "voltspire": [
+      "grandsalve", "wardenorb", "purgevial", "wardtonic", "swifttonic",
+      "keentonic", "blackveil", "fullrecall", "sparkcoil", "emberplate",
+      "honedslag", "rebarbrace", "stubbornbone"
+    ],
+    "tidereach": [
+      "grandsalve", "fullsalve", "mendingkit", "wardenorb", "coriumorb",
+      "revivebrand", "purgevial", "weftbrew", "tideglass", "galevane",
+      "umbrashroud", "memoryshard", "swiftgreave"
+    ]
+  }
+}

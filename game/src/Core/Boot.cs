@@ -62,6 +62,7 @@ public partial class Boot : Node2D
 
         problems.AddRange(VerifyBattleFx());
         problems.AddRange(VerifySky());
+        problems.AddRange(VerifyItems());
 
         // Same silent-asset trap as the audio: a shader that is not in the
         // export is a null material and an ungraded screen, with no error.
@@ -192,12 +193,109 @@ public partial class Boot : Node2D
     }
 
     /// <summary>
-    /// Every sound the code can ask for must be a resource Godot can load.
+    /// Items must do something, and be gettable.
+    ///
+    /// Both halves guard the defect this project keeps hitting rather than a
+    /// hypothetical one. The nine TMs sat in the shops for the whole legacy
+    /// build with nothing modelling the field they needed, so they cost
+    /// Cinders and did nothing; validation could not see it because every
+    /// reference in the data was perfectly valid. So: each usable kind is
+    /// exercised against a scratch party and must change observable state, and
+    /// every item must have at least one source a player can actually reach.
+    /// </summary>
+    private static List<string> VerifyItems()
+    {
+        var problems = new List<string>();
+        var state = GameState.NewGame();
+        state.AddWyldkin(Battle.Wyldkin.Create("cindermouse", 20));
+        var subject = state.LiveParty[0];
+
+        void Exercise(string id, System.Action setup, System.Func<bool> changed)
+        {
+            if (!GameData.Items.ContainsKey(id)) { problems.Add($"item check: no item '{id}'"); return; }
+            setup();
+            state.GiveItem(id);
+            var outcome = GameData.GetItem(id).Kind == "field"
+                ? ItemUse.UseField(state, id)
+                : ItemUse.UseOn(state, id, subject, 0);
+            if (!outcome.Consumed) problems.Add($"item check: '{id}' refused a case it should accept ({outcome.Message})");
+            else if (!changed()) problems.Add($"item check: '{id}' was consumed and changed nothing");
+        }
+
+        Exercise("grandsalve", () => subject.Hp = 1, () => subject.Hp > 1);
+        Exercise("scaldwrap", () => subject.Ailment = Battle.Ailment.Burn,
+                 () => subject.Ailment == Battle.Ailment.None);
+        Exercise("purgevial", () => subject.Ailment = Battle.Ailment.Sleep,
+                 () => subject.Ailment == Battle.Ailment.None);
+        Exercise("mendingkit", () => { subject.Hp = 1; subject.Ailment = Battle.Ailment.Poison; },
+                 () => subject.Hp == subject.MaxHp && subject.Ailment == Battle.Ailment.None);
+        Exercise("revivebrand", () => subject.Hp = 0, () => subject.Hp == subject.MaxHp);
+        Exercise("recallvial", () => subject.Moves[0].Pp = 0, () => subject.Moves[0].Pp > 0);
+        Exercise("weftbrew", () => subject.Moves.ForEach(m => m.Pp = 0),
+                 () => subject.Moves.TrueForAll(m => m.Pp == m.MaxPp));
+        Exercise("forgetonic", () => subject.StageAtk = 0, () => subject.StageAtk > 0);
+        Exercise("ashveil", () => state.RepelSteps = 0, () => state.RepelSteps > 0);
+        Exercise("carrionlure", () => state.LureSteps = 0, () => state.LureSteps > 0);
+
+        // A repel has to actually suppress encounters, and a lure raise them.
+        state.RepelSteps = 10;
+        state.LureSteps = 0;
+        if (state.EncounterRateScale != 0.0) problems.Add("item check: a repel does not suppress encounters");
+        state.RepelSteps = 0;
+        state.LureSteps = 10;
+        if (state.EncounterRateScale <= 1.0) problems.Add("item check: a lure does not raise the encounter rate");
+        state.LureSteps = 0;
+
+        // Held items must survive a save round trip, or every one of them is
+        // lost the moment the player puts the game down.
+        state.GiveItem("emberplate");
+        if (!state.HoldItem(subject, "emberplate")) problems.Add("item check: a held item cannot be given");
+        state.PrepareForSave();
+        state.Rehydrate();
+        if (state.LiveParty[0].HeldItemId != "emberplate")
+            problems.Add("item check: a held item does not survive save and load");
+        if (state.LiveParty[0].HeldEffect != "typeBoost")
+            problems.Add("item check: a held item's effect is not readable from the Wyldkin");
+
+        // Reachability: something in the game must be able to hand each item over.
+        var sources = new HashSet<string>(GameState.NewGame().Bag.Keys);
+        foreach (var shop in GameData.Shops.Values) sources.UnionWith(shop.Stock);
+        foreach (var q in GameData.Quests.Values)
+            if (q.Reward?.Item is { } reward) sources.Add(reward);
+        foreach (var map in GameData.Maps.Values)
+            foreach (var npc in map.Npcs)
+            {
+                if (npc.Give is not { } give) continue;
+                if (give.ValueKind == System.Text.Json.JsonValueKind.String)
+                    sources.Add(give.GetString()!);
+                else if (give.ValueKind == System.Text.Json.JsonValueKind.Object
+                         && give.TryGetProperty("item", out var itemId)
+                         && itemId.GetString() is { } id)
+                    sources.Add(id);
+            }
+
+        foreach (var id in GameData.Items.Keys)
+            if (!sources.Contains(id))
+                problems.Add($"item '{id}' has no source: no shop, quest, NPC or starting kit gives it");
+
+        if (problems.Count == 0)
+            GD.Print($"Items: {GameData.Items.Count} defined, all obtainable, every kind does something");
+        return problems;
+    }
+
+    /// <summary>
+    /// Every sound the code can ask for must be a resource Godot can load —
+    /// and something must actually ask for it.
     ///
     /// A generated .wav that has never been imported exists happily on disk and
     /// in git while being invisible to ResourceLoader, so the game runs in
     /// silence with nothing failing. That is precisely what happened when the
     /// audio was first generated, and only this check makes it loud.
+    ///
+    /// Loadable was never enough, though: battle.wav and buy.wav were both
+    /// generated, committed and asserted here while no code path played
+    /// either, so fights ran under the field theme and shops were silent. The
+    /// caller scan below closes that gap.
     /// </summary>
     private static List<string> VerifyAudio()
     {
@@ -215,9 +313,47 @@ public partial class Boot : Node2D
         foreach (var name in tracks)
             if (!ResourceLoader.Exists($"res://assets/audio/music/{name}.wav")) missing.Add($"music/{name}");
 
+        missing.AddRange(UncalledAudio(effects, tracks));
+
         if (missing.Count == 0)
-            GD.Print($"Audio: {effects.Length} effects + {tracks.Length} tracks importable");
+            GD.Print($"Audio: {effects.Length} effects + {tracks.Length} tracks importable, all called");
         return missing;
+    }
+
+    /// <summary>
+    /// Any sound whose name appears in no source file under res://src.
+    ///
+    /// A literal scan rather than a call-graph: names are handed to
+    /// AudioEngine through ternaries and locals as often as inline, so
+    /// matching on Play("x") alone would report half the library as dead. The
+    /// cost is that a name which happens to mean something else in the source
+    /// reads as called — "status" is also a move category — so this catches
+    /// an asset nobody named, not every asset nobody plays.
+    ///
+    /// Source is not packed into an exported build, so this is skipped there
+    /// rather than failing --self-check.
+    /// </summary>
+    private static List<string> UncalledAudio(string[] effects, string[] tracks)
+    {
+        if (!DirAccess.DirExistsAbsolute("res://src")) return new List<string>();
+
+        var source = new System.Text.StringBuilder();
+        void Walk(string dir)
+        {
+            foreach (var file in DirAccess.GetFilesAt(dir))
+                if (file.EndsWith(".cs") && file != "Boot.cs")   // this file lists every name
+                    source.Append(FileAccess.GetFileAsString($"{dir}/{file}"));
+            foreach (var sub in DirAccess.GetDirectoriesAt(dir)) Walk($"{dir}/{sub}");
+        }
+        Walk("res://src");
+
+        var text = source.ToString();
+        var uncalled = new List<string>();
+        foreach (var name in effects)
+            if (!text.Contains($"\"{name}\"")) uncalled.Add($"sfx/{name} is never played by anything");
+        foreach (var name in tracks)
+            if (!text.Contains($"\"{name}\"")) uncalled.Add($"music/{name} is never played by anything");
+        return uncalled;
     }
 
     /// <summary>

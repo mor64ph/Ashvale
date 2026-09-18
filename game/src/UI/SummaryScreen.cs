@@ -86,10 +86,17 @@ public sealed partial class SummaryScreen : MenuScreen
             ci.DrawString(font, new Vector2(col + 128, p.Position.Y + 51), tag,
                           HorizontalAlignment.Left, -1, 8, Ui.Bad);
 
-        // --- moves -------------------------------------------------------
-        var moveTop = p.Position.Y + 100;
-        ci.DrawString(font, new Vector2(p.Position.X + 6, moveTop), "MOVES",
+        ci.DrawString(font, new Vector2(col, p.Position.Y + 96), "HELD",
                       HorizontalAlignment.Left, -1, 8, Ui.Dim);
+        ci.DrawString(font, new Vector2(col + 30, p.Position.Y + 96),
+                      Subject.HeldItem?.Name ?? "—", HorizontalAlignment.Left, -1, 8,
+                      Subject.HeldItem is null ? Ui.Dim : Ui.Accent);
+
+        // --- moves -------------------------------------------------------
+        // No "MOVES" header: it sat at the same height as the type chips
+        // under the sprite and the two drew through each other. The four
+        // framed, type-barred rows below need no label.
+        var moveTop = p.Position.Y + 100;
 
         for (var i = 0; i < 4; i++)
         {

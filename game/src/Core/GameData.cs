@@ -47,6 +47,11 @@ public static class GameData
         Maps = Read<Dictionary<string, World.MapData>>("res://data/maps.json");
         TileDefs = Read<Dictionary<string, World.TileDef>>("res://data/tiledefs.json");
 
+        // Hand-authored tables fold in on top of the ported ones, so from
+        // here on Items is not verbatim items.json. Any further merge must
+        // read the current dictionary and add to it, never replace it.
+        MergeSupply(Read<SupplyTable>("res://data/supply.json"));
+
         IsLoaded = true;
 
         var problems = Validate();
@@ -60,6 +65,42 @@ public static class GameData
         GD.Print($"GameData loaded: {Species.Count} species, {Moves.Count} moves, " +
                  $"{Items.Count} items, {Quests.Count} quests, {Shops.Count} shops, " +
                  $"{Types.Chart.Count} attacking types.");
+    }
+
+    /// <summary>
+    /// Folds the hand-authored supply table into the generated item and shop
+    /// tables. tools/port_data.js rewrites items.json and shops.json from
+    /// legacy-web on every run, so everything added since lives in
+    /// supply.json and is merged here instead of being edited into them.
+    ///
+    /// A collision is a hard error rather than a silent overwrite: either copy
+    /// would then be the live one depending on load order.
+    /// </summary>
+    private static void MergeSupply(SupplyTable supply)
+    {
+        var items = new Dictionary<string, ItemDef>(Items);
+        foreach (var (id, def) in supply.Items)
+        {
+            if (items.ContainsKey(id))
+                throw new InvalidOperationException(
+                    $"supply.json redefines item '{id}', which items.json already ports. " +
+                    "Rename it or drop it from one of the two.");
+            items[id] = def;
+        }
+        Items = items;
+
+        foreach (var (shopId, extra) in supply.Stock)
+        {
+            if (!Shops.TryGetValue(shopId, out var shop))
+                throw new InvalidOperationException(
+                    $"supply.json stocks unknown shop '{shopId}'; shops.json defines " +
+                    string.Join(", ", Shops.Keys));
+            foreach (var itemId in extra)
+                if (!shop.Stock.Contains(itemId)) shop.Stock.Add(itemId);
+        }
+
+        GD.Print($"Supply merged: +{supply.Items.Count} items, " +
+                 $"{supply.Stock.Values.Sum(v => v.Count)} extra shop rows.");
     }
 
     private static T Read<T>(string resPath)
@@ -115,18 +156,83 @@ public static class GameData
 
         foreach (var (id, item) in Items)
         {
-            if (item.Kind is not ("heal" or "revive" or "capture" or "tm"))
+            if (!ItemRules.Kinds.Contains(item.Kind))
                 problems.Add($"item '{id}' has unrecognised kind '{item.Kind}'");
 
-            // A TM whose move does not exist is a dead purchase: the shop sells
-            // it, the bag holds it, and using it can only fail.
-            if (item.IsTm)
+            // Anything an item names — a move, a held passive, a field effect,
+            // an ailment — must exist. A dangling reference is a dead purchase:
+            // the shop sells it, the bag holds it, and using it can only fail.
+            // That is exactly how the nine TMs shipped.
+            switch (item.Kind)
             {
-                if (string.IsNullOrEmpty(item.Move))
-                    problems.Add($"TM '{id}' teaches no move");
-                else if (!Moves.ContainsKey(item.Move))
-                    problems.Add($"TM '{id}' teaches unknown move '{item.Move}'");
+                case "tm":
+                    if (string.IsNullOrEmpty(item.Move))
+                        problems.Add($"TM '{id}' teaches no move");
+                    else if (!Moves.ContainsKey(item.Move))
+                        problems.Add($"TM '{id}' teaches unknown move '{item.Move}'");
+                    break;
+
+                case "cure":
+                    if (item.Cures is not { Count: > 0 })
+                        problems.Add($"cure '{id}' cures nothing");
+                    break;
+
+                case "capture":
+                    if (item.Bonus <= 0.0)
+                        problems.Add($"orb '{id}' has no bond bonus");
+                    break;
+
+                case "heal":
+                    if (item.Power <= 0.0)
+                        problems.Add($"heal '{id}' restores no HP");
+                    break;
+
+                case "revive":
+                    if (item.Power is <= 0.0 or > 1.0)
+                        problems.Add($"revive '{id}' restores {item.Power} of max HP, expected 0 < p <= 1");
+                    break;
+
+                case "boost":
+                    if (item.Stat is null || !ItemRules.BoostStats.Contains(item.Stat))
+                        problems.Add($"boost '{id}' raises unknown stat '{item.Stat}'");
+                    if (item.Stages <= 0)
+                        problems.Add($"boost '{id}' raises {item.Stages} stages, so it does nothing");
+                    break;
+
+                case "pp":
+                    if (item.Power < 0)
+                        problems.Add($"pp item '{id}' has negative power");
+                    break;
+
+                case "held":
+                    if (item.Held is null || !ItemRules.HeldEffects.Contains(item.Held))
+                        problems.Add($"held item '{id}' grants unknown effect '{item.Held}'");
+                    else if (item.Held == "typeBoost" && (item.HeldType is null || !Types.Colors.ContainsKey(item.HeldType)))
+                        problems.Add($"held item '{id}' boosts unknown type '{item.HeldType}'");
+                    else if (item.Held == "ailmentWard" && item.Cures is not { Count: > 0 })
+                        problems.Add($"held item '{id}' wards against nothing");
+                    break;
+
+                case "field":
+                    if (item.Field is null || !ItemRules.FieldEffects.Contains(item.Field))
+                        problems.Add($"field item '{id}' has unknown effect '{item.Field}'");
+                    else if (item.Field is "repel" or "lure" && item.Power <= 0)
+                        problems.Add($"field item '{id}' lasts {item.Power} steps");
+                    break;
+
+                case "valuable":
+                    if (item.Sell <= 0)
+                        problems.Add($"valuable '{id}' has no sell price, so it is only dead weight");
+                    break;
             }
+
+            foreach (var name in item.Cures ?? new List<string>())
+                if (!ItemRules.AilmentNames.Contains(name))
+                    problems.Add($"item '{id}' names unknown condition '{name}'");
+
+            // Sell >= buy is a Cinder printer: buy, sell, repeat.
+            if (item.Sell > 0 && item.Price > 0 && item.Sell >= item.Price)
+                problems.Add($"item '{id}' sells for {item.Sell} but costs {item.Price} — infinite Cinders");
         }
 
         foreach (var (id, shop) in Shops)

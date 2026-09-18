@@ -187,9 +187,22 @@ public partial class ShotHarness : Node
         if (party.Count > 3) party[3].Hp = 0;
         if (party.Count > 0) party[0].Moves.ForEach(m => m.Pp = m.MaxPp / 2);
 
-        state.GiveItem("greatersalve", 2);
-        state.GiveItem("reviveember", 1);
-        state.GiveItem("tm_thunder", 1);
+        // Something in every pocket, or the bag screenshot only ever proves
+        // the one tab that happens to be open.
+        foreach (var (itemId, count) in new[]
+                 {
+                     ("greatersalve", 2), ("reviveember", 1), ("purgevial", 3), ("recallvial", 2),
+                     ("mendingkit", 1), ("fullsalve", 1), ("grandsalve", 4), ("revivebrand", 1),
+                     ("siltdraught", 2), ("gridsalts", 1), ("wakingash", 2), ("weftbrew", 1),
+                     ("fullrecall", 1), ("scaldwrap", 3),
+                     ("strongorb", 7), ("wardenorb", 2), ("forgetonic", 2),
+                     ("keentonic", 1), ("emberplate", 1), ("swiftgreave", 1), ("ashveil", 3),
+                     ("wayrope", 1), ("tm_thunder", 1), ("slagnugget", 2), ("coriumsliver", 1),
+                 })
+            state.GiveItem(itemId, count);
+
+        state.GiveItem("rebarbrace");
+        state.HoldItem(state.LiveParty[0], "rebarbrace");
         state.Cinders = 1450;
         state.PlaytimeSeconds = 4 * 3600 + 22 * 60;
         SetSky(state, hour, weather);

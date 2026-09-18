@@ -23,7 +23,19 @@ public sealed partial class PartyScreen : MenuScreen
     /// <summary>Shown above the list in picker mode, e.g. "Use Salve on which?"</summary>
     public string? Prompt { get; init; }
 
-    private static readonly string[] Actions = { "Summary", "Move", "To reserve", "Cancel" };
+    /// <summary>
+    /// Built per member: the held-item row is "Take" or "Give" depending on
+    /// whether they are already carrying something.
+    /// </summary>
+    private string[] Actions
+    {
+        get
+        {
+            var index = Math.Clamp(_memberCursor, 0, Math.Max(0, State.LiveParty.Count - 1));
+            var holding = State.LiveParty.Count > 0 && State.LiveParty[index].HeldItemId is not null;
+            return new[] { "Summary", holding ? "Take item" : "Give item", "Move", "To reserve", "Cancel" };
+        }
+    }
 
     private bool _inActions;
     private int _swapFrom = -1;
@@ -97,6 +109,20 @@ public sealed partial class PartyScreen : MenuScreen
             case "Move":
                 _swapFrom = index;
                 break;
+            case "Give item":
+                OpenChild(new BagScreen
+                {
+                    State = State,
+                    LockPocket = Pocket.Gear,
+                    OnPickItem = itemId => Hold(index, itemId),
+                });
+                break;
+            case "Take item":
+                var carried = State.LiveParty[index].HeldItem?.Name;
+                _notice = State.TakeHeldItem(State.LiveParty[index])
+                    ? $"Took the {carried} back."
+                    : "It is not holding anything.";
+                break;
             case "To reserve":
                 // Refused rather than silently ignored: a player who empties
                 // the party cannot battle and cannot get anything back.
@@ -104,6 +130,19 @@ public sealed partial class PartyScreen : MenuScreen
                     _notice = "Your last Wyldkin has to stay with you.";
                 break;
         }
+        Refresh();
+    }
+
+    private void Hold(int index, string itemId)
+    {
+        if (index < 0 || index >= State.LiveParty.Count) return;
+        var target = State.LiveParty[index];
+        var displaced = target.HeldItem?.Name;
+        _notice = !State.HoldItem(target, itemId)
+            ? "That cannot be held."
+            : displaced is null
+                ? $"{target.DisplayName} is holding {GameData.GetItem(itemId).Name}."
+                : $"{target.DisplayName} swapped {displaced} for {GameData.GetItem(itemId).Name}.";
         Refresh();
     }
 
@@ -170,6 +209,10 @@ public sealed partial class PartyScreen : MenuScreen
             if (Ui.AilmentTag(w.Ailment) is { Length: > 0 } tag)
                 ci.DrawString(font, new Vector2(x + 52, y + 21), tag,
                               HorizontalAlignment.Left, -1, 8, Ui.Bad);
+
+            if (w.HeldItem is { } held)
+                ci.DrawString(font, new Vector2(x + 90, y + 21), "· " + held.Name,
+                              HorizontalAlignment.Left, -1, 7, Ui.Accent);
 
             var frac = w.MaxHp > 0 ? w.Hp / (double)w.MaxHp : 0.0;
             var barX = row.End.X - 96;

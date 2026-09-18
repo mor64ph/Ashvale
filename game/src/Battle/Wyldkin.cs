@@ -41,6 +41,9 @@ public sealed class Wyldkin
     public List<MoveSlot> Moves { get; } = new();
     public Ailment Ailment { get; set; } = Ailment.None;
 
+    /// <summary>The one item this Wyldkin carries, or null. Never consumed by healing.</summary>
+    public string? HeldItemId { get; set; }
+
     /// <summary>Sleep counter in turns; 0 when awake.</summary>
     public int SleepTurns { get; set; }
 
@@ -50,6 +53,13 @@ public sealed class Wyldkin
     public Species Species => GameData.GetSpecies(SpeciesId);
     public string DisplayName => Nickname ?? Species.Name;
     public bool IsFainted => Hp <= 0;
+
+    /// <summary>The held item's definition, or null when it holds nothing.</summary>
+    public ItemDef? HeldItem =>
+        HeldItemId is { } id && GameData.Items.TryGetValue(id, out var def) ? def : null;
+
+    /// <summary>The passive a held item grants, e.g. "typeBoost". Null when none.</summary>
+    public string? HeldEffect => HeldItem?.Held;
 
     // ---- formulas (legacy-verbatim) -------------------------------------
 
@@ -159,8 +169,9 @@ public sealed class Wyldkin
     /// from Create() so the normal construction path cannot be handed an
     /// inconsistent HP/XP pair by accident.
     /// </summary>
-    public void RestoreProgress(int xp, int hp, Ailment ailment, string? nickname)
+    public void RestoreProgress(int xp, int hp, Ailment ailment, string? nickname, string? heldItemId = null)
     {
+        HeldItemId = heldItemId;
         Xp = Math.Max(xp, XpForLevel(Level));
         RecalcStats();
         Hp = Math.Clamp(hp, 0, MaxHp);

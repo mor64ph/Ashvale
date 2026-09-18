@@ -190,6 +190,67 @@ const MAP_FIXUPS = [
   },
 ];
 
+/* Salvage caches — the world half of the item tables.
+ *
+ * game/data/supply.json adds a Gear pocket (held items) and a Salvage pocket
+ * (valuables that exist to be sold). Shops carry most of the gear, but the
+ * premium pieces and every valuable need somewhere in the world to come from,
+ * or they are authored content no player can reach — the defect this project
+ * keeps hitting. Placed here rather than in supply.json because map data is
+ * this porter's output and nothing else may write it.
+ *
+ * Each cache is a plain `object` NPC on the existing one-shot `give`
+ * mechanism, so no C# is needed to make it work. Coordinates were chosen so
+ * that occupying the cell disconnects nothing; the tile assertion turns a
+ * stale coordinate into a failed port rather than a crate inside a wall.
+ */
+const SALVAGE = [
+  { map: 'quarry_pass', x: 16, y: 12, tile: ',', sprite: 'crate', item: 'slagnugget',
+    flag: 'salvage_quarry', text: 'A split crate wedged under the crusher housing.' },
+  { map: 'ashen_reach', x: 16, y: 12, tile: ',', sprite: 'sack', item: 'fusedglass',
+    flag: 'salvage_waste', text: 'A sack half-buried in drift ash, still knotted shut.' },
+  { map: 'fenway', x: 16, y: 11, tile: ',', sprite: 'crate', item: 'reedpearl',
+    flag: 'salvage_fen', text: 'A creel left in the reeds. The line rotted through years ago.' },
+  { map: 'salt_road', x: 16, y: 8, tile: 's', sprite: 'crate', item: 'legiontoken',
+    flag: 'salvage_saltroad', text: 'A Legion supply crate, stencil worn to nothing.' },
+  { map: 'corium_ridge', x: 18, y: 2, tile: 'r', sprite: 'sack', item: 'coriumsliver',
+    flag: 'salvage_ridge', text: 'A lead-lined pouch. Whoever dropped it did not come back.' },
+  { map: 'hollow_path', x: 16, y: 12, tile: ',', sprite: 'crate', item: 'kinbrand',
+    flag: 'salvage_hollow', text: 'A warden’s kit, packed and never collected.' },
+  { map: 'cael_vault', x: 11, y: 1, tile: 'v', sprite: 'crate', item: 'tollpurse',
+    flag: 'salvage_vault', text: 'A strongbox in the annexe, its lock long since seized open.' },
+];
+
+for (const cache of SALVAGE) {
+  MAP_FIXUPS.push({
+    map: cache.map,
+    why: `places the ${cache.item} salvage cache; without it the item exists and cannot be got`,
+    apply(map) {
+      const row = map.tiles[cache.y];
+      if (!row || row[cache.x] !== cache.tile) {
+        throw new Error(`${cache.map} (${cache.x},${cache.y}) is '${row ? row[cache.x] : 'off-map'}', ` +
+                        `expected '${cache.tile}' — salvage placement is stale`);
+      }
+      map.npcs = map.npcs || [];
+      if (map.npcs.some((n) => n.x === cache.x && n.y === cache.y)) {
+        throw new Error(`${cache.map} already has an npc at (${cache.x},${cache.y})`);
+      }
+      map.npcs.push({
+        id: cache.flag,
+        x: cache.x,
+        y: cache.y,
+        kind: 'object',
+        sprite: cache.sprite,
+        once: cache.flag,
+        give: { item: cache.item, count: 1 },
+        text: cache.text,
+        emptyText: 'Picked clean.',
+      });
+      return `placed a salvage cache of ${cache.item} at (${cache.x},${cache.y})`;
+    },
+  });
+}
+
 /* trigger.run and map.onEnter are live functions in the legacy data, so
  * JSON.stringify drops them silently — which is why they never showed up when
  * the PORTED maps.json was inspected. They all do the same thing: dispatch to a

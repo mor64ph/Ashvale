@@ -1407,6 +1407,20 @@
         },
         "text": "A dead Warden's pack. One last Strong Orb inside. Take it — carry them a little further.",
         "emptyText": "The pack is empty now."
+      },
+      {
+        "id": "salvage_ridge",
+        "x": 18,
+        "y": 2,
+        "kind": "object",
+        "sprite": "sack",
+        "once": "salvage_ridge",
+        "give": {
+          "item": "coriumsliver",
+          "count": 1
+        },
+        "text": "A lead-lined pouch. Whoever dropped it did not come back.",
+        "emptyText": "Picked clean."
       }
     ],
     "warps": [
@@ -1585,6 +1599,20 @@
         },
         "text": "A supply drum wedged under a lean of rebar.",
         "emptyText": "Emptied already."
+      },
+      {
+        "id": "salvage_waste",
+        "x": 16,
+        "y": 12,
+        "kind": "object",
+        "sprite": "sack",
+        "once": "salvage_waste",
+        "give": {
+          "item": "fusedglass",
+          "count": 1
+        },
+        "text": "A sack half-buried in drift ash, still knotted shut.",
+        "emptyText": "Picked clean."
       }
     ],
     "signs": [
@@ -1963,6 +1991,20 @@
         },
         "text": "A pay-tin dropped in the scree, still sealed.",
         "emptyText": "Just gravel now."
+      },
+      {
+        "id": "salvage_quarry",
+        "x": 16,
+        "y": 12,
+        "kind": "object",
+        "sprite": "crate",
+        "once": "salvage_quarry",
+        "give": {
+          "item": "slagnugget",
+          "count": 1
+        },
+        "text": "A split crate wedged under the crusher housing.",
+        "emptyText": "Picked clean."
       }
     ],
     "signs": [
@@ -2487,6 +2529,20 @@
         },
         "text": "A pilgrim's offering left in a hollow, never collected.",
         "emptyText": "Only the hollow remains."
+      },
+      {
+        "id": "salvage_hollow",
+        "x": 16,
+        "y": 12,
+        "kind": "object",
+        "sprite": "crate",
+        "once": "salvage_hollow",
+        "give": {
+          "item": "kinbrand",
+          "count": 1
+        },
+        "text": "A warden’s kit, packed and never collected.",
+        "emptyText": "Picked clean."
       }
     ],
     "signs": [
@@ -2827,6 +2883,20 @@
         },
         "text": "A crab-trap snagged something better than crabs.",
         "emptyText": "Empty and dripping."
+      },
+      {
+        "id": "salvage_fen",
+        "x": 16,
+        "y": 11,
+        "kind": "object",
+        "sprite": "crate",
+        "once": "salvage_fen",
+        "give": {
+          "item": "reedpearl",
+          "count": 1
+        },
+        "text": "A creel left in the reeds. The line rotted through years ago.",
+        "emptyText": "Picked clean."
       }
     ],
     "signs": [
@@ -3157,6 +3227,20 @@
         },
         "text": "A crate washed up and wedged in the dunes.",
         "emptyText": "Just wet sand inside now."
+      },
+      {
+        "id": "salvage_saltroad",
+        "x": 16,
+        "y": 8,
+        "kind": "object",
+        "sprite": "crate",
+        "once": "salvage_saltroad",
+        "give": {
+          "item": "legiontoken",
+          "count": 1
+        },
+        "text": "A Legion supply crate, stencil worn to nothing.",
+        "emptyText": "Picked clean."
       }
     ],
     "warps": [
@@ -3789,6 +3873,20 @@
         },
         "text": "A last researcher's kit, left facing the door as if they meant to come back.",
         "emptyText": "The kit is empty now."
+      },
+      {
+        "id": "salvage_vault",
+        "x": 11,
+        "y": 1,
+        "kind": "object",
+        "sprite": "crate",
+        "once": "salvage_vault",
+        "give": {
+          "item": "tollpurse",
+          "count": 1
+        },
+        "text": "A strongbox in the annexe, its lock long since seized open.",
+        "emptyText": "Picked clean."
       }
     ],
     "warps": [

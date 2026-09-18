@@ -168,6 +168,18 @@ public partial class WorldScene : Node2D
         if (_map.OnEnter is { } beat) _story.Run(beat, firstVisit);
     }
 
+    /// <summary>
+    /// Puts the player where the game state now says they are. An escape item
+    /// rewrites the saved position from inside the bag; without this the world
+    /// keeps drawing them where they were and the change is invisible until a
+    /// reload.
+    /// </summary>
+    public void TravelToSavedPosition()
+    {
+        Core.AudioEngine.Play("warp");
+        LoadMap(State.MapId, State.X, State.Y, State.Facing);
+    }
+
     private void SyncStateToPosition()
     {
         State.MapId = _mapId;
@@ -324,7 +336,7 @@ public partial class WorldScene : Node2D
 
         if (@event.IsActionPressed("menu"))
         {
-            OpenMenu(new UI.MenuScene { State = State });
+            OpenMenu(new UI.MenuScene { State = State, OnTravel = TravelToSavedPosition });
             GetViewport().SetInputAsHandled();
             return;
         }
@@ -455,6 +467,9 @@ public partial class WorldScene : Node2D
                 return;
 
             case "heal":
+                // Talking to a healer is what makes somewhere a haven, whether
+                // or not the party needed the rest.
+                State.SetHaven(_mapId, _playerCell.X, _playerCell.Y);
                 var hurt = State.LiveParty.Any(w => w.Hp < w.MaxHp || w.IsFainted
                                                     || w.Ailment != Ailment.None);
                 if (!hurt)
@@ -588,6 +603,7 @@ public partial class WorldScene : Node2D
     private void OnEnterCell()
     {
         SyncStateToPosition();
+        State.StepFieldEffects();
         UpdateHud();
         if (_encounterCooldown > 0) _encounterCooldown--;
 
@@ -628,7 +644,11 @@ public partial class WorldScene : Node2D
         if (table.RequireFlag is { } required && !State.Flag(required)) return;
         if (State.LiveParty.Count == 0) return;   // nothing to fight with
 
-        if (_rng.NextDouble() >= table.Rate) return;
+        // Repels zero this out, lures raise it; both burn down per step in
+        // OnEnterCell. Read here rather than short-circuiting above so a lure
+        // still respects a map with no encounter table.
+        var rate = Math.Clamp(table.Rate * State.EncounterRateScale, 0.0, 1.0);
+        if (rate <= 0.0 || _rng.NextDouble() >= rate) return;
 
         var entry = PickWeighted(table.Table);
         if (entry is null) return;
