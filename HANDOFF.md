@@ -107,6 +107,7 @@ python -m tools.audio.build     # regenerate all procedural audio
 | Battle music | wild / trainer themes, victory fanfare that hands the field theme back |
 | World art | 28 animated tile kinds, 8 prop sprites, per-NPC character art, Y-sorted actors, walk cycle — all ported from legacy-web |
 | Lighting | `ambience.gdshader` post-process (per-map ambient wash, vignette, ash) plus an additive light pass for lamps, embers and machinery |
+| Creature emissive | 43 of 100 species carry a generated glow map, drawn additively in battle and over overworld set-pieces |
 | Settings | volume, text speed, battle anims, difficulty, key rebinds → `user://settings.json` |
 | Creature art | all 100 species authored and validated |
 | Review tooling | `--shot-menu <screen|battle>` and `--map=<id>` render any screen or map to a PNG |
@@ -208,13 +209,27 @@ These all fail **silently**, which is why `tools/godot.sh` exists:
 11. **Tune additive light for the dense case.** Lights are rarely placed
    alone — the prologue lays 22 lamps in a path — and additive blending
    compounds, so a glow that looks right on one tile becomes white paste in
-   a row. Every light value in `TileArt.Emissive` is set for the cluster.
+   a row. Every light value in `TileArt.Emissive` is set for the cluster, and
+   the creature glow budgets its strength against how much of the body is lit
+   for the same reason.
+12. **Blend mode is per CanvasItem, not per draw call.** Anything additive has
+   to go on its own node — `Ui.GlowLayer` — and cannot simply be drawn into
+   the layer that drew the sprite. That is why `BattleScene` records where it
+   put each combatant instead of drawing their glow in place.
 
 ### Assets and data that exist and are never used
 
 The recurring defect in this project is not broken code — it is **working code
 nobody calls, and authored data nobody reads.** Every check so far proves a
-thing *can* load, never that anything loads it. Four instances so far:
+thing *can* load, never that anything loads it. Six instances so far:
+
+- **The creature emissive masks.** 43 `<id>_emissive.png` files were
+  generated, committed with their `.import` sidecars and perfectly loadable
+  for as long as `grep -rn emissive game/src/` matched nothing at all. The
+  status table in this file called them "not started", because from inside the
+  game they were indistinguishable from absent. Now read by
+  `Ui.DrawCreatureGlow`, and `Boot.VerifyCreatureGlow` counts real draws from
+  a real battle and a real map rather than asserting the textures load.
 
 - `npc.talk` on 29 NPCs, dropped by `JSON.stringify` (below) — the worst one.
 - **`MapData.Ambient`**: 31 of 32 maps carry a distinct authored ambient
@@ -267,10 +282,6 @@ Roughly in order of value per unit effort:
   work; what is missing is written content. Maps and NPCs are plain JSON in
   `game/data/`, so this is authoring, not engineering. Note the PRD puts Act 2
   deliberately out of scope — check before starting.
-- **Emissive masks on creatures.** The post-process pass exists now, but the
-  *per-sprite* half of the lighting argument does not: a fire creature has no
-  glowing region. This needs an emissive map per species, so it is an art
-  pipeline job, not a shader job.
 - **More music.** Six tracks now, but map themes are still just
   wilderness-vs-settlement. A third category would need something in the map
   data to key off — there is no cave/interior flag today, and a hand-kept list

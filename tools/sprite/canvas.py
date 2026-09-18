@@ -278,6 +278,52 @@ def shade(sprite: Sprite, palette, light=(-0.55, -0.8)) -> tuple[np.ndarray, np.
     return rgba, emissive_mask
 
 
+#: The share of a body that may burn at full strength. Above it every lit
+#: pixel is dimmed so the total stays roughly the same.
+BUDGET = 0.20
+
+
+def emissive_map(core: np.ndarray, sil: np.ndarray, palette, gain: float) -> np.ndarray:
+    """Grade the binary hot-pixel mask into the RGBA glow map the game draws.
+
+    The map carries its own bloom: alpha is the diffused lit field, so it
+    peaks in the middle of a lit region and falls away through its edge and
+    out past the silhouette. Rendering is then one additive blit, and nothing
+    in the engine has to be told each species' glow colour or halo size.
+
+    Diffusing rather than flood-filling is what keeps a wide lit panel from
+    becoming one flat white slab: a hairline crack and a molten core both
+    peak, but only the core has a middle to be brighter than its own rim.
+
+    Strength is budgeted across the whole body rather than set per pixel. A
+    creature that is half light clips to white otherwise — the same lesson the
+    tile lights learned, where a glow tuned on one lamp turned a row of them
+    into paste.
+    """
+    res = core.shape[0]
+    lit = core.astype(np.float32)
+    rgba = np.zeros((res, res, 4), dtype=np.uint8)
+    if gain <= 0 or not lit.any():
+        return rgba
+
+    coverage = lit.sum() / max(sil.sum(), 1)
+    strength = gain * min(1.0, BUDGET / coverage)
+
+    field = lit
+    for _ in range(max(2, round(res / 10))):
+        p = np.pad(field, 1)
+        field = (p[1:-1, 1:-1] * 4 + p[:-2, 1:-1] + p[2:, 1:-1]
+                 + p[1:-1, :-2] + p[1:-1, 2:]) / 8.0
+    alpha = field / field.max() * strength
+
+    # The accent, not the `hot` slot the lit pixels are already painted in:
+    # hot is accent already mixed halfway to white, so adding it back over
+    # itself goes straight to flat white and throws the type colour away.
+    rgba[:, :, 0:3] = _hex(palette.accent)
+    rgba[:, :, 3] = np.round(np.clip(alpha, 0.0, 1.0) * 255).astype(np.uint8)
+    return rgba
+
+
 def _hex(h: str):
     h = h.lstrip("#")
     return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16))

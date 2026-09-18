@@ -39,9 +39,13 @@ public partial class BattleScene : Node2D
     private Phase _afterMessage = Phase.Menu;
     private int _menuIndex, _moveIndex, _listIndex;
 
-    private Node2D _stage = null!;
+    private Node2D _stage = null!, _glow = null!;
     private CanvasLayer _ui = null!;
     private Label _log = null!, _options = null!, _playerInfo = null!, _foeInfo = null!;
+
+    /// <summary>Where DrawStage put each combatant this frame, so the glow
+    /// pass can follow them without knowing how many there are.</summary>
+    private readonly List<(string Species, Vector2 At)> _lit = new();
 
     // The player stands left of the foe, so it lunges right and enters from
     // the left; the foe is the mirror of that.
@@ -73,6 +77,11 @@ public partial class BattleScene : Node2D
         _stage = new Node2D { Name = "Stage" };
         AddChild(_stage);
         _stage.Draw += DrawStage;
+
+        _glow = Ui.GlowLayer("Glow", zIndex: 1);
+        AddChild(_glow);
+        _glow.Draw += DrawGlow;
+
         BuildUi();
 
         _playerFx.Bind(_active.Hp);
@@ -118,7 +127,7 @@ public partial class BattleScene : Node2D
 
         // Only redraw while something is actually moving. A battle sits at the
         // menu most of the time, and a static screen should cost nothing.
-        if (!_playerFx.Settled || !_foeFx.Settled) _stage.QueueRedraw();
+        if (!_playerFx.Settled || !_foeFx.Settled) { _stage.QueueRedraw(); _glow.QueueRedraw(); }
     }
 
     private BattleFx FxFor(Wyldkin w) => ReferenceEquals(w, _active) ? _playerFx : _foeFx;
@@ -496,6 +505,7 @@ public partial class BattleScene : Node2D
         };
 
         _stage.QueueRedraw();
+        _glow.QueueRedraw();
     }
 
     // The blank middle line reserves the row that DrawHpBar draws into. The bar
@@ -548,6 +558,8 @@ public partial class BattleScene : Node2D
     /// block for any creature whose art has not been rendered.</summary>
     private void DrawStage()
     {
+        _lit.Clear();
+
         // Panels first, so a sprite that strays over one is drawn on top of it
         // rather than being clipped behind it.
         Ui.DrawPanel(_stage, InfoPanel(_foeInfo));
@@ -573,10 +585,16 @@ public partial class BattleScene : Node2D
         Ui.DrawBar(_stage, new Rect2(at, BarSize), fraction, Ui.HpColour(fraction));
     }
 
+    private void DrawGlow()
+    {
+        foreach (var (species, at) in _lit) Ui.DrawCreatureGlow(_glow, species, at);
+    }
+
     private void DrawCombatant(Wyldkin w, Vector2 centre, float faceX, BattleFx fx)
     {
         centre += fx.Offset;
         var tint = fx.Modulate;
+        _lit.Add((w.SpeciesId, centre));
 
         var path = $"res://assets/creatures/{w.SpeciesId}.png";
         if (ResourceLoader.Exists(path))

@@ -72,6 +72,61 @@ MATERIALS = {
     "husk": (0.28, 0.85, 0.50, 0.55),
 }
 
+# How brightly a surface shows light from within (design/00 section 6, the
+# "surface behaviour" column). Burn-line slag and banked coal are defined by
+# cracks lit from inside; rebar, bone and silt are not lit by anything.
+MATERIAL_GLOW = {
+    "slag": 1.00,
+    "coal": 0.95,
+    "copper": 0.92,
+    "ceramic": 0.88,
+    "ash": 0.72,
+    "glass": 0.72,
+    "quartz": 0.62,
+    "membrane": 0.55,
+    "shale": 0.55,
+    "water": 0.52,
+    "soot": 0.45,
+    "frond": 0.42,
+    "root": 0.40,
+    "silt": 0.40,
+    "husk": 0.38,
+    "rebar": 0.35,
+    "bone": 0.30,
+}
+
+# What kind of light the type emits (design/00 section 8). Ember and Spark own
+# light; Verdant and Stone are lit by something else happening to them.
+TYPE_GLOW = {
+    "Ember": 1.00,
+    "Spark": 1.00,
+    "Ash": 0.72,
+    "Memory": 0.68,
+    "Umbra": 0.58,
+    "Tide": 0.50,
+    "Verdant": 0.45,
+    "Stone": 0.42,
+    "Gale": 0.42,
+}
+
+# design/00 section 7.1 — a stage-3 design must use at least two of the
+# renderer features, of which this is one, so finals commit to theirs.
+STAGE_GLOW = {1: 0.85, 2: 1.00, 3: 1.15}
+
+
+def emissive_gain(types: list[str], material: str, stage: int) -> float:
+    """How strongly this species' lit pixels burn, in 0..1.
+
+    Material and type are multiplied rather than maxed: a surface that shows
+    internal light and a type that produces it are two separate conditions,
+    and a creature needs both to glow properly. It is why Corium — Ash typing
+    on slag — is luminous while a Gale membrane is a rumour of light.
+    """
+    return (MATERIAL_GLOW[material]
+            * TYPE_GLOW[types[0]]
+            * STAGE_GLOW.get(stage, 1.0))
+
+
 # design/00 section 5 — eye taxonomy. Value is (colour, emissive).
 EYE_TYPES = {
     "slit": ("#ffd27a", False),
@@ -114,6 +169,7 @@ class Palette:
     eye: str | None
     eye_emissive: bool
     roughness: float
+    material: str
 
     def as_list(self) -> list[str]:
         """Ordered slots, for indexed-colour output and palette-cycle ranges."""
@@ -155,4 +211,5 @@ def build(types: list[str], material: str, eye: str = "slit") -> Palette:
         eye=eye_hex,
         eye_emissive=eye_emis,
         roughness=rough,
+        material=material,
     )

@@ -157,6 +157,53 @@ def check_eye_distribution(eyes: dict[str, str]) -> list[Finding]:
     return findings
 
 
+#: A roster where nearly everything glows carries no information, which is the
+#: same as no emissive pass at all.
+GLOW_SHARE_MAX = 0.60
+
+#: Species must not all come out at one brightness either — the spread between
+#: the dimmest and brightest lit species is what makes the channel mean
+#: something. Measured as dimmest / brightest.
+GLOW_FLAT_MAX = 0.55
+
+
+def peak_glow(emissive: np.ndarray) -> float:
+    """The strongest alpha in an emissive map, in 0..1."""
+    return float(emissive[:, :, 3].max()) / 255.0
+
+
+def check_emissive_spread(glow: dict[str, np.ndarray]) -> list[Finding]:
+    """design/00 section 7.1 — emissive is a property some creatures have.
+
+    A mask on everything, or one brightness for everyone, would light the
+    roster without saying anything about it.
+    """
+    if len(glow) < EYE_DIST_MIN_ROSTER:
+        return []
+
+    peaks = {sid: peak_glow(e) for sid, e in glow.items()}
+    lit = [p for p in peaks.values() if p > 0]
+    if not lit:
+        return [Finding("error", "emissive-spread", "no species carries an emissive map")]
+
+    findings = []
+    share = len(lit) / len(peaks)
+    if share > GLOW_SHARE_MAX:
+        findings.append(Finding(
+            "error", "emissive-spread",
+            f"{share:.0%} of the roster glows ({len(lit)}/{len(peaks)}); "
+            f"lighting everything is the same as lighting nothing",
+        ))
+    flat = min(lit) / max(lit)
+    if flat > GLOW_FLAT_MAX:
+        findings.append(Finding(
+            "error", "emissive-spread",
+            f"dimmest lit species is {flat:.0%} as bright as the brightest; "
+            f"type and material are supposed to separate them",
+        ))
+    return findings
+
+
 def report(findings: list[Finding]) -> int:
     """Print findings; return the number of errors."""
     errors = [f for f in findings if f.severity == "error"]
