@@ -1,0 +1,11 @@
+[gd_scene load_steps=3 format=3 uid="uid://c0ashvaleworld"]
+
+[ext_resource type="Script" path="res://src/World/WorldScene.cs" id="1_world"]
+[ext_resource type="Script" path="res://src/UI/TouchControls.cs" id="2_touch"]
+
+[node name="World" type="Node2D"]
+script = ExtResource("1_world")
+StartMapId = "emberreach"
+
+[node name="TouchControls" type="CanvasLayer" parent="."]
+script = ExtResource("2_touch")

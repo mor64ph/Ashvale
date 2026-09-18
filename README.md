@@ -20,11 +20,14 @@ ashvale/
 |---|---|
 | Legacy web build (Act 1, playable end to end) | **complete** — see [legacy-web/README.md](legacy-web/README.md) |
 | Creature design direction, all 100 species | **complete** — [design/](design/) |
-| Data port to JSON | **complete** — 100 species, 34 moves, 14 items, 13 quests |
+| Data port to JSON | **complete** — all 11 legacy tables, coverage-guarded |
 | Godot project + C# data layer | **complete** — boots, loads, validates |
-| Creature art at 32/64/128px | not started |
-| Battle / world / UI systems in C# | not started |
-| Mobile on-screen controls | not started |
+| Battle formulas in C# | **complete** — pinned to legacy by a 100-case fixture |
+| Overworld: movement, collision, warps, encounters | **complete** — playable |
+| Mobile on-screen controls | **complete** — d-pad + buttons, auto-hiding |
+| Sprite pipeline + rule validators | **complete** — [design/04](design/04-ART-PIPELINE.md) |
+| Creature art | **3 of 100** authored; see the limitation note in design/04 |
+| Battle scene / UI / save system | not started |
 
 ---
 
@@ -58,11 +61,32 @@ winget install Microsoft.DotNet.SDK.8      # or the dot.net install script
 Then:
 
 ```bash
-tools/godot.sh                # run the game
-tools/godot.sh --headless     # smoke test: loads data, validates, exits
-tools/godot.sh --editor       # open the Godot editor
-node tools/port_data.js       # re-port legacy data into game/data/*.json
+tools/godot.sh                     # run the game
+tools/godot.sh --headless          # smoke test: loads, validates, cross-checks, exits
+tools/godot.sh --editor            # open the Godot editor
+tools/godot.sh --preview-touch     # render the touch-control layout to a PNG
+
+node tools/port_data.js            # re-port legacy data into game/data/*.json
+node tools/crossvalidate.js        # regenerate the battle-formula fixture
+python -m tools.sprite.build       # render creature sprites + enforce art rules
 ```
+
+### What the smoke test actually checks
+
+It is not just "does it start". In ~7s it verifies:
+
+- all 11 data tables load and cross-reference (unknown types, unknown learnset
+  moves, dangling evolution links, bad sprite resolutions, unresolvable quests)
+- every map's tile characters exist, spawns are not inside walls, and warps land
+  on walkable tiles
+- **flood-fill reachability** — that warps, NPCs and encounter tiles can
+  actually be walked to from the spawn
+- the battle formulas still match the legacy JS exactly, over 100 cases
+- all 8 input actions are registered
+
+That reachability check found a real bug in the shipped legacy build: **Maren's
+Forge was unenterable.** Its only entrance warp sat on a solid wall tile one
+square left of the actual door. Corrected in `tools/port_data.js`.
 
 ### Environment traps
 

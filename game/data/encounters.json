@@ -1,0 +1,182 @@
+{
+  "lakeforest": [
+    {
+      "s": "reveriekit",
+      "min": 3,
+      "max": 5,
+      "w": 2
+    },
+    {
+      "s": "wistnib",
+      "min": 3,
+      "max": 5,
+      "w": 2
+    }
+  ],
+  "circle_stone": [
+    {
+      "s": "ampchit",
+      "min": 8,
+      "max": 10,
+      "w": 2
+    },
+    {
+      "s": "arcwisp",
+      "min": 8,
+      "max": 10,
+      "w": 2
+    },
+    {
+      "s": "rubblemite",
+      "min": 8,
+      "max": 10,
+      "w": 2
+    }
+  ],
+  "route2": [
+    {
+      "s": "rootwarden",
+      "min": 10,
+      "max": 12,
+      "w": 2
+    },
+    {
+      "s": "umbrafry",
+      "min": 10,
+      "max": 12,
+      "w": 2
+    },
+    {
+      "s": "loftpip",
+      "min": 10,
+      "max": 12,
+      "w": 2
+    },
+    {
+      "s": "pallreign",
+      "min": 10,
+      "max": 12,
+      "w": 2
+    }
+  ],
+  "hollow_path": [
+    {
+      "s": "shadearch",
+      "min": 15,
+      "max": 17,
+      "w": 2
+    },
+    {
+      "s": "reveriewarden",
+      "min": 15,
+      "max": 17,
+      "w": 2
+    },
+    {
+      "s": "pallpup",
+      "min": 15,
+      "max": 17,
+      "w": 2
+    }
+  ],
+  "salt_road": [
+    {
+      "s": "bognib",
+      "min": 17,
+      "max": 19,
+      "w": 2
+    },
+    {
+      "s": "vanepip",
+      "min": 17,
+      "max": 19,
+      "w": 2
+    },
+    {
+      "s": "surfmane",
+      "min": 17,
+      "max": 19,
+      "w": 2
+    }
+  ],
+  "ashen_reach": [
+    {
+      "s": "pyrechit",
+      "min": 12,
+      "max": 14,
+      "w": 2
+    },
+    {
+      "s": "ashkit",
+      "min": 12,
+      "max": 14,
+      "w": 2
+    },
+    {
+      "s": "magmalet",
+      "min": 12,
+      "max": 14,
+      "w": 2
+    }
+  ],
+  "route1": [
+    {
+      "s": "quartzmite",
+      "min": 4,
+      "max": 6,
+      "w": 2
+    },
+    {
+      "s": "blazesprout",
+      "min": 4,
+      "max": 6,
+      "w": 2
+    },
+    {
+      "s": "zephpip",
+      "min": 4,
+      "max": 6,
+      "w": 2
+    }
+  ],
+  "fenway": [
+    {
+      "s": "brinib",
+      "min": 15,
+      "max": 17,
+      "w": 2
+    },
+    {
+      "s": "marshsprout",
+      "min": 15,
+      "max": 17,
+      "w": 2
+    },
+    {
+      "s": "thornpup",
+      "min": 15,
+      "max": 17,
+      "w": 2
+    }
+  ],
+  "quarry_pass": [
+    {
+      "s": "shaleguard",
+      "min": 13,
+      "max": 15,
+      "w": 2
+    },
+    {
+      "s": "arcling",
+      "min": 13,
+      "max": 15,
+      "w": 2
+    },
+    {
+      "s": "flintchit",
+      "min": 13,
+      "max": 15,
+      "w": 2
+    }
+  ]
+}

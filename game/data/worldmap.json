@@ -1,0 +1,145 @@
+{
+  "nodes": {
+    "lakeforest": {
+      "col": 2,
+      "row": 0,
+      "short": "Lake-Forest",
+      "kind": "wild"
+    },
+    "emberreach": {
+      "col": 2,
+      "row": 1,
+      "short": "Emberreach",
+      "kind": "town"
+    },
+    "cinderhearth": {
+      "col": 0,
+      "row": 2,
+      "short": "Cinderhearth",
+      "kind": "city"
+    },
+    "crossreed": {
+      "col": 1,
+      "row": 2,
+      "short": "Crossreed",
+      "kind": "town"
+    },
+    "circle_stone": {
+      "col": 2,
+      "row": 2,
+      "short": "Stone",
+      "kind": "city"
+    },
+    "voltspire": {
+      "col": 3,
+      "row": 2,
+      "short": "Voltspire",
+      "kind": "city"
+    },
+    "cael_hollow": {
+      "col": 1,
+      "row": 3,
+      "short": "Cael Hollow",
+      "kind": "city"
+    },
+    "circle_haven": {
+      "col": 2,
+      "row": 3,
+      "short": "The Weft",
+      "kind": "city"
+    },
+    "corium_ridge": {
+      "col": 2,
+      "row": 4,
+      "short": "Corium",
+      "kind": "wild"
+    },
+    "reedhollow": {
+      "col": 3,
+      "row": 4,
+      "short": "Reedhollow",
+      "kind": "town"
+    },
+    "tidereach": {
+      "col": 3,
+      "row": 5,
+      "short": "Tidereach",
+      "kind": "city"
+    }
+  },
+  "edges": [
+    [
+      "lakeforest",
+      "emberreach"
+    ],
+    [
+      "emberreach",
+      "circle_stone"
+    ],
+    [
+      "cinderhearth",
+      "crossreed"
+    ],
+    [
+      "crossreed",
+      "circle_stone"
+    ],
+    [
+      "circle_stone",
+      "voltspire"
+    ],
+    [
+      "crossreed",
+      "cael_hollow"
+    ],
+    [
+      "circle_stone",
+      "circle_haven"
+    ],
+    [
+      "circle_haven",
+      "corium_ridge"
+    ],
+    [
+      "circle_haven",
+      "reedhollow"
+    ],
+    [
+      "reedhollow",
+      "tidereach"
+    ]
+  ],
+  "locate": {
+    "prologue": "lakeforest",
+    "route1": "emberreach",
+    "route2": "circle_stone",
+    "ashen_reach": "crossreed",
+    "quarry_pass": "voltspire",
+    "hollow_path": "cael_hollow",
+    "fenway": "reedhollow",
+    "salt_road": "tidereach",
+    "cinderhearth_command": "cinderhearth",
+    "cinderhearth_barracks": "cinderhearth",
+    "voltspire_workshop": "voltspire",
+    "voltspire_grid": "voltspire",
+    "crossreed_inn": "crossreed",
+    "cael_archive": "cael_hollow",
+    "cael_vault": "cael_hollow",
+    "tidereach_market": "tidereach",
+    "tidereach_wharf": "tidereach",
+    "reedhollow_hut": "reedhollow",
+    "emberreach_forge": "emberreach",
+    "stone_hall": "circle_stone",
+    "weft_green": "circle_haven"
+  },
+  "roads": {
+    "route1": 1,
+    "route2": 1,
+    "ashen_reach": 1,
+    "quarry_pass": 1,
+    "hollow_path": 1,
+    "fenway": 1,
+    "salt_road": 1,
+    "prologue": 1
+  }
+}

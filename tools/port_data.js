@@ -158,6 +158,88 @@ function portQuests(quests) {
   return { quests: out, stepCount };
 }
 
+/* Content bugs in the legacy data, fixed on the way through.
+ *
+ * legacy-web/ is kept byte-identical as the reference build, so corrections
+ * live here instead of being edited into it. Each fixup asserts the broken
+ * state still exists before changing anything — if a fixup no longer applies it
+ * fails the port rather than silently rotting into a no-op.
+ */
+const MAP_FIXUPS = [
+  {
+    map: 'emberreach',
+    why:
+      "Maren's Forge is unreachable in the shipped legacy build. Its only " +
+      'entrance warp sits at (2,3), which is an H (house wall, solid) tile; ' +
+      'the door is the D tile at (3,3), directly above the player spawn at ' +
+      '(3,4). Warps only fire on arrival and solid tiles block movement, so ' +
+      'no player can ever enter. Found by the flood-fill reachability check ' +
+      'in game/src/World/WorldCheck.cs.',
+    apply(map) {
+      const warp = map.warps.find((w) => w.to === 'emberreach_forge');
+      if (!warp) throw new Error('no warp to emberreach_forge to fix');
+      if (warp.x !== 2 || warp.y !== 3) {
+        throw new Error(`expected the forge warp at (2,3), found (${warp.x},${warp.y}) — fixup is stale`);
+      }
+      if (map.tiles[3][2] !== 'H' || map.tiles[3][3] !== 'D') {
+        throw new Error('emberreach row 3 no longer matches H at x=2 / D at x=3 — fixup is stale');
+      }
+      warp.x = 3;
+      return 'moved the forge entrance warp from the wall at (2,3) onto the door at (3,3)';
+    },
+  },
+];
+
+function applyFixups(maps) {
+  console.log('\ncontent fixups:');
+  if (MAP_FIXUPS.length === 0) {
+    console.log('  none');
+    return;
+  }
+  for (const fix of MAP_FIXUPS) {
+    const map = maps[fix.map];
+    if (!map) throw new Error(`fixup targets unknown map '${fix.map}'`);
+    const what = fix.apply(map);
+    console.log(`  ${fix.map}: ${what}`);
+  }
+}
+
+/* Every table the legacy data files define, and the file each is ported into.
+ * If the legacy code grows a new table, this porter must fail rather than
+ * silently leave it behind — which is exactly what happened with tileDefs,
+ * shops, worldMap, questOrder and _genEncounters on the first pass. Collision
+ * data was missing and nothing complained, because nothing was checking. */
+const PORT_MANIFEST = {
+  types: 'types.json',
+  moves: 'moves.json',
+  wyldkin: 'species.json',
+  items: 'items.json',
+  quests: 'quests.json',
+  maps: 'maps.json',
+  tileDefs: 'tiledefs.json',
+  shops: 'shops.json',
+  _genEncounters: 'encounters.json',
+  worldMap: 'worldmap.json',
+  questOrder: 'questorder.json',
+};
+
+function assertFullCoverage(data) {
+  const present = Object.keys(data);
+  const unported = present.filter((k) => !(k in PORT_MANIFEST));
+  const missing = Object.keys(PORT_MANIFEST).filter((k) => !present.includes(k));
+
+  if (unported.length) {
+    console.error(`\nFAIL: legacy tables with nowhere to go: ${unported.join(', ')}`);
+    console.error('  Add each to PORT_MANIFEST and write it, or the Godot build will not see it.');
+    process.exit(1);
+  }
+  if (missing.length) {
+    console.error(`\nFAIL: PORT_MANIFEST expects tables the legacy data no longer defines: ${missing.join(', ')}`);
+    process.exit(1);
+  }
+  console.log(`\ncoverage: all ${present.length} legacy data tables ported`);
+}
+
 function write(name, obj) {
   fs.mkdirSync(OUT, { recursive: true });
   const p = path.join(OUT, name);
@@ -174,7 +256,9 @@ function main() {
 
   const species = enrichSpecies(data.wyldkin);
 
-  console.log('writing:');
+  applyFixups(data.maps);
+
+  console.log('\nwriting:');
   write('types.json', data.types);
   write('moves.json', data.moves);
   const n = write('species.json', species);
@@ -183,6 +267,13 @@ function main() {
   write('quests.json', quests);
   console.log(`  ${''.padEnd(16)}      ${stepCount} quest steps ported to declarative conditions`);
   write('maps.json', data.maps);
+  write('tiledefs.json', data.tileDefs);
+  write('shops.json', data.shops);
+  write('encounters.json', data._genEncounters);
+  write('worldmap.json', data.worldMap);
+  write('questorder.json', data.questOrder);
+
+  assertFullCoverage(data);
 
   // Report the design-relevant breakdown.
   const vals = Object.values(species);

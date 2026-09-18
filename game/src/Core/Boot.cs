@@ -33,6 +33,13 @@ public partial class Boot : Node2D
         var formulasOk = Battle.FormulaCheck.RunAndReport();
         if (!formulasOk) problems.Add("battle formulas diverge from legacy");
 
+        // Flood-fills every map: catches content that is referenced correctly
+        // but that no player can physically walk to.
+        var worldOk = World.WorldCheck.RunAndReport();
+        if (!worldOk) problems.Add("world reachability problems");
+
+        GD.Print($"Maps: {GameData.Maps.Count}, tile kinds: {GameData.TileDefs.Count}");
+
         // Headless smoke-test path used by CI and tools/godot.sh --headless.
         //
         // DisplayServer.GetName() is the reliable probe. OS.HasFeature("headless")

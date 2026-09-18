@@ -1,0 +1,48 @@
+{
+  "circle_stone": {
+    "name": "Stoneside Provisions",
+    "stock": [
+      "salve",
+      "greatersalve",
+      "bondorb",
+      "strongorb",
+      "reviveember"
+    ]
+  },
+  "crossreed": {
+    "name": "Crossreed Exchange",
+    "stock": [
+      "salve",
+      "greatersalve",
+      "bondorb",
+      "reviveember"
+    ]
+  },
+  "voltspire": {
+    "name": "Voltspire Salvage-Works",
+    "stock": [
+      "salve",
+      "greatersalve",
+      "bondorb",
+      "strongorb",
+      "reviveember",
+      "tm_thunder",
+      "tm_boulder",
+      "tm_guard"
+    ]
+  },
+  "tidereach": {
+    "name": "Tidereach Market",
+    "stock": [
+      "salve",
+      "greatersalve",
+      "bondorb",
+      "strongorb",
+      "reviveember",
+      "tm_torrent",
+      "tm_cyclone",
+      "tm_flare",
+      "tm_oblivion"
+    ]
+  }
+}

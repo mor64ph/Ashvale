@@ -1,0 +1,107 @@
+{
+  ".": {
+    "kind": "dirt"
+  },
+  ",": {
+    "kind": "grass"
+  },
+  "*": {
+    "kind": "tallgrass",
+    "encounter": true
+  },
+  "P": {
+    "kind": "path"
+  },
+  "F": {
+    "kind": "floor"
+  },
+  "L": {
+    "kind": "glow"
+  },
+  "r": {
+    "kind": "ash"
+  },
+  "g": {
+    "kind": "lush"
+  },
+  "f": {
+    "kind": "flowers"
+  },
+  "_": {
+    "kind": "plank"
+  },
+  "D": {
+    "kind": "door"
+  },
+  "T": {
+    "kind": "tree",
+    "solid": true
+  },
+  "#": {
+    "kind": "wall",
+    "solid": true
+  },
+  "H": {
+    "kind": "house",
+    "solid": true
+  },
+  "B": {
+    "kind": "roof",
+    "solid": true
+  },
+  "R": {
+    "kind": "rock",
+    "solid": true
+  },
+  "~": {
+    "kind": "water",
+    "solid": true
+  },
+  "=": {
+    "kind": "fence",
+    "solid": true
+  },
+  "M": {
+    "kind": "statue",
+    "solid": true
+  },
+  "S": {
+    "kind": "sign",
+    "solid": true
+  },
+  "W": {
+    "kind": "well",
+    "solid": true
+  },
+  "s": {
+    "kind": "sand"
+  },
+  "c": {
+    "kind": "cobble"
+  },
+  "b": {
+    "kind": "bridge"
+  },
+  "m": {
+    "kind": "marsh",
+    "encounter": true
+  },
+  "e": {
+    "kind": "scorch"
+  },
+  "v": {
+    "kind": "metalfloor"
+  },
+  "C": {
+    "kind": "counter",
+    "solid": true
+  },
+  "i": {
+    "kind": "machine",
+    "solid": true
+  },
+  " ": {
+    "kind": "void",
+    "solid": true
+  }
+}

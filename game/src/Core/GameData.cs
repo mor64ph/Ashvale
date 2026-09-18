@@ -21,6 +21,9 @@ public static class GameData
     public static IReadOnlyDictionary<string, Quest> Quests { get; private set; } = new Dictionary<string, Quest>();
     public static TypeTable Types { get; private set; } = new();
 
+    public static IReadOnlyDictionary<string, World.MapData> Maps { get; private set; } = new Dictionary<string, World.MapData>();
+    public static IReadOnlyDictionary<string, World.TileDef> TileDefs { get; private set; } = new Dictionary<string, World.TileDef>();
+
     public static bool IsLoaded { get; private set; }
 
     private static readonly JsonSerializerOptions JsonOpts = new()
@@ -39,6 +42,8 @@ public static class GameData
         Species = Read<Dictionary<string, Species>>("res://data/species.json");
         Items = Read<Dictionary<string, ItemDef>>("res://data/items.json");
         Quests = Read<Dictionary<string, Quest>>("res://data/quests.json");
+        Maps = Read<Dictionary<string, World.MapData>>("res://data/maps.json");
+        TileDefs = Read<Dictionary<string, World.TileDef>>("res://data/tiledefs.json");
 
         IsLoaded = true;
 
@@ -139,10 +144,76 @@ public static class GameData
             }
         }
 
+        // --- maps ----------------------------------------------------------
+        foreach (var (mapId, map) in Maps)
+        {
+            if (map.Tiles.Count == 0)
+            {
+                problems.Add($"map '{mapId}' has no tile rows");
+                continue;
+            }
+
+            // Unknown tile characters would render as holes and, worse, be
+            // treated as non-solid, letting the player walk through them.
+            var unknown = new SortedSet<char>();
+            for (var y = 0; y < map.Tiles.Count; y++)
+                foreach (var ch in map.Tiles[y])
+                    if (!TileDefs.ContainsKey(ch.ToString()))
+                        unknown.Add(ch);
+            if (unknown.Count > 0)
+                problems.Add($"map '{mapId}' uses tile chars with no tileDef: " +
+                             string.Join(" ", unknown).Trim());
+
+            if (map.Spawn is { } sp)
+            {
+                var ch = map.TileAt(sp.X, sp.Y).ToString();
+                if (TileDefs.TryGetValue(ch, out var def) && def.Solid)
+                    problems.Add($"map '{mapId}' spawns the player inside solid tile '{ch}' at ({sp.X},{sp.Y})");
+            }
+
+            foreach (var warp in map.Warps)
+            {
+                if (!Maps.ContainsKey(warp.To))
+                {
+                    problems.Add($"map '{mapId}' warps to unknown map '{warp.To}'");
+                    continue;
+                }
+                var dest = Maps[warp.To];
+                var destCh = dest.TileAt(warp.Tx, warp.Ty).ToString();
+                if (TileDefs.TryGetValue(destCh, out var destDef) && destDef.Solid)
+                    problems.Add($"map '{mapId}' warp to '{warp.To}' lands on solid tile " +
+                                 $"'{destCh}' at ({warp.Tx},{warp.Ty})");
+            }
+
+            if (map.Encounters is { } enc)
+            {
+                if (enc.Table.Count == 0)
+                    problems.Add($"map '{mapId}' has an encounter block with an empty table");
+                if (enc.Rate <= 0.0 || enc.Rate > 1.0)
+                    problems.Add($"map '{mapId}' has encounter rate {enc.Rate}, expected 0 < rate <= 1");
+                foreach (var e in enc.Table)
+                {
+                    if (!Species.ContainsKey(e.SpeciesId))
+                        problems.Add($"map '{mapId}' can spawn unknown species '{e.SpeciesId}'");
+                    if (e.MinLevel < 1 || e.MaxLevel < e.MinLevel)
+                        problems.Add($"map '{mapId}' spawn '{e.SpeciesId}' has bad level range " +
+                                     $"{e.MinLevel}..{e.MaxLevel}");
+                }
+            }
+        }
+
         return problems;
     }
 
     // ---- convenience lookups -------------------------------------------
+
+    public static World.MapData GetMap(string id) =>
+        Maps.TryGetValue(id, out var m) ? m : throw new KeyNotFoundException($"no map '{id}'");
+
+    public static World.TileDef TileDefFor(char tile) =>
+        TileDefs.TryGetValue(tile.ToString(), out var d) ? d : new World.TileDef { Kind = "void", Solid = true };
+
+    public static bool IsSolid(World.MapData map, int x, int y) => TileDefFor(map.TileAt(x, y)).Solid;
 
     public static Species GetSpecies(string id) =>
         Species.TryGetValue(id, out var s) ? s : throw new KeyNotFoundException($"no species '{id}'");
