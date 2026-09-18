@@ -43,6 +43,10 @@ public partial class WorldScene : Node2D
 
     private Vector2I _playerCell;
     private Vector2 _playerVisual;
+
+    /// <summary>Drives every animated tile and prop. Shared so a field of
+    /// grass sways together rather than each blade keeping its own time.</summary>
+    private float _time;
     private string _facing = "down";
 
     private bool _stepping;
@@ -221,6 +225,15 @@ public partial class WorldScene : Node2D
     {
         State.PlaytimeSeconds += delta;
 
+        // Both layers redraw every frame because the world is never static:
+        // grass sways, water moves, lamps and machinery pulse. This runs
+        // before the Busy check so the map keeps living behind an open
+        // dialogue box instead of freezing mid-conversation. DrawTiles culls
+        // to the camera, which is what keeps redrawing everything cheap.
+        _time += (float)delta;
+        _tileLayer.QueueRedraw();
+        _entityLayer.QueueRedraw();
+
         if (Busy) return;
 
         if (_stepping)
@@ -229,7 +242,6 @@ public partial class WorldScene : Node2D
             var t = Math.Min(1.0, _stepElapsed / StepSeconds);
             _playerVisual = _stepFrom.Lerp(_stepTo, (float)t);
             _camera.Position = _playerVisual;
-            _entityLayer.QueueRedraw();
 
             if (t >= 1.0)
             {
@@ -727,20 +739,29 @@ public partial class WorldScene : Node2D
 
     private void DrawTiles()
     {
-        for (var y = 0; y < _map.Height; y++)
-        for (var x = 0; x < _map.Width; x++)
+        // Culling is not an optimisation here, it is what makes per-frame
+        // animation affordable: a tile costs up to nine rects now, so drawing
+        // a whole 40x30 map every frame would be ~10,000 of them for the
+        // ~330 that are actually on screen.
+        // GetScreenCenterPosition, not Position: Position is the unclamped
+        // target, so against a map edge — where the limits hold the view back
+        // — culling from it drops every row the camera was clamped away from.
+        // It also accounts for smoothing, so tiles cannot pop in late while
+        // the camera is still catching up.
+        var centre = _camera.GetScreenCenterPosition();
+        var view = GetViewport().GetVisibleRect().Size / 2f;
+
+        var x0 = Math.Max(0, (int)Math.Floor((centre.X - view.X) / TileSize));
+        var y0 = Math.Max(0, (int)Math.Floor((centre.Y - view.Y) / TileSize));
+        var x1 = Math.Min(_map.Width - 1, (int)Math.Ceiling((centre.X + view.X) / TileSize));
+        var y1 = Math.Min(_map.Height - 1, (int)Math.Ceiling((centre.Y + view.Y) / TileSize));
+
+        for (var y = y0; y <= y1; y++)
+        for (var x = x0; x <= x1; x++)
         {
-            var def = GameData.TileDefFor(_map.TileAt(x, y));
-            if (def.Kind == "void") continue;
-
-            var rect = new Rect2(x * TileSize, y * TileSize, TileSize, TileSize);
-            _tileLayer.DrawRect(rect, TileColour(def.Kind));
-
-            if (def.Encounter)
-            {
-                var inner = new Rect2(rect.Position + new Vector2(3, 5), new Vector2(TileSize - 6, 2));
-                _tileLayer.DrawRect(inner, TileColour(def.Kind).Lightened(0.22f));
-            }
+            var ch = _map.TileAt(x, y);
+            if (GameData.TileDefFor(ch).Kind == "void") continue;
+            TileArt.Draw(_tileLayer, ch, new Vector2(x * TileSize, y * TileSize), x, y, _time);
         }
 
         if (_map.Dark)
@@ -772,43 +793,78 @@ public partial class WorldScene : Node2D
         }
     }
 
+    /// <summary>
+    /// Everyone on the map, drawn back to front.
+    ///
+    /// Sorting by row is what lets a figure stand *behind* a tree or another
+    /// villager. Without it draw order is whatever order the JSON happened to
+    /// list, and characters punch through scenery that should occlude them.
+    /// </summary>
     private void DrawEntities()
     {
+        var actors = new List<(int Row, Action Draw)>();
+
         foreach (var npc in VisibleNpcs())
         {
-            var at = CellToWorld(new Vector2I(npc.X, npc.Y));
-            var body = npc.Colors?.Body is { } hex ? new Color(hex) : NpcKindColour(npc.Kind);
-            _entityLayer.DrawRect(new Rect2(at - new Vector2(4, 6), new Vector2(8, 12)), body);
-            if (npc.Colors?.Skin is { } skin)
-                _entityLayer.DrawRect(new Rect2(at - new Vector2(3, 7), new Vector2(6, 4)), new Color(skin));
-            // Trainers get a marker, so the player can tell a fight from a chat.
-            if (npc.IsTrainer && !(npc.TrainerFlag is { } f && State.Flag(f)))
-                _entityLayer.DrawRect(new Rect2(at + new Vector2(-1.5f, -12), new Vector2(3, 3)),
-                                      new Color("#ffb24a"));
+            var each = npc;
+            actors.Add((each.Y, () => DrawNpc(each)));
         }
 
-        _entityLayer.DrawRect(new Rect2(_playerVisual - new Vector2(4, 7), new Vector2(8, 13)),
-                              new Color("#d0502a"));
-        _entityLayer.DrawRect(new Rect2(_playerVisual - new Vector2(3, 8), new Vector2(6, 4)),
-                              new Color("#d8a878"));
-
-        var pip = _facing switch
-        {
-            "up" => new Vector2(0, -9),
-            "down" => new Vector2(0, 6),
-            "left" => new Vector2(-5, -1),
-            _ => new Vector2(5, -1),
-        };
-        _entityLayer.DrawRect(new Rect2(_playerVisual + pip - new Vector2(1.5f, 1.5f), new Vector2(3, 3)),
-                              new Color("#ffb24a"));
+        actors.Add((_playerCell.Y, DrawPlayer));
+        actors.Sort((a, b) => a.Row.CompareTo(b.Row));
+        foreach (var actor in actors) actor.Draw();
     }
 
-    private static Color NpcKindColour(string kind) => kind switch
+    private void DrawNpc(NpcData npc)
     {
-        "trainer" => new Color("#7a3f34"),
-        "sign" => new Color("#7a6242"),
-        "item" => new Color("#ffcf6a"),
-        "machine" => new Color("#44484e"),
-        _ => new Color("#7a4a2a"),
-    };
+        var corner = new Vector2(npc.X * TileSize, npc.Y * TileSize);
+
+        if (npc.Kind == "object")
+        {
+            ActorArt.Prop(_entityLayer, corner, npc.Sprite, _time);
+            return;
+        }
+
+        if (npc.Kind is "creature" or "wild")
+        {
+            // The rewrite has real art for all 100 species, so these two get
+            // their actual sprite instead of the legacy procedural stand-in.
+            if (UI.Ui.SpriteFor(npc.SpeciesId ?? "") is { } tex)
+            {
+                var bob = Mathf.Sin(_time * 3f);
+                var size = tex.GetSize();
+                TileArt.Shadow(_entityLayer, corner + new Vector2(8, 15), 6, 2, 0.24f);
+                _entityLayer.DrawTextureRect(
+                    tex, new Rect2(corner + new Vector2(8, 8 + bob) - size / 2f, size), false);
+            }
+            return;
+        }
+
+        ActorArt.Actor(_entityLayer, corner,
+                       Hex(npc.Colors?.Hair, "#3a2a1a"),
+                       Hex(npc.Colors?.Skin, "#e0b088"),
+                       Hex(npc.Colors?.Body, "#8a5a3a"),
+                       npc.Facing, step: 0);
+
+        // Trainers get a marker, so the player can tell a fight from a chat.
+        if (npc.IsTrainer && !(npc.TrainerFlag is { } flag && State.Flag(flag)))
+            _entityLayer.DrawRect(new Rect2(corner + new Vector2(6.5f, -4), new Vector2(3, 3)),
+                                  new Color("#ffb24a"));
+    }
+
+    private void DrawPlayer()
+    {
+        // Rising through the middle of a stride, and alternating which leg
+        // leads: together they read as walking rather than sliding.
+        var progress = _stepping ? (float)(_stepElapsed / StepSeconds) : 0f;
+        var bob = _stepping ? -Mathf.Abs(Mathf.Sin(progress * Mathf.Pi)) : 0f;
+        var step = _stepping ? ((int)(progress * 4) % 2 == 0 ? 1 : 2) : 0;
+
+        ActorArt.Actor(_entityLayer,
+                       _playerVisual - new Vector2(8, 8) + new Vector2(0, bob),
+                       new Color("#2a2320"), new Color("#e0b088"), new Color("#5a4a6a"),
+                       _facing, step);
+    }
+
+    private static Color Hex(string? value, string fallback) => new(value ?? fallback);
 }
