@@ -1,117 +1,122 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using Ashvale.Core;
+using Ashvale.UI;
 
 namespace Ashvale.Battle;
 
 /// <summary>
-/// Turn-based battle. All numbers come from <see cref="Combat"/>, which is
-/// pinned to the legacy formulas by FormulaCheck, so nothing here may compute
-/// damage, accuracy or bond odds itself.
+/// Turn-based battle against one or more foes, using the player's live party.
 ///
-/// The scene is a small explicit state machine rather than nested callbacks.
-/// The legacy version chained `this.say(msg, () => this.say(msg2, () => ...))`
-/// several levels deep, which made turn order hard to follow and very easy to
-/// break. Here each step queues messages and advances on confirm.
+/// All numbers come from <see cref="Combat"/>, which is pinned to the legacy
+/// formulas by FormulaCheck — nothing here computes damage, accuracy or bond
+/// odds itself.
+///
+/// The flow is an explicit state machine with a message queue. The legacy
+/// version nested `say(msg, () => say(msg2, () => ...))` several levels deep,
+/// which made turn order hard to follow and easy to break.
 /// </summary>
 public partial class BattleScene : Node2D
 {
-    private enum Phase { Intro, Menu, ChooseMove, Resolving, Message, Over }
+    private enum Phase { Message, Menu, ChooseMove, ChooseSwitch, ChooseItem, Over }
 
-    [Export] public string FoeSpeciesId { get; set; } = "cindermouse";
-    [Export] public int FoeLevel { get; set; } = 5;
-    [Export] public string PlayerSpeciesId { get; set; } = "elari";
-    [Export] public int PlayerLevel { get; set; } = 7;
+    public GameState State { get; set; } = null!;
+    public DialogueBox Dialogue { get; set; } = null!;
+    public BattleSetup Setup { get; set; } = new();
 
-    private Wyldkin _player = null!;
-    private Wyldkin _foe = null!;
+    [Signal] public delegate void BattleFinishedEventHandler(string outcome);
+
     private readonly IRandom _rng = new SystemRandom();
-
-    private Phase _phase = Phase.Intro;
     private readonly Queue<string> _messages = new();
-    private Phase _afterMessage = Phase.Menu;
 
-    private int _menuIndex;
-    private int _moveIndex;
-    private static readonly string[] MenuItems = { "Fight", "Bond Orb", "Run" };
+    private Wyldkin _active = null!;
+    private Wyldkin _foe = null!;
+    private int _foeIndex;
+
+    private Phase _phase = Phase.Message;
+    private Phase _afterMessage = Phase.Menu;
+    private int _menuIndex, _moveIndex, _listIndex;
 
     private Node2D _stage = null!;
     private CanvasLayer _ui = null!;
-    private Label _log = null!;
-    private Label _options = null!;
-    private Label _playerInfo = null!;
-    private Label _foeInfo = null!;
+    private Label _log = null!, _options = null!, _playerInfo = null!, _foeInfo = null!;
 
-    /// <summary>Set when the battle ends: "won", "lost", "fled" or "bonded".</summary>
     public string Outcome { get; private set; } = "";
 
-    [Signal] public delegate void BattleFinishedEventHandler(string outcome);
+    private string[] MenuItems => Setup.IsWild
+        ? new[] { "Fight", "Bag", "Switch", "Run" }
+        : new[] { "Fight", "Bag", "Switch" };
 
     public override void _Ready()
     {
         GameData.Load();
 
-        _player = Wyldkin.Create(PlayerSpeciesId, PlayerLevel);
-        _foe = Wyldkin.Create(FoeSpeciesId, FoeLevel);
+        if (State.LiveParty.Count == 0)
+        {
+            GD.PushError("battle started with an empty party");
+            End("lost");
+            return;
+        }
+
+        _active = State.Lead!;
+        _foe = Setup.Foes.Count > 0 ? Setup.Foes[0] : Wyldkin.Create("cindermouse", 3);
+        foreach (var w in State.LiveParty) w.ResetBattleStages();
+        foreach (var f in Setup.Foes) f.ResetBattleStages();
 
         _stage = new Node2D { Name = "Stage" };
         AddChild(_stage);
         _stage.Draw += DrawStage;
-
         BuildUi();
 
-        Say($"A wild {_foe.DisplayName} blocks the way!", Phase.Menu);
+        var opener = Setup.IsWild
+            ? $"A wild {_foe.DisplayName} blocks the way!"
+            : $"{Setup.TrainerName} wants to battle!";
+        Say(opener, Phase.Menu);
     }
 
     private void BuildUi()
     {
-        _ui = new CanvasLayer { Name = "BattleUi" };
+        _ui = new CanvasLayer { Name = "BattleUi", Layer = 6 };
         AddChild(_ui);
-
-        _foeInfo = MakeLabel(new Vector2(8, 8), 10);
-        _playerInfo = MakeLabel(new Vector2(200, 96), 10);
-        _log = MakeLabel(new Vector2(8, 168), 10);
-        _options = MakeLabel(new Vector2(8, 186), 10);
+        _foeInfo = MakeLabel(new Vector2(8, 8), 9);
+        _playerInfo = MakeLabel(new Vector2(214, 96), 9);
+        _log = MakeLabel(new Vector2(8, 158), 9);
+        _options = MakeLabel(new Vector2(8, 178), 9);
+        _options.Size = new Vector2(368, 34);
+        _options.AutowrapMode = TextServer.AutowrapMode.WordSmart;
     }
 
     private Label MakeLabel(Vector2 at, int size)
     {
-        var label = new Label { Position = at };
-        label.AddThemeFontSizeOverride("font_size", size);
-        _ui.AddChild(label);
-        return label;
+        var l = new Label { Position = at };
+        l.AddThemeFontSizeOverride("font_size", size);
+        _ui.AddChild(l);
+        return l;
     }
 
     // ---- message queue ---------------------------------------------------
 
-    private void Say(string message, Phase next)
-    {
-        _messages.Enqueue(message);
-        _afterMessage = next;
-        _phase = Phase.Message;
-        Refresh();
-    }
+    private void Say(string msg, Phase next) { _messages.Enqueue(msg); _afterMessage = next; _phase = Phase.Message; Refresh(); }
+    private void Say(string msg) => _messages.Enqueue(msg);
 
-    private void Say(string message) => _messages.Enqueue(message);
-
-    private void AdvanceMessage()
+    private void Advance()
     {
         if (_messages.Count > 0) _messages.Dequeue();
-        if (_messages.Count == 0)
-        {
-            _phase = _afterMessage;
-            if (_phase == Phase.Over) EmitSignal(SignalName.BattleFinished, Outcome);
-        }
+        if (_messages.Count > 0) { Refresh(); return; }
+
+        _phase = _afterMessage;
+        if (_phase == Phase.Over) EmitSignal(SignalName.BattleFinished, Outcome);
         Refresh();
     }
 
     // ---- input -----------------------------------------------------------
 
-    public override void _Process(double delta) { }
-
     public override void _UnhandledInput(InputEvent @event)
     {
+        if (Dialogue is not null && Dialogue.IsOpen) return;
+
         if (@event.IsActionPressed("confirm")) OnConfirm();
         else if (@event.IsActionPressed("cancel")) OnCancel();
         else if (@event.IsActionPressed("move_up")) Move(-1);
@@ -121,86 +126,175 @@ public partial class BattleScene : Node2D
         GetViewport().SetInputAsHandled();
     }
 
-    private void Move(int delta)
+    private void Move(int d)
     {
         switch (_phase)
         {
-            case Phase.Menu:
-                _menuIndex = Wrap(_menuIndex + delta, MenuItems.Length);
-                break;
-            case Phase.ChooseMove:
-                if (_player.Moves.Count > 0)
-                    _moveIndex = Wrap(_moveIndex + delta, _player.Moves.Count);
-                break;
-            default:
-                return;
+            case Phase.Menu: _menuIndex = Wrap(_menuIndex + d, MenuItems.Length); break;
+            case Phase.ChooseMove: _moveIndex = Wrap(_moveIndex + d, Math.Max(1, _active.Moves.Count)); break;
+            case Phase.ChooseSwitch: _listIndex = Wrap(_listIndex + d, State.LiveParty.Count); break;
+            case Phase.ChooseItem: _listIndex = Wrap(_listIndex + d, Math.Max(1, UsableItems().Count)); break;
+            default: return;
         }
         Refresh();
     }
 
-    private static int Wrap(int value, int count) => count <= 0 ? 0 : ((value % count) + count) % count;
+    private static int Wrap(int v, int n) => n <= 0 ? 0 : ((v % n) + n) % n;
 
     private void OnCancel()
     {
-        if (_phase == Phase.ChooseMove) { _phase = Phase.Menu; Refresh(); }
+        if (_phase is Phase.ChooseMove or Phase.ChooseSwitch or Phase.ChooseItem)
+        {
+            _phase = Phase.Menu;
+            Refresh();
+        }
     }
 
     private void OnConfirm()
     {
         switch (_phase)
         {
-            case Phase.Message:
-                AdvanceMessage();
-                break;
+            case Phase.Message: Advance(); break;
 
             case Phase.Menu:
                 switch (MenuItems[_menuIndex])
                 {
                     case "Fight":
-                        if (_player.Moves.Count == 0) { Say($"{_player.DisplayName} has no moves left!", Phase.Menu); return; }
-                        _phase = Phase.ChooseMove;
-                        _moveIndex = 0;
-                        Refresh();
-                        break;
-                    case "Bond Orb":
-                        AttemptBond();
-                        break;
-                    default:
-                        AttemptRun();
-                        break;
+                        if (_active.Moves.All(m => !m.Usable)) { Say("No power left for any move!", Phase.Menu); return; }
+                        _phase = Phase.ChooseMove; _moveIndex = 0; Refresh(); break;
+                    case "Bag":
+                        if (UsableItems().Count == 0) { Say("The bag is empty.", Phase.Menu); return; }
+                        _phase = Phase.ChooseItem; _listIndex = 0; Refresh(); break;
+                    case "Switch":
+                        _phase = Phase.ChooseSwitch; _listIndex = 0; Refresh(); break;
+                    default: AttemptRun(); break;
                 }
                 break;
 
             case Phase.ChooseMove:
-                TakeTurn(_player.Moves[_moveIndex].MoveId);
+                if (_active.Moves.Count > 0) TakeTurn(_active.Moves[_moveIndex].MoveId);
                 break;
+
+            case Phase.ChooseSwitch: DoSwitch(); break;
+            case Phase.ChooseItem: UseItem(); break;
         }
     }
 
-    // ---- turn resolution -------------------------------------------------
+    // ---- actions ---------------------------------------------------------
+
+    private List<string> UsableItems() =>
+        State.Bag.Keys.Where(GameData.Items.ContainsKey).OrderBy(k => k).ToList();
+
+    private void DoSwitch()
+    {
+        var target = State.LiveParty[_listIndex];
+        if (ReferenceEquals(target, _active)) { Say($"{target.DisplayName} is already out.", Phase.Menu); return; }
+        if (target.IsFainted) { Say($"{target.DisplayName} cannot fight.", Phase.Menu); return; }
+
+        _active.ResetBattleStages();
+        _active = target;
+        Say($"Go, {_active.DisplayName}!");
+        FoeTurnThenMenu();
+    }
+
+    private void UseItem()
+    {
+        var items = UsableItems();
+        if (items.Count == 0) { _phase = Phase.Menu; Refresh(); return; }
+
+        var id = items[_listIndex];
+        var def = GameData.GetItem(id);
+
+        switch (def.Kind)
+        {
+            case "capture":
+                if (!Setup.IsWild) { Say("You cannot bond another Warden's Wyldkin!", Phase.Menu); return; }
+                if (!State.TakeItem(id)) { _phase = Phase.Menu; Refresh(); return; }
+                AttemptBond(def);
+                return;
+
+            case "heal":
+                if (_active.Hp >= _active.MaxHp) { Say($"{_active.DisplayName} is already well.", Phase.Menu); return; }
+                if (!State.TakeItem(id)) { _phase = Phase.Menu; Refresh(); return; }
+                var healed = Math.Min((int)def.Power, _active.MaxHp - _active.Hp);
+                _active.Hp += healed;
+                Say($"{_active.DisplayName} recovered {healed} HP.");
+                FoeTurnThenMenu();
+                return;
+
+            case "revive":
+                var down = State.LiveParty.FirstOrDefault(w => w.IsFainted);
+                if (down is null) { Say("Nobody needs reviving.", Phase.Menu); return; }
+                if (!State.TakeItem(id)) { _phase = Phase.Menu; Refresh(); return; }
+                down.Hp = Math.Max(1, (int)(down.MaxHp * def.Power));
+                down.Ailment = Ailment.None;
+                Say($"{down.DisplayName} opened its eyes.");
+                FoeTurnThenMenu();
+                return;
+        }
+    }
+
+    private void AttemptBond(ItemDef orb)
+    {
+        var chance = Combat.BondChance(_foe, orb.Bonus);
+        Say($"Kael threw a {orb.Name}.");
+        Say("The orb rocks... once... twice...");
+
+        if (chance <= 0.0)
+        {
+            Say($"{_foe.DisplayName} will not be bonded.");
+            FoeTurnThenMenu();
+            return;
+        }
+
+        if (_rng.NextDouble() < chance)
+        {
+            var where = State.AddWyldkin(_foe);
+            Say(where == "party"
+                ? $"Gotcha! {_foe.DisplayName} joined the party."
+                : $"Gotcha! {_foe.DisplayName} was sent to the reserve.");
+            End("bonded");
+            return;
+        }
+
+        Say("Argh — it broke free!");
+        FoeTurnThenMenu();
+    }
+
+    private void AttemptRun()
+    {
+        var odds = Math.Clamp(_active.EffectiveSpd / Math.Max(1.0, _foe.EffectiveSpd) * 0.6, 0.25, 0.95);
+        if (_rng.NextDouble() < odds) { Say("Got away safely!"); End("fled"); return; }
+        Say("Could not get away!");
+        FoeTurnThenMenu();
+    }
 
     private void TakeTurn(string playerMoveId)
     {
-        _phase = Phase.Resolving;
+        var foeMoveId = Combat.ChooseFoeMove(_foe, _active, _rng);
 
-        var foeMoveId = Combat.ChooseFoeMove(_foe, _player, _rng);
-        var playerFirst = Combat.AttackerMovesFirst(_player, _foe, _rng);
-
-        if (playerFirst)
+        if (Combat.AttackerMovesFirst(_active, _foe, _rng))
         {
-            UseMove(_player, _foe, playerMoveId);
-            if (!_foe.IsFainted && foeMoveId is not null) UseMove(_foe, _player, foeMoveId);
+            UseMove(_active, _foe, playerMoveId);
+            if (!_foe.IsFainted && foeMoveId is not null) UseMove(_foe, _active, foeMoveId);
         }
         else
         {
-            if (foeMoveId is not null) UseMove(_foe, _player, foeMoveId);
-            if (!_player.IsFainted) UseMove(_player, _foe, playerMoveId);
+            if (foeMoveId is not null) UseMove(_foe, _active, foeMoveId);
+            if (!_active.IsFainted) UseMove(_active, _foe, playerMoveId);
         }
 
-        ApplyResidual(_player);
-        ApplyResidual(_foe);
+        Residual(_active);
+        Residual(_foe);
+        Resolve();
+    }
 
-        FinishTurn();
+    private void FoeTurnThenMenu()
+    {
+        var foeMoveId = Combat.ChooseFoeMove(_foe, _active, _rng);
+        if (foeMoveId is not null) UseMove(_foe, _active, foeMoveId);
+        Residual(_active);
+        Resolve();
     }
 
     private void UseMove(Wyldkin user, Wyldkin target, string moveId)
@@ -235,125 +329,96 @@ public partial class BattleScene : Node2D
         target.Hp = Math.Max(0, target.Hp - result.Damage);
 
         if (result.Crit) Say("A critical hit!");
-        var eff = Combat.EffectivenessText(result.Multiplier);
-        if (eff is not null) Say(eff);
+        if (Combat.EffectivenessText(result.Multiplier) is { } eff) Say(eff);
 
-        // Ailments only land if the move did not already faint the target.
-        if (move.Ailment is { } ailment && !target.IsFainted
-            && target.Ailment == Ailment.None
+        if (move.Ailment is { } ail && !target.IsFainted && target.Ailment == Ailment.None
             && _rng.NextDouble() < move.AilmentChance)
         {
-            target.Ailment = ParseAilment(ailment);
+            target.Ailment = ail switch
+            {
+                "burn" => Ailment.Burn,
+                "poison" => Ailment.Poison,
+                "paralysis" => Ailment.Paralysis,
+                "sleep" => Ailment.Sleep,
+                _ => Ailment.None,
+            };
             if (target.Ailment == Ailment.Sleep) target.SleepTurns = _rng.Next(1, 4);
-            Say($"{target.DisplayName} is {ailment}ed!");
+            Say($"{target.DisplayName} is {ail}ed!");
         }
 
         if (target.IsFainted) Say($"{target.DisplayName} fainted!");
     }
 
-    private static Ailment ParseAilment(string s) => s switch
-    {
-        "burn" => Ailment.Burn,
-        "poison" => Ailment.Poison,
-        "paralysis" => Ailment.Paralysis,
-        "sleep" => Ailment.Sleep,
-        _ => Ailment.None,
-    };
-
-    private void ApplyResidual(Wyldkin w)
+    private void Residual(Wyldkin w)
     {
         if (w.IsFainted) return;
-
         if (w.Ailment == Ailment.Sleep && w.SleepTurns > 0)
         {
             w.SleepTurns--;
             if (w.SleepTurns == 0) { w.Ailment = Ailment.None; Say($"{w.DisplayName} woke up."); }
         }
-
-        var residual = Combat.ResidualDamage(w);
-        if (residual <= 0) return;
-
-        w.Hp = Math.Max(0, w.Hp - residual);
+        var dmg = Combat.ResidualDamage(w);
+        if (dmg <= 0) return;
+        w.Hp = Math.Max(0, w.Hp - dmg);
         Say($"{w.DisplayName} is hurt by its {w.Ailment.ToString().ToLowerInvariant()}.");
         if (w.IsFainted) Say($"{w.DisplayName} fainted!");
     }
 
-    private void FinishTurn()
+    private void Resolve()
     {
         if (_foe.IsFainted)
         {
             var xp = _foe.XpReward;
-            var levels = _player.GainXp(xp);
-            Say($"{_player.DisplayName} gained {xp} XP.");
-            foreach (var level in levels) Say($"{_player.DisplayName} grew to level {level}!");
-            if (_player.PendingEvolution() is { } into)
-                Say($"{_player.DisplayName} is changing... into {GameData.GetSpecies(into).Name}!");
+            foreach (var level in _active.GainXp(xp)) Say($"{_active.DisplayName} grew to level {level}!");
+            Say($"{_active.DisplayName} gained {xp} XP.");
+
+            if (_active.PendingEvolution() is { } into)
+            {
+                var name = GameData.GetSpecies(into).Name;
+                Say($"{_active.DisplayName} is changing... into {name}!");
+            }
+
+            // Next foe, if the trainer has one.
+            if (_foeIndex + 1 < Setup.Foes.Count)
+            {
+                _foeIndex++;
+                _foe = Setup.Foes[_foeIndex];
+                Say($"{Setup.TrainerName} sent out {_foe.DisplayName}!");
+                _afterMessage = Phase.Menu;
+                _phase = Phase.Message;
+                Refresh();
+                return;
+            }
+
+            if (!Setup.IsWild && Setup.Reward > 0) Say($"Received {Setup.Reward} cinders.");
             End("won");
             return;
         }
 
-        if (_player.IsFainted) { End("lost"); return; }
+        if (_active.IsFainted)
+        {
+            var next = State.LiveParty.FirstOrDefault(w => !w.IsFainted);
+            if (next is null) { End("lost"); return; }
+            _active = next;
+            Say($"Go, {_active.DisplayName}!");
+        }
 
         _afterMessage = Phase.Menu;
         _phase = _messages.Count > 0 ? Phase.Message : Phase.Menu;
         Refresh();
     }
 
-    private void AttemptBond()
-    {
-        var orb = GameData.GetItem("bondorb");
-        var chance = Combat.BondChance(_foe, orb.Bonus);
-
-        Say($"Kael threw a {orb.Name}.");
-        Say("The orb rocks... once... twice...");
-
-        if (chance <= 0.0)
-        {
-            Say($"{_foe.DisplayName} will not be bonded.");
-            _afterMessage = Phase.Menu;
-            _phase = Phase.Message;
-            Refresh();
-            return;
-        }
-
-        if (_rng.NextDouble() < chance)
-        {
-            Say($"Gotcha! {_foe.DisplayName} joined the party.");
-            End("bonded");
-            return;
-        }
-
-        Say("Argh — it broke free!");
-
-        var foeMove = Combat.ChooseFoeMove(_foe, _player, _rng);
-        if (foeMove is not null) UseMove(_foe, _player, foeMove);
-        ApplyResidual(_player);
-        FinishTurn();
-    }
-
-    private void AttemptRun()
-    {
-        // Speed-weighted flee, floored so escape is never impossible.
-        var odds = Math.Clamp(_player.EffectiveSpd / Math.Max(1.0, _foe.EffectiveSpd) * 0.6, 0.25, 0.95);
-        if (_rng.NextDouble() < odds) { Say("Got away safely!"); End("fled"); return; }
-
-        Say("Could not get away!");
-        var foeMove = Combat.ChooseFoeMove(_foe, _player, _rng);
-        if (foeMove is not null) UseMove(_foe, _player, foeMove);
-        ApplyResidual(_player);
-        FinishTurn();
-    }
-
     private void End(string outcome)
     {
         Outcome = outcome;
         _afterMessage = Phase.Over;
-        _phase = Phase.Message;
         if (_messages.Count == 0)
         {
             _phase = Phase.Over;
             EmitSignal(SignalName.BattleFinished, outcome);
+            return;
         }
+        _phase = Phase.Message;
         Refresh();
     }
 
@@ -361,17 +426,18 @@ public partial class BattleScene : Node2D
 
     private void Refresh()
     {
-        _foeInfo.Text = Describe(_foe, showXp: false);
-        _playerInfo.Text = Describe(_player, showXp: true);
-
+        _foeInfo.Text = Describe(_foe, false);
+        _playerInfo.Text = Describe(_active, true);
         _log.Text = _messages.Count > 0 ? _messages.Peek() : "";
 
         _options.Text = _phase switch
         {
             Phase.Menu => RenderChoices(MenuItems, _menuIndex),
             Phase.ChooseMove => RenderMoves(),
+            Phase.ChooseSwitch => RenderParty(),
+            Phase.ChooseItem => RenderBag(),
             Phase.Message => _messages.Count > 0 ? "[Z] continue" : "",
-            Phase.Over => $"Battle over: {Outcome}.  [Z] close",
+            Phase.Over => $"[Z] close",
             _ => "",
         };
 
@@ -381,50 +447,54 @@ public partial class BattleScene : Node2D
     private static string Describe(Wyldkin w, bool showXp)
     {
         var ail = w.Ailment == Ailment.None ? "" : $" [{w.Ailment.ToString().ToUpperInvariant()[..3]}]";
-        var bar = HpBar(w);
         var xp = showXp ? $"  xp {w.XpProgress():P0}" : "";
-        return $"{w.DisplayName}  Lv{w.Level}{ail}\n{bar} {w.Hp}/{w.MaxHp}{xp}";
+        return $"{w.DisplayName}  Lv{w.Level}{ail}\n{HpBar(w)} {w.Hp}/{w.MaxHp}{xp}";
     }
 
     private static string HpBar(Wyldkin w)
     {
-        const int width = 16;
+        const int width = 14;
         var filled = w.MaxHp <= 0 ? 0 : (int)Math.Round(width * (double)w.Hp / w.MaxHp);
         filled = Math.Clamp(filled, w.Hp > 0 ? 1 : 0, width);
         return "[" + new string('=', filled) + new string('.', width - filled) + "]";
     }
 
-    private static string RenderChoices(IReadOnlyList<string> items, int index)
-    {
-        var parts = new List<string>();
-        for (var i = 0; i < items.Count; i++)
-            parts.Add(i == index ? $"> {items[i]}" : $"  {items[i]}");
-        return string.Join("   ", parts);
-    }
+    private static string RenderChoices(IReadOnlyList<string> items, int index) =>
+        string.Join("   ", items.Select((s, i) => i == index ? $"> {s}" : $"  {s}"));
 
     private string RenderMoves()
     {
-        var lines = new List<string>();
-        for (var i = 0; i < _player.Moves.Count; i++)
+        var lines = _active.Moves.Select((slot, i) =>
         {
-            var slot = _player.Moves[i];
-            var move = slot.Def;
-            var marker = i == _moveIndex ? ">" : " ";
-            lines.Add($"{marker} {move.Name} ({move.Type}) {slot.Pp}/{slot.MaxPp}");
-        }
+            var m = slot.Def;
+            return $"{(i == _moveIndex ? ">" : " ")} {m.Name} ({m.Type}) {slot.Pp}/{slot.MaxPp}";
+        }).ToList();
         lines.Add("[X] back");
         return string.Join("    ", lines);
     }
 
-    /// <summary>
-    /// Placeholder combatant art: a type-coloured block scaled to the species'
-    /// sprite budget, plus its real sprite when one has been authored. Keeps the
-    /// battle readable before the creature art exists.
-    /// </summary>
+    private string RenderParty()
+    {
+        var lines = State.LiveParty.Select((w, i) =>
+            $"{(i == _listIndex ? ">" : " ")} {w.DisplayName} Lv{w.Level} {w.Hp}/{w.MaxHp}{(w.IsFainted ? " (down)" : "")}");
+        return string.Join("    ", lines) + "    [X] back";
+    }
+
+    private string RenderBag()
+    {
+        var items = UsableItems();
+        if (items.Count == 0) return "empty    [X] back";
+        var lines = items.Select((id, i) =>
+            $"{(i == _listIndex ? ">" : " ")} {GameData.GetItem(id).Name} x{State.ItemCount(id)}");
+        return string.Join("    ", lines) + "    [X] back";
+    }
+
+    /// <summary>Draws each combatant's sprite, falling back to a type-coloured
+    /// block for any creature whose art has not been rendered.</summary>
     private void DrawStage()
     {
-        DrawCombatant(_foe, new Vector2(264, 56), 1f);
-        DrawCombatant(_player, new Vector2(104, 128), -1f);
+        DrawCombatant(_foe, new Vector2(272, 54), 1f);
+        DrawCombatant(_active, new Vector2(104, 122), -1f);
     }
 
     private void DrawCombatant(Wyldkin w, Vector2 centre, float faceX)
@@ -434,8 +504,7 @@ public partial class BattleScene : Node2D
         {
             var tex = GD.Load<Texture2D>(path);
             var size = tex.GetSize();
-            var rect = new Rect2(centre - size / 2f, size);
-            _stage.DrawTextureRect(tex, rect, false);
+            _stage.DrawTextureRect(tex, new Rect2(centre - size / 2f, size), false);
             return;
         }
 
@@ -444,7 +513,6 @@ public partial class BattleScene : Node2D
         var box = new Rect2(centre - new Vector2(res, res) / 2f, new Vector2(res, res));
         _stage.DrawRect(box, colour.Darkened(0.35f));
         _stage.DrawRect(box.Grow(-2), colour);
-        // Facing pip, so the two sides are distinguishable at a glance.
         _stage.DrawRect(new Rect2(centre + new Vector2(faceX * res * 0.3f, 0) - Vector2.One * 2,
                                   Vector2.One * 4), colour.Lightened(0.5f));
     }

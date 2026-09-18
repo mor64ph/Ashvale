@@ -151,6 +151,24 @@ public sealed class Wyldkin
         return gained;
     }
 
+    /// <summary>Total accumulated XP, for saving.</summary>
+    public int XpSnapshot => Xp;
+
+    /// <summary>
+    /// Restores saved progress onto a freshly created instance. Kept separate
+    /// from Create() so the normal construction path cannot be handed an
+    /// inconsistent HP/XP pair by accident.
+    /// </summary>
+    public void RestoreProgress(int xp, int hp, Ailment ailment, string? nickname)
+    {
+        Xp = Math.Max(xp, XpForLevel(Level));
+        RecalcStats();
+        Hp = Math.Clamp(hp, 0, MaxHp);
+        Ailment = ailment;
+        SleepTurns = ailment == Ailment.Sleep ? 2 : 0;
+        Nickname = nickname;
+    }
+
     /// <summary>Progress toward the next level, 0..1.</summary>
     public double XpProgress()
     {

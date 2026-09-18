@@ -1,0 +1,212 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using Godot;
+using Ashvale.Battle;
+
+namespace Ashvale.Core;
+
+/// <summary>Serialisable form of a live Wyldkin.</summary>
+public sealed class WyldkinSave
+{
+    [JsonPropertyName("species")] public string SpeciesId { get; set; } = "";
+    [JsonPropertyName("level")] public int Level { get; set; } = 1;
+    [JsonPropertyName("xp")] public int Xp { get; set; }
+    [JsonPropertyName("hp")] public int Hp { get; set; }
+    [JsonPropertyName("nickname")] public string? Nickname { get; set; }
+    [JsonPropertyName("ailment")] public int Ailment { get; set; }
+    [JsonPropertyName("moves")] public List<MoveSave> Moves { get; set; } = new();
+}
+
+public sealed class MoveSave
+{
+    [JsonPropertyName("id")] public string Id { get; set; } = "";
+    [JsonPropertyName("pp")] public int Pp { get; set; }
+}
+
+/// <summary>
+/// The whole mutable game. One object, so a save is a single serialise and a
+/// load cannot leave half the world on the old file — the legacy build spread
+/// state across several globals and had to hand-roll each one into its save.
+/// </summary>
+public sealed class GameState
+{
+    public const int PartySize = 6;
+
+    [JsonPropertyName("version")] public int Version { get; set; } = 1;
+    [JsonPropertyName("mapId")] public string MapId { get; set; } = "prologue";
+    [JsonPropertyName("x")] public int X { get; set; } = 1;
+    [JsonPropertyName("y")] public int Y { get; set; } = 1;
+    [JsonPropertyName("facing")] public string Facing { get; set; } = "down";
+
+    [JsonPropertyName("cinders")] public int Cinders { get; set; } = 120;
+    [JsonPropertyName("playtimeSeconds")] public double PlaytimeSeconds { get; set; }
+    [JsonPropertyName("savedAtUnix")] public long SavedAtUnix { get; set; }
+
+    [JsonPropertyName("flags")] public HashSet<string> Flags { get; set; } = new();
+    [JsonPropertyName("party")] public List<WyldkinSave> Party { get; set; } = new();
+    [JsonPropertyName("reserve")] public List<WyldkinSave> Reserve { get; set; } = new();
+    [JsonPropertyName("bag")] public Dictionary<string, int> Bag { get; set; } = new();
+
+    /// <summary>Species seen in the wild.</summary>
+    [JsonPropertyName("seen")] public HashSet<string> Seen { get; set; } = new();
+
+    /// <summary>Species successfully bonded.</summary>
+    [JsonPropertyName("bonded")] public HashSet<string> Bonded { get; set; } = new();
+
+    [JsonPropertyName("questsStarted")] public HashSet<string> QuestsStarted { get; set; } = new();
+    [JsonPropertyName("questsTurnedIn")] public HashSet<string> QuestsTurnedIn { get; set; } = new();
+
+    // ---- live (non-serialised) -----------------------------------------
+
+    [JsonIgnore] private readonly List<Wyldkin> _liveParty = new();
+    [JsonIgnore] public IReadOnlyList<Wyldkin> LiveParty => _liveParty;
+
+    // ---- flags ----------------------------------------------------------
+
+    public bool Flag(string name) => Flags.Contains(name);
+
+    /// <summary>Sets a flag. Returns true if it was newly set.</summary>
+    public bool SetFlag(string name) => Flags.Add(name);
+
+    // ---- party ----------------------------------------------------------
+
+    public Wyldkin? Lead => _liveParty.FirstOrDefault(w => !w.IsFainted) ?? _liveParty.FirstOrDefault();
+
+    public bool PartyWiped => _liveParty.Count > 0 && _liveParty.All(w => w.IsFainted);
+
+    /// <summary>Adds to the party, or the reserve when the party is full.</summary>
+    public string AddWyldkin(Wyldkin w)
+    {
+        Bonded.Add(w.SpeciesId);
+        Seen.Add(w.SpeciesId);
+        if (_liveParty.Count < PartySize)
+        {
+            _liveParty.Add(w);
+            return "party";
+        }
+        Reserve.Add(Capture(w));
+        return "reserve";
+    }
+
+    public void HealParty()
+    {
+        foreach (var w in _liveParty) w.HealFull();
+    }
+
+    public void GiveItem(string itemId, int count = 1)
+    {
+        if (count <= 0) return;
+        Bag[itemId] = Bag.GetValueOrDefault(itemId) + count;
+    }
+
+    /// <summary>Consumes one of an item. False when none held.</summary>
+    public bool TakeItem(string itemId)
+    {
+        if (Bag.GetValueOrDefault(itemId) <= 0) return false;
+        Bag[itemId]--;
+        if (Bag[itemId] <= 0) Bag.Remove(itemId);
+        return true;
+    }
+
+    public int ItemCount(string itemId) => Bag.GetValueOrDefault(itemId);
+
+    // ---- quests ---------------------------------------------------------
+
+    /// <summary>Whether a quest step's declarative condition is satisfied.</summary>
+    public bool ConditionMet(QuestCondition c) => c.Kind switch
+    {
+        "flag" => c.Flag is not null && Flag(c.Flag),
+        "caughtAnyOf" => c.SpeciesIds?.Any(Bonded.Contains) ?? false,
+        "caughtAnyOfType" => c.Type is not null && Bonded.Any(id =>
+            GameData.Species.TryGetValue(id, out var sp) && sp.Types.Contains(c.Type)),
+        "caughtTypeVariety" => Bonded
+            .Where(GameData.Species.ContainsKey)
+            .SelectMany(id => GameData.Species[id].Types)
+            .Distinct().Count() >= c.Count,
+        _ => false,
+    };
+
+    /// <summary>A quest is ready to turn in: started, all steps met, not yet claimed.</summary>
+    public bool QuestReady(Quest q)
+    {
+        if (q.IsMain) return false;
+        if (q.StartFlag is not null && !Flag(q.StartFlag)) return false;
+        if (QuestsTurnedIn.Contains(q.Id)) return false;
+        return q.Steps.All(s => ConditionMet(s.Condition));
+    }
+
+    // ---- serialisation --------------------------------------------------
+
+    private static WyldkinSave Capture(Wyldkin w) => new()
+    {
+        SpeciesId = w.SpeciesId,
+        Level = w.Level,
+        Xp = w.XpSnapshot,
+        Hp = w.Hp,
+        Nickname = w.Nickname,
+        Ailment = (int)w.Ailment,
+        Moves = w.Moves.Select(m => new MoveSave { Id = m.MoveId, Pp = m.Pp }).ToList(),
+    };
+
+    private static Wyldkin Restore(WyldkinSave s)
+    {
+        var w = Wyldkin.Create(s.SpeciesId, s.Level);
+        w.RestoreProgress(s.Xp, s.Hp, (Ailment)s.Ailment, s.Nickname);
+        foreach (var m in s.Moves)
+        {
+            var slot = w.Moves.Find(x => x.MoveId == m.Id);
+            if (slot is not null) slot.Pp = Math.Clamp(m.Pp, 0, slot.MaxPp);
+        }
+        return w;
+    }
+
+    /// <summary>Folds the live party into the serialisable list before saving.</summary>
+    public void PrepareForSave()
+    {
+        Party = _liveParty.Select(Capture).ToList();
+        SavedAtUnix = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+    }
+
+    /// <summary>Rebuilds live objects after loading. Must be called once.</summary>
+    public void Rehydrate()
+    {
+        _liveParty.Clear();
+        foreach (var s in Party)
+        {
+            if (!GameData.Species.ContainsKey(s.SpeciesId))
+            {
+                GD.PushWarning($"save references unknown species '{s.SpeciesId}'; dropped");
+                continue;
+            }
+            _liveParty.Add(Restore(s));
+        }
+    }
+
+    /// <summary>A fresh game, with Act 1's starting kit.</summary>
+    public static GameState NewGame()
+    {
+        var st = new GameState
+        {
+            MapId = "prologue",
+            Cinders = 120,
+        };
+        var spawn = GameData.Maps.TryGetValue("prologue", out var m) ? m.Spawn : null;
+        st.X = spawn?.X ?? 7;
+        st.Y = spawn?.Y ?? 8;
+        st.Facing = spawn?.Facing ?? "up";
+        st.GiveItem("salve", 3);
+        st.GiveItem("bondorb", 5);
+        return st;
+    }
+
+    public string Describe()
+    {
+        var span = TimeSpan.FromSeconds(PlaytimeSeconds);
+        var name = GameData.Maps.TryGetValue(MapId, out var m) ? m.Name : MapId;
+        var lead = Party.Count > 0 ? $"{GameData.GetSpecies(Party[0].SpeciesId).Name} Lv{Party[0].Level}" : "no party";
+        return $"{name}  ·  {lead}  ·  {Bonded.Count}/100 bonded  ·  {span:hh\\:mm}";
+    }
+}

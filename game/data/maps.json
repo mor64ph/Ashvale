@@ -31,12 +31,14 @@
       {
         "x": 7,
         "y": 2,
-        "once": "prologueDone"
+        "once": "prologueDone",
+        "run": "prologueEnd"
       },
       {
         "x": 8,
         "y": 2,
-        "once": "prologueDone"
+        "once": "prologueDone",
+        "run": "prologueEnd"
       }
     ]
   },
@@ -66,6 +68,7 @@
       "y": 4,
       "facing": "down"
     },
+    "onEnter": "emberreachEnter",
     "signs": [
       {
         "x": 4,
@@ -138,6 +141,18 @@
           "hair": "#4a2a1a",
           "body": "#7a3a3a",
           "skin": "#d09868"
+        },
+        "visibleIf": {
+          "allOf": [
+            {
+              "flag": "metElari",
+              "negate": false
+            },
+            {
+              "flag": "leaveEmberreach",
+              "negate": true
+            }
+          ]
         }
       },
       {
@@ -189,7 +204,15 @@
           "body": "#7a4a2a",
           "skin": "#d09868"
         },
-        "name": "Forge-Hand"
+        "name": "Forge-Hand",
+        "visibleIf": {
+          "allOf": [
+            {
+              "flag": "leaveEmberreach",
+              "negate": false
+            }
+          ]
+        }
       }
     ],
     "warps": [
@@ -325,12 +348,14 @@
       {
         "x": 9,
         "y": 3,
-        "once": "metElari"
+        "once": "metElari",
+        "run": "elariGlade"
       },
       {
         "x": 10,
         "y": 3,
-        "once": "metElari"
+        "once": "metElari",
+        "run": "elariGlade"
       }
     ],
     "npcs": [
@@ -340,7 +365,15 @@
         "y": 2,
         "facing": "down",
         "kind": "creature",
-        "species": "elari"
+        "species": "elari",
+        "visibleIf": {
+          "allOf": [
+            {
+              "flag": "metElari",
+              "negate": true
+            }
+          ]
+        }
       },
       {
         "id": "lf_stone",
@@ -482,6 +515,14 @@
         "kind": "wild",
         "species": "cinderhound",
         "level": 8,
+        "visibleIf": {
+          "allOf": [
+            {
+              "flag": "route1_hound_done",
+              "negate": true
+            }
+          ]
+        },
         "wildFlag": "route1_hound_done"
       },
       {
@@ -577,6 +618,7 @@
       "y": 1,
       "facing": "down"
     },
+    "onEnter": "circleStoneEnter",
     "encounters": {
       "rate": 0.16,
       "table": [
@@ -655,7 +697,15 @@
           "body": "#3a3a5a",
           "skin": "#e8c090"
         },
-        "name": "Doran"
+        "name": "Doran",
+        "visibleIf": {
+          "allOf": [
+            {
+              "flag": "metDoran",
+              "negate": false
+            }
+          ]
+        }
       },
       {
         "id": "stonefolk1",
@@ -897,12 +947,14 @@
       {
         "x": 9,
         "y": 7,
-        "once": "metCeris"
+        "once": "metCeris",
+        "run": "ceris"
       },
       {
         "x": 10,
         "y": 7,
-        "once": "metCeris"
+        "once": "metCeris",
+        "run": "ceris"
       }
     ],
     "npcs": [
@@ -1029,6 +1081,7 @@
       "y": 1,
       "facing": "down"
     },
+    "onEnter": "havenEnter",
     "npcs": [
       {
         "id": "doran2",
@@ -1153,6 +1206,14 @@
           "hair": "#d8c090",
           "body": "#5a7a4a",
           "skin": "#c89868"
+        },
+        "visibleIf": {
+          "allOf": [
+            {
+              "flag": "act1done",
+              "negate": false
+            }
+          ]
         }
       }
     ],
@@ -1247,12 +1308,14 @@
       {
         "x": 9,
         "y": 2,
-        "once": "coriumSeen"
+        "once": "coriumSeen",
+        "run": "coriumSighting"
       },
       {
         "x": 10,
         "y": 2,
-        "once": "coriumSeen"
+        "once": "coriumSeen",
+        "run": "coriumSighting"
       }
     ],
     "npcs": [
@@ -1595,7 +1658,15 @@
           "body": "#5a4a3a",
           "skin": "#c89060"
         },
-        "name": "Supply Clerk"
+        "name": "Supply Clerk",
+        "visibleIf": {
+          "allOf": [
+            {
+              "flag": "sigil1",
+              "negate": false
+            }
+          ]
+        }
       },
       {
         "id": "ch_terminal",

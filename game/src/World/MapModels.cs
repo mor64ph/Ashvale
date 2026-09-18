@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace Ashvale.World;
@@ -30,6 +31,29 @@ public sealed class Warp
     [JsonPropertyName("tx")] public int Tx { get; set; }
     [JsonPropertyName("ty")] public int Ty { get; set; }
     [JsonPropertyName("facing")] public string? Facing { get; set; }
+
+    /// <summary>Warp is barred until this story flag is set.</summary>
+    [JsonPropertyName("requireFlag")] public string? RequireFlag { get; set; }
+
+    /// <summary>Shown when the player tries a barred warp.</summary>
+    [JsonPropertyName("lockedMsg")] public string? LockedMsg { get; set; }
+}
+
+/// <summary>One term of a visibility gate.</summary>
+public sealed class FlagTerm
+{
+    [JsonPropertyName("flag")] public string Flag { get; set; } = "";
+    [JsonPropertyName("negate")] public bool Negate { get; set; }
+}
+
+/// <summary>
+/// A declarative visibility gate, ported from the legacy live visibleIf()
+/// closures. Conjunction only — the porter fails on `||` rather than
+/// mis-modelling it.
+/// </summary>
+public sealed class FlagGate
+{
+    [JsonPropertyName("allOf")] public List<FlagTerm> AllOf { get; set; } = new();
 }
 
 public sealed class NpcColors
@@ -39,6 +63,21 @@ public sealed class NpcColors
     [JsonPropertyName("skin")] public string? Skin { get; set; }
 }
 
+/// <summary>One member of a trainer's team.</summary>
+public sealed class TeamEntry
+{
+    [JsonPropertyName("s")] public string SpeciesId { get; set; } = "";
+    [JsonPropertyName("lvl")] public int Level { get; set; } = 5;
+
+    /// <summary>Ace: gets the level bump rather than the penalty when scaled.</summary>
+    [JsonPropertyName("boss")] public bool Boss { get; set; }
+}
+
+/// <summary>
+/// A map object. "NPC" is a misnomer inherited from the legacy data — the same
+/// shape covers people, signs-as-objects, lootable props, wild set-pieces and
+/// trainers, discriminated by <see cref="Kind"/>.
+/// </summary>
 public sealed class NpcData
 {
     [JsonPropertyName("id")] public string Id { get; set; } = "";
@@ -48,6 +87,59 @@ public sealed class NpcData
     [JsonPropertyName("kind")] public string Kind { get; set; } = "human";
     [JsonPropertyName("name")] public string? Name { get; set; }
     [JsonPropertyName("colors")] public NpcColors? Colors { get; set; }
+    [JsonPropertyName("sprite")] public string? Sprite { get; set; }
+
+    // ---- conversation ---------------------------------------------------
+
+    /// <summary>
+    /// Repeatable dialogue, spoken every time. Always a LIST of pages in the
+    /// legacy data even when there is only one — modelling it as a string
+    /// throws at load time on the 22 NPCs that use it.
+    /// </summary>
+    [JsonPropertyName("talk")] public List<string>? Talk { get; set; }
+
+    [JsonIgnore] public bool HasTalk => Talk is { Count: > 0 };
+
+    /// <summary>One-shot text, or a prop's description.</summary>
+    [JsonPropertyName("text")] public string? Text { get; set; }
+
+    /// <summary>Flag set after a one-shot fires; also suppresses a repeat.</summary>
+    [JsonPropertyName("once")] public string? Once { get; set; }
+
+    /// <summary>Item id handed over the first time, with an optional count.</summary>
+    [JsonPropertyName("give")] public JsonElement? Give { get; set; }
+
+    /// <summary>Shown once <see cref="Once"/> has already fired.</summary>
+    [JsonPropertyName("emptyText")] public string? EmptyText { get; set; }
+
+    // ---- wild set-piece --------------------------------------------------
+
+    [JsonPropertyName("species")] public string? SpeciesId { get; set; }
+    [JsonPropertyName("level")] public int? Level { get; set; }
+
+    /// <summary>Set once this scripted wild encounter is resolved.</summary>
+    [JsonPropertyName("wildFlag")] public string? WildFlag { get; set; }
+
+    // ---- trainer ---------------------------------------------------------
+
+    [JsonPropertyName("team")] public List<TeamEntry>? Team { get; set; }
+    [JsonPropertyName("reward")] public int Reward { get; set; }
+    [JsonPropertyName("trainerFlag")] public string? TrainerFlag { get; set; }
+    [JsonPropertyName("introText")] public string? IntroText { get; set; }
+    [JsonPropertyName("afterText")] public string? AfterText { get; set; }
+
+    /// <summary>
+    /// Scale the team to the party's average level, so a rematch or a late
+    /// first visit stays relevant instead of trivial.
+    /// </summary>
+    [JsonPropertyName("scale")] public bool Scale { get; set; }
+
+    /// <summary>Only present in the world while this gate holds.</summary>
+    [JsonPropertyName("visibleIf")] public FlagGate? VisibleIf { get; set; }
+
+    [JsonIgnore] public bool IsTrainer => Team is { Count: > 0 };
+    [JsonIgnore] public bool IsWildSetPiece => SpeciesId is not null;
+    [JsonIgnore] public string DisplayName => Name ?? Id;
 }
 
 public sealed class SignData
@@ -64,6 +156,9 @@ public sealed class TriggerData
 
     /// <summary>Flag set when this fires; also prevents it firing again.</summary>
     [JsonPropertyName("once")] public string? Once { get; set; }
+
+    /// <summary>Named story beat to run. See StoryBeats.Run().</summary>
+    [JsonPropertyName("run")] public string? Run { get; set; }
 }
 
 public sealed class EncounterEntry
@@ -119,6 +214,9 @@ public sealed class MapData
     [JsonPropertyName("dark")] public bool Dark { get; set; }
 
     [JsonPropertyName("tint")] public string? Tint { get; set; }
+
+    /// <summary>Named story beat fired on entering this map.</summary>
+    [JsonPropertyName("onEnter")] public string? OnEnter { get; set; }
 
     /// <summary>Whether the overworld HUD is shown. Prologue hides it.</summary>
     [JsonPropertyName("hud")] public bool? Hud { get; set; }

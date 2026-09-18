@@ -1,25 +1,24 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
-using Ashvale.Core;
 using Ashvale.Battle;
+using Ashvale.Core;
+using Ashvale.UI;
 
 namespace Ashvale.World;
 
 /// <summary>
-/// The playable overworld: grid movement, collision, warps and wild encounters,
-/// driven entirely by the ported legacy map data.
+/// The playable overworld: grid movement, collision, warps, wild encounters,
+/// NPC and sign interaction, story triggers and flag-gated content.
 ///
-/// Tiles are drawn as flat colour blocks keyed by tile kind. That is deliberate
-/// placeholder art, not a design choice — the creature art pipeline
-/// (tools/sprite/) is the one being built out first, and the world tileset is
-/// still to come. Using kind-keyed colours means the maps are fully playable and
-/// readable now, and swapping in real tiles later touches only
-/// <see cref="TileColour"/> and the draw call.
+/// Tiles are drawn as flat colour blocks keyed by tile kind — deliberate
+/// placeholder art, isolated to <see cref="TileColour"/> so swapping in a real
+/// tileset is a single edit.
 ///
-/// Movement is tile-at-a-time with a fixed step duration and a one-slot input
-/// buffer, which is what makes grid RPG movement feel responsive rather than
-/// stodgy: pressing the next direction slightly early still registers.
+/// Movement is tile-at-a-time with a fixed step and a one-slot input buffer,
+/// which is what makes grid RPG movement feel responsive: pressing the next
+/// direction slightly early still registers.
 /// </summary>
 public partial class WorldScene : Node2D
 {
@@ -28,6 +27,10 @@ public partial class WorldScene : Node2D
 
     [Export] public string StartMapId { get; set; } = "emberreach";
 
+    public GameState State { get; set; } = null!;
+    public DialogueBox Dialogue { get; set; } = null!;
+
+    private StoryBeats _story = null!;
     private MapData _map = null!;
     private string _mapId = "";
 
@@ -48,13 +51,19 @@ public partial class WorldScene : Node2D
 
     private string? _bufferedDirection;
     private readonly IRandom _rng = new SystemRandom();
+    private readonly HashSet<string> _visitedMaps = new();
 
-    /// <summary>Story flags. Encounter gating reads these.</summary>
-    private readonly HashSet<string> _flags = new();
+    /// <summary>Suppresses encounters briefly after one resolves.</summary>
+    private int _encounterCooldown;
+
+    [Signal] public delegate void WildEncounterEventHandler(string speciesId, int level);
+    [Signal] public delegate void TrainerBattleEventHandler(string npcId);
+    [Signal] public delegate void CreditsRequestedEventHandler();
 
     public override void _Ready()
     {
         GameData.Load();
+        State ??= GameState.NewGame();
 
         _tileLayer = new Node2D { Name = "Tiles" };
         AddChild(_tileLayer);
@@ -74,24 +83,27 @@ public partial class WorldScene : Node2D
 
         BuildHud();
 
-        // The prologue deliberately hides the HUD and runs dark; starting there
-        // by default would make this harness look broken rather than atmospheric.
-        LoadMap(GameData.Maps.ContainsKey(StartMapId) ? StartMapId : "emberreach");
+        if (Dialogue is null)
+        {
+            Dialogue = new DialogueBox { Name = "Dialogue" };
+            AddChild(Dialogue);
+        }
+        _story = new StoryBeats(State, Dialogue, this);
+
+        LoadMap(GameData.Maps.ContainsKey(State.MapId) ? State.MapId : StartMapId,
+                State.X, State.Y, State.Facing);
     }
 
     private void BuildHud()
     {
         _hud = new CanvasLayer { Name = "Hud", Layer = 5 };
         AddChild(_hud);
-
-        _hudLabel = new Label
-        {
-            Position = new Vector2(6, 4),
-            Modulate = new Color(1, 1, 1, 0.85f),
-        };
-        _hudLabel.AddThemeFontSizeOverride("font_size", 10);
+        _hudLabel = new Label { Position = new Vector2(6, 4), Modulate = new Color(1, 1, 1, 0.85f) };
+        _hudLabel.AddThemeFontSizeOverride("font_size", 9);
         _hud.AddChild(_hudLabel);
     }
+
+    // ---- map loading -----------------------------------------------------
 
     public void LoadMap(string mapId, int? atX = null, int? atY = null, string? facing = null)
     {
@@ -103,59 +115,44 @@ public partial class WorldScene : Node2D
         _facing = facing ?? spawn?.Facing ?? "down";
 
         ApplyCameraLimits();
-
         _playerVisual = CellToWorld(_playerCell);
         _camera.Position = _playerVisual;
-        _camera.ResetSmoothing();   // else it slides in from the previous map
+        _camera.ResetSmoothing();
         _stepping = false;
         _bufferedDirection = null;
+        _encounterCooldown = 2;
 
+        SyncStateToPosition();
         _tileLayer.QueueRedraw();
         _entityLayer.QueueRedraw();
         UpdateHud();
 
-        GD.Print($"[world] {mapId} \"{_map.Name}\" {_map.Width}x{_map.Height} " +
-                 $"spawn=({_playerCell.X},{_playerCell.Y}) " +
-                 $"encounters={(_map.Encounters is null ? "none" : $"rate {_map.Encounters.Rate:P0}")}");
+        var firstVisit = _visitedMaps.Add(mapId);
+        if (_map.OnEnter is { } beat) _story.Run(beat, firstVisit);
     }
 
-    /// <summary>
-    /// Clamps the camera to the map so the player never sees past its edge.
-    ///
-    /// Where a map is smaller than the viewport the limits would invert, which
-    /// Godot handles badly (it pins to the wrong corner). In that case the
-    /// limits are centred on the map instead, so a small interior sits in the
-    /// middle of the screen rather than jammed against a corner.
-    /// </summary>
+    private void SyncStateToPosition()
+    {
+        State.MapId = _mapId;
+        State.X = _playerCell.X;
+        State.Y = _playerCell.Y;
+        State.Facing = _facing;
+    }
+
     private void ApplyCameraLimits()
     {
         var view = GetViewport().GetVisibleRect().Size;
         var mapW = _map.Width * TileSize;
         var mapH = _map.Height * TileSize;
 
-        if (mapW >= view.X)
-        {
-            _camera.LimitLeft = 0;
-            _camera.LimitRight = mapW;
-        }
-        else
-        {
-            var half = (int)((view.X - mapW) / 2f);
-            _camera.LimitLeft = -half;
-            _camera.LimitRight = mapW + half;
-        }
+        // Where a map is smaller than the viewport the limits would invert,
+        // which Godot handles by pinning to the wrong corner; centring instead
+        // puts a small interior in the middle of the screen.
+        if (mapW >= view.X) { _camera.LimitLeft = 0; _camera.LimitRight = mapW; }
+        else { var h = (int)((view.X - mapW) / 2f); _camera.LimitLeft = -h; _camera.LimitRight = mapW + h; }
 
-        if (mapH >= view.Y)
-        {
-            _camera.LimitTop = 0;
-            _camera.LimitBottom = mapH;
-        }
-        else
-        {
-            var half = (int)((view.Y - mapH) / 2f);
-            _camera.LimitTop = -half;
-            _camera.LimitBottom = mapH + half;
-        }
+        if (mapH >= view.Y) { _camera.LimitTop = 0; _camera.LimitBottom = mapH; }
+        else { var h = (int)((view.Y - mapH) / 2f); _camera.LimitTop = -h; _camera.LimitBottom = mapH + h; }
     }
 
     private void UpdateHud()
@@ -164,17 +161,37 @@ public partial class WorldScene : Node2D
         _hud.Visible = showHud;
         if (!showHud) return;
 
-        var tile = GameData.TileDefFor(_map.TileAt(_playerCell.X, _playerCell.Y));
-        _hudLabel.Text = $"{_map.Name}   ({_playerCell.X},{_playerCell.Y}) {tile.Kind}";
+        var lead = State.Lead;
+        var party = lead is null ? "no party" : $"{lead.DisplayName} Lv{lead.Level} {lead.Hp}/{lead.MaxHp}";
+        _hudLabel.Text = $"{_map.Name}   {party}   {State.Cinders}c   {State.Bonded.Count}/100";
     }
 
     private static Vector2 CellToWorld(Vector2I cell) =>
         new(cell.X * TileSize + TileSize / 2f, cell.Y * TileSize + TileSize / 2f);
 
+    // ---- visibility gates ------------------------------------------------
+
+    /// <summary>Whether a flag gate currently holds. A null gate always holds.</summary>
+    private bool GateHolds(FlagGate? gate)
+    {
+        if (gate is null) return true;
+        foreach (var term in gate.AllOf)
+            if (State.Flag(term.Flag) == term.Negate) return false;
+        return true;
+    }
+
+    private IEnumerable<NpcData> VisibleNpcs() => _map.Npcs.Where(n => GateHolds(n.VisibleIf));
+
     // ---- input and movement ---------------------------------------------
+
+    private bool Busy => Dialogue is not null && Dialogue.IsOpen;
 
     public override void _Process(double delta)
     {
+        State.PlaytimeSeconds += delta;
+
+        if (Busy) return;
+
         if (_stepping)
         {
             _stepElapsed += delta;
@@ -199,6 +216,15 @@ public partial class WorldScene : Node2D
 
     public override void _UnhandledInput(InputEvent @event)
     {
+        if (Busy) return;
+
+        if (@event.IsActionPressed("confirm") && !_stepping)
+        {
+            Interact();
+            GetViewport().SetInputAsHandled();
+            return;
+        }
+
         // Buffer a direction pressed mid-step so the next step starts instantly.
         if (!_stepping) return;
         foreach (var (action, name) in Directions)
@@ -230,12 +256,15 @@ public partial class WorldScene : Node2D
         _facing = dir;
         var target = _playerCell + Delta(dir);
 
-        if (GameData.IsSolid(_map, target.X, target.Y))
+        var blocked = GameData.IsSolid(_map, target.X, target.Y)
+                      || VisibleNpcs().Any(n => n.X == target.X && n.Y == target.Y);
+
+        if (blocked)
         {
-            // Turning in place still counts as input, so the player can face a
-            // sign or NPC without moving.
+            // Turning in place still counts, so the player can face a sign or
+            // an NPC without moving.
             _entityLayer.QueueRedraw();
-            UpdateHud();
+            SyncStateToPosition();
             return;
         }
 
@@ -246,14 +275,120 @@ public partial class WorldScene : Node2D
         _stepTargetCell = target;
     }
 
-    /// <summary>Warps and encounters resolve on arrival, not on departure.</summary>
+    // ---- interaction -----------------------------------------------------
+
+    private void Interact()
+    {
+        var at = _playerCell + Delta(_facing);
+
+        var npc = VisibleNpcs().FirstOrDefault(n => n.X == at.X && n.Y == at.Y);
+        if (npc is not null) { InteractNpc(npc); return; }
+
+        var sign = _map.Signs.FirstOrDefault(s => s.X == at.X && s.Y == at.Y);
+        if (sign is not null) { Dialogue.Say(sign.Text); return; }
+    }
+
+    private void InteractNpc(NpcData npc)
+    {
+        if (npc.IsTrainer) { InteractTrainer(npc); return; }
+
+        if (npc.IsWildSetPiece && npc.WildFlag is { } wildFlag && !State.Flag(wildFlag))
+        {
+            Dialogue.Say(Pages(npc, "It notices you."), npc.Name,
+                () => StartScriptedWild(npc.SpeciesId!, npc.Level ?? 5, tutorial: false, wildFlag));
+            return;
+        }
+
+        // One-shot text, optionally with a gift, then a different line after.
+        if (npc.Once is { } once)
+        {
+            if (State.Flag(once))
+            {
+                Dialogue.Say(npc.EmptyText is { } e ? new List<string> { e } : Pages(npc, "Nothing left here."),
+                             npc.Name);
+                return;
+            }
+            State.SetFlag(once);
+            var given = GiveFromNpc(npc);
+            var pages = new List<string>();
+            if (npc.Text is { } once1) pages.Add(once1);
+            else pages.AddRange(Pages(npc, "..."));
+            if (given is not null) pages.Add(given);
+            Dialogue.Say(pages, npc.Name);
+            return;
+        }
+
+        if (npc.HasTalk) { Dialogue.Say(npc.Talk!, npc.Name); return; }
+        if (npc.Text is { } text) Dialogue.Say(text, npc.Name);
+    }
+
+    /// <summary>An NPC's dialogue pages, falling back through talk, text, default.</summary>
+    private static List<string> Pages(NpcData npc, string fallback)
+    {
+        if (npc.HasTalk) return npc.Talk!;
+        if (npc.Text is { } t) return new List<string> { t };
+        return new List<string> { fallback };
+    }
+
+    /// <summary>
+    /// Hands over an NPC's `give` payload. The legacy field is either a string
+    /// item id or a { item, count } object, so both shapes are accepted.
+    /// </summary>
+    private string? GiveFromNpc(NpcData npc)
+    {
+        if (npc.Give is not { } give) return null;
+        try
+        {
+            if (give.ValueKind == System.Text.Json.JsonValueKind.String)
+            {
+                var id = give.GetString()!;
+                State.GiveItem(id);
+                return $"(Received {GameData.GetItem(id).Name}.)";
+            }
+            if (give.ValueKind == System.Text.Json.JsonValueKind.Object)
+            {
+                var id = give.GetProperty("item").GetString()!;
+                var count = give.TryGetProperty("count", out var c) ? c.GetInt32() : 1;
+                State.GiveItem(id, count);
+                var name = GameData.GetItem(id).Name;
+                return count > 1 ? $"(Received {name} x{count}.)" : $"(Received {name}.)";
+            }
+        }
+        catch (Exception ex)
+        {
+            GD.PushWarning($"npc '{npc.Id}' has an unreadable give payload: {ex.Message}");
+        }
+        return null;
+    }
+
+    private void InteractTrainer(NpcData npc)
+    {
+        if (npc.TrainerFlag is { } flag && State.Flag(flag))
+        {
+            Dialogue.Say(npc.AfterText ?? $"{npc.DisplayName}: Good match. The road ahead is yours.",
+                         npc.Name);
+            return;
+        }
+        Dialogue.Say(npc.IntroText ?? $"{npc.DisplayName}: Let's see what you have.", npc.Name,
+            () => EmitSignal(SignalName.TrainerBattle, npc.Id));
+    }
+
+    // ---- arrival events --------------------------------------------------
+
     private void OnEnterCell()
     {
+        SyncStateToPosition();
         UpdateHud();
+        if (_encounterCooldown > 0) _encounterCooldown--;
 
         foreach (var warp in _map.Warps)
         {
             if (warp.X != _playerCell.X || warp.Y != _playerCell.Y) continue;
+            if (warp.RequireFlag is { } need && !State.Flag(need))
+            {
+                if (warp.LockedMsg is { } msg) Dialogue.Say(msg);
+                return;
+            }
             LoadMap(warp.To, warp.Tx, warp.Ty, warp.Facing);
             return;
         }
@@ -261,12 +396,8 @@ public partial class WorldScene : Node2D
         foreach (var trigger in _map.Triggers)
         {
             if (trigger.X != _playerCell.X || trigger.Y != _playerCell.Y) continue;
-            if (trigger.Once is { } flag)
-            {
-                if (_flags.Contains(flag)) continue;
-                _flags.Add(flag);
-                GD.Print($"[world] trigger fired: {flag}");
-            }
+            if (trigger.Once is { } flag && !State.SetFlag(flag)) continue;
+            if (trigger.Run is { } beat) { _story.Run(beat); return; }
         }
 
         RollEncounter();
@@ -274,14 +405,16 @@ public partial class WorldScene : Node2D
 
     private void RollEncounter()
     {
+        if (_encounterCooldown > 0) return;
+
         var table = _map.Encounters;
         if (table is null || table.Table.Count == 0) return;
-
         if (!GameData.TileDefFor(_map.TileAt(_playerCell.X, _playerCell.Y)).Encounter) return;
 
         // Gated until the story flag is set — in the lake-forest that is what
         // stops the player meeting wild Wyldkin before Elari teaches bonding.
-        if (table.RequireFlag is { } required && !_flags.Contains(required)) return;
+        if (table.RequireFlag is { } required && !State.Flag(required)) return;
+        if (State.LiveParty.Count == 0) return;   // nothing to fight with
 
         if (_rng.NextDouble() >= table.Rate) return;
 
@@ -292,21 +425,15 @@ public partial class WorldScene : Node2D
             ? entry.MinLevel
             : _rng.Next(entry.MinLevel, entry.MaxLevel + 1);
 
-        var foe = Wyldkin.Create(entry.SpeciesId, level);
-        GD.Print($"[world] wild encounter: {foe.DisplayName} Lv{foe.Level} " +
-                 $"({string.Join("/", foe.Species.Types)}) hp={foe.MaxHp}");
-
+        State.Seen.Add(entry.SpeciesId);
+        _encounterCooldown = 3;
         EmitSignal(SignalName.WildEncounter, entry.SpeciesId, level);
     }
 
-    [Signal] public delegate void WildEncounterEventHandler(string speciesId, int level);
-
     private EncounterEntry? PickWeighted(List<EncounterEntry> entries)
     {
-        var total = 0;
-        foreach (var e in entries) total += Math.Max(0, e.Weight);
-        if (total <= 0) return entries.Count > 0 ? entries[0] : null;
-
+        var total = entries.Sum(e => Math.Max(0, e.Weight));
+        if (total <= 0) return entries.FirstOrDefault();
         var roll = _rng.Next(0, total);
         foreach (var e in entries)
         {
@@ -316,12 +443,28 @@ public partial class WorldScene : Node2D
         return entries[^1];
     }
 
+    /// <summary>A story-scripted wild battle (the bonding tutorial, set-pieces).</summary>
+    public void StartScriptedWild(string speciesId, int level, bool tutorial, string? onResolvedFlag = null)
+    {
+        State.Seen.Add(speciesId);
+        if (onResolvedFlag is not null) State.SetFlag(onResolvedFlag);
+        EmitSignal(SignalName.WildEncounter, speciesId, level);
+    }
+
+    public void ShowCredits() => EmitSignal(SignalName.CreditsRequested);
+
+    /// <summary>Re-reads position from state and refreshes, after a battle.</summary>
+    public void ResumeFromState()
+    {
+        _encounterCooldown = 3;
+        UpdateHud();
+        _entityLayer.QueueRedraw();
+    }
+
     // ---- rendering -------------------------------------------------------
 
-    /// <summary>
-    /// Placeholder tile colours keyed by kind. Replaced wholesale when the real
-    /// tileset lands; kept in one place so that swap is a single edit.
-    /// </summary>
+    /// <summary>Placeholder tile colours keyed by kind, replaced wholesale when
+    /// the real tileset lands.</summary>
     private static Color TileColour(string kind) => kind switch
     {
         "dirt" => new Color("#4a3a30"),
@@ -361,15 +504,12 @@ public partial class WorldScene : Node2D
         for (var y = 0; y < _map.Height; y++)
         for (var x = 0; x < _map.Width; x++)
         {
-            var ch = _map.TileAt(x, y);
-            var def = GameData.TileDefFor(ch);
+            var def = GameData.TileDefFor(_map.TileAt(x, y));
             if (def.Kind == "void") continue;
 
             var rect = new Rect2(x * TileSize, y * TileSize, TileSize, TileSize);
             _tileLayer.DrawRect(rect, TileColour(def.Kind));
 
-            // Encounter tiles get a visible texture hint so tall grass reads as
-            // risky at a glance, the way the legacy build shaded it.
             if (def.Encounter)
             {
                 var inner = new Rect2(rect.Position + new Vector2(3, 5), new Vector2(TileSize - 6, 2));
@@ -394,11 +534,11 @@ public partial class WorldScene : Node2D
             if (open < 0 || close <= open) return new Color(0, 0, 0, 0.5f);
             var parts = css[(open + 1)..close].Split(',');
             if (parts.Length < 3) return new Color(0, 0, 0, 0.5f);
-            var r = float.Parse(parts[0].Trim()) / 255f;
-            var g = float.Parse(parts[1].Trim()) / 255f;
-            var b = float.Parse(parts[2].Trim()) / 255f;
-            var a = parts.Length > 3 ? float.Parse(parts[3].Trim()) : 1f;
-            return new Color(r, g, b, a);
+            return new Color(
+                float.Parse(parts[0].Trim()) / 255f,
+                float.Parse(parts[1].Trim()) / 255f,
+                float.Parse(parts[2].Trim()) / 255f,
+                parts.Length > 3 ? float.Parse(parts[3].Trim()) : 1f);
         }
         catch (Exception)
         {
@@ -408,18 +548,23 @@ public partial class WorldScene : Node2D
 
     private void DrawEntities()
     {
-        foreach (var npc in _map.Npcs)
+        foreach (var npc in VisibleNpcs())
         {
-            var body = npc.Colors?.Body is { } hex ? new Color(hex) : new Color("#7a4a2a");
             var at = CellToWorld(new Vector2I(npc.X, npc.Y));
+            var body = npc.Colors?.Body is { } hex ? new Color(hex) : NpcKindColour(npc.Kind);
             _entityLayer.DrawRect(new Rect2(at - new Vector2(4, 6), new Vector2(8, 12)), body);
             if (npc.Colors?.Skin is { } skin)
                 _entityLayer.DrawRect(new Rect2(at - new Vector2(3, 7), new Vector2(6, 4)), new Color(skin));
+            // Trainers get a marker, so the player can tell a fight from a chat.
+            if (npc.IsTrainer && !(npc.TrainerFlag is { } f && State.Flag(f)))
+                _entityLayer.DrawRect(new Rect2(at + new Vector2(-1.5f, -12), new Vector2(3, 3)),
+                                      new Color("#ffb24a"));
         }
 
-        // Player, with a facing pip so direction is readable.
-        _entityLayer.DrawRect(new Rect2(_playerVisual - new Vector2(4, 7), new Vector2(8, 13)), new Color("#d0502a"));
-        _entityLayer.DrawRect(new Rect2(_playerVisual - new Vector2(3, 8), new Vector2(6, 4)), new Color("#d8a878"));
+        _entityLayer.DrawRect(new Rect2(_playerVisual - new Vector2(4, 7), new Vector2(8, 13)),
+                              new Color("#d0502a"));
+        _entityLayer.DrawRect(new Rect2(_playerVisual - new Vector2(3, 8), new Vector2(6, 4)),
+                              new Color("#d8a878"));
 
         var pip = _facing switch
         {
@@ -431,4 +576,13 @@ public partial class WorldScene : Node2D
         _entityLayer.DrawRect(new Rect2(_playerVisual + pip - new Vector2(1.5f, 1.5f), new Vector2(3, 3)),
                               new Color("#ffb24a"));
     }
+
+    private static Color NpcKindColour(string kind) => kind switch
+    {
+        "trainer" => new Color("#7a3f34"),
+        "sign" => new Color("#7a6242"),
+        "item" => new Color("#ffcf6a"),
+        "machine" => new Color("#44484e"),
+        _ => new Color("#7a4a2a"),
+    };
 }

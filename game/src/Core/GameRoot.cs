@@ -1,94 +1,209 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using Godot;
 using Ashvale.Battle;
+using Ashvale.UI;
 using Ashvale.World;
 
 namespace Ashvale.Core;
 
 /// <summary>
-/// Owns the top-level scene flow: overworld to battle and back.
+/// Top-level flow: title → overworld ⇄ battle, plus autosave and party wipe.
 ///
-/// The world scene is kept alive and merely hidden during a battle rather than
-/// freed and rebuilt. Rebuilding would lose the player's position, facing and
-/// story flags, and the legacy build's equivalent bug — reloading the map after
-/// every encounter — is why it had to re-derive spawn points constantly.
+/// The world scene is kept alive and hidden during a battle rather than freed
+/// and rebuilt — rebuilding would lose position, facing and visited-map state,
+/// and the legacy build's equivalent (reloading the map after every encounter)
+/// is why it had to re-derive spawns constantly.
 /// </summary>
 public partial class GameRoot : Node
 {
-    [Export] public string StartMapId { get; set; } = "emberreach";
-
-    private WorldScene _world = null!;
+    private GameState _state = null!;
+    private WorldScene? _world;
     private BattleScene? _battle;
-    private TouchControlsHolder _touch = null!;
+    private TitleScreen _title = null!;
+    private DialogueBox _dialogue = null!;
+    private TouchControls _touch = null!;
+
+    /// <summary>Set while a trainer battle is running, for reward handling.</summary>
+    private NpcData? _trainerNpc;
 
     public override void _Ready()
     {
         GameData.Load();
 
-        _world = new WorldScene { Name = "World", StartMapId = StartMapId };
-        AddChild(_world);
-        _world.WildEncounter += OnWildEncounter;
+        _dialogue = new DialogueBox { Name = "Dialogue" };
+        AddChild(_dialogue);
 
-        _touch = new TouchControlsHolder();
+        _touch = new TouchControls { Name = "TouchControls" };
         AddChild(_touch);
 
-        GD.Print("[root] overworld active");
+        _title = new TitleScreen { Name = "Title" };
+        _title.StartNewGame += OnNewGame;
+        _title.ContinueGame += OnContinue;
+        _title.LoadGame += OnLoadSlot;
+        AddChild(_title);
+
+        GD.Print("[root] title");
     }
+
+    // ---- title actions ---------------------------------------------------
+
+    private void OnNewGame() => EnterWorld(GameState.NewGame());
+
+    private void OnContinue()
+    {
+        var recent = SaveSystem.MostRecent();
+        if (recent is null) { OnNewGame(); return; }
+        EnterWorld(recent.Value.state);
+    }
+
+    private void OnLoadSlot(int slot)
+    {
+        var loaded = SaveSystem.Load(slot);
+        if (loaded is null)
+        {
+            _dialogue.Say($"Slot {slot} could not be read.");
+            return;
+        }
+        EnterWorld(loaded);
+    }
+
+    private void EnterWorld(GameState state)
+    {
+        _state = state;
+        _title.Visible = false;
+
+        _world = new WorldScene { Name = "World", State = _state, Dialogue = _dialogue };
+        _world.WildEncounter += OnWildEncounter;
+        _world.TrainerBattle += OnTrainerBattle;
+        _world.CreditsRequested += OnCredits;
+        AddChild(_world);
+        MoveChild(_world, 0);   // beneath the UI layers
+
+        GD.Print($"[root] world: {_state.Describe()}");
+    }
+
+    // ---- battle ----------------------------------------------------------
 
     private void OnWildEncounter(string speciesId, int level)
     {
-        if (_battle is not null) return;   // already in a battle
+        StartBattle(new BattleSetup
+        {
+            Foes = new List<Wyldkin> { Wyldkin.Create(speciesId, level) },
+            IsWild = true,
+        });
+    }
 
-        // Release any held touch direction, or the player keeps walking the
-        // instant the battle ends.
-        _touch.Controls?.ReleaseAll();
+    private void OnTrainerBattle(string npcId)
+    {
+        if (_world is null) return;
+        var map = GameData.GetMap(_state.MapId);
+        var npc = map.Npcs.FirstOrDefault(n => n.Id == npcId);
+        if (npc?.Team is null) { GD.PushWarning($"trainer '{npcId}' has no team"); return; }
 
-        _world.SetProcessUnhandledInput(false);
+        _trainerNpc = npc;
+
+        // `scale` keeps a rematch or a late first visit relevant instead of
+        // trivial: the ace gains a level over the party average, the rest lose one.
+        var avg = _state.LiveParty.Count > 0
+            ? (int)Math.Round(_state.LiveParty.Average(w => w.Level))
+            : 5;
+
+        var foes = npc.Team.Select(t =>
+        {
+            var lvl = npc.Scale ? Math.Max(t.Level, avg + (t.Boss ? 1 : -1)) : t.Level;
+            return Wyldkin.Create(t.SpeciesId, Math.Clamp(lvl, 2, 100));
+        }).ToList();
+
+        StartBattle(new BattleSetup
+        {
+            Foes = foes,
+            IsWild = false,
+            TrainerName = npc.DisplayName,
+            Reward = npc.Reward,
+        });
+    }
+
+    private void StartBattle(BattleSetup setup)
+    {
+        if (_battle is not null || _world is null) return;
+
+        // Release held touch input, or the player keeps walking the instant the
+        // battle ends.
+        _touch.ReleaseAll();
+
         _world.ProcessMode = ProcessModeEnum.Disabled;
         _world.Visible = false;
 
         _battle = new BattleScene
         {
             Name = "Battle",
-            FoeSpeciesId = speciesId,
-            FoeLevel = level,
-            PlayerSpeciesId = "elari",
-            PlayerLevel = 7,
+            State = _state,
+            Dialogue = _dialogue,
+            Setup = setup,
         };
         _battle.BattleFinished += OnBattleFinished;
         AddChild(_battle);
-
-        GD.Print($"[root] battle started vs {speciesId} L{level}");
+        MoveChild(_battle, 0);
     }
 
     private void OnBattleFinished(string outcome)
     {
-        GD.Print($"[root] battle finished: {outcome}");
+        if (_battle is not null) { _battle.QueueFree(); _battle = null; }
+        _touch.ReleaseAll();
 
-        if (_battle is not null)
+        if (_trainerNpc is { } npc)
         {
-            _battle.QueueFree();
-            _battle = null;
+            if (outcome == "won")
+            {
+                if (npc.TrainerFlag is { } flag) _state.SetFlag(flag);
+                if (npc.Reward > 0) _state.Cinders += npc.Reward;
+            }
+            _trainerNpc = null;
         }
 
-        _touch.Controls?.ReleaseAll();
-
+        if (_world is null) return;
         _world.Visible = true;
         _world.ProcessMode = ProcessModeEnum.Inherit;
-        _world.SetProcessUnhandledInput(true);
+        _world.ResumeFromState();
+
+        // A wipe returns the player to the last settlement, healed — the genre
+        // convention, and far kinder than a hard game over on mobile.
+        if (_state.PartyWiped)
+        {
+            _state.HealParty();
+            _dialogue.Say(new[]
+            {
+                "Everything goes white at the edges, and then someone is holding you up.",
+                "You wake in Emberreach. Maren does not say anything about it, which is its own kindness.",
+            }, onDone: () =>
+            {
+                _world.LoadMap("emberreach", 3, 4, "down");
+                SaveSystem.Autosave(_state);
+            });
+            return;
+        }
+
+        SaveSystem.Autosave(_state);
     }
 
-    /// <summary>
-    /// Holds a single shared TouchControls instance across scene changes, so the
-    /// control layer is not rebuilt (and its held-action state lost) per scene.
-    /// </summary>
-    private sealed partial class TouchControlsHolder : Node
+    private void OnCredits()
     {
-        public UI.TouchControls? Controls { get; private set; }
-
-        public override void _Ready()
+        SaveSystem.Autosave(_state);
+        _dialogue.Say(new[]
         {
-            Controls = new UI.TouchControls { Name = "TouchControls" };
-            AddChild(Controls);
-        }
+            "ASHVALE — Act 1: \"Roots in Ash\"",
+            "Thank you for playing. Act 2 begins at the Deepvault.",
+            "(Your progress has been saved.)",
+        }, onDone: ReturnToTitle);
+    }
+
+    private void ReturnToTitle()
+    {
+        if (_world is not null) { _world.QueueFree(); _world = null; }
+        _title.RefreshSaves();
+        _title.Visible = true;
+        GD.Print("[root] returned to title");
     }
 }

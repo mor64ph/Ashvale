@@ -190,6 +190,79 @@ const MAP_FIXUPS = [
   },
 ];
 
+/* trigger.run and map.onEnter are live functions in the legacy data, so
+ * JSON.stringify drops them silently — which is why they never showed up when
+ * the PORTED maps.json was inspected. They all do the same thing: dispatch to a
+ * named A.Story.* beat. So the NAME ports cleanly as a string and the C# side
+ * dispatches on it (game/src/World/StoryBeats.cs).
+ *
+ * Anything that is not a plain single dispatch fails loudly rather than being
+ * dropped, because these hooks are the nine Act 1 story beats. */
+function extractStoryHook(fn, where) {
+  const src = fn.toString().replace(/\s+/g, ' ');
+  const m = src.match(/A\.Story\.(\w+)\s*\(/);
+  if (!m) {
+    throw new Error(
+      `unrecognised story hook at ${where}: ${src}
+` +
+      '  Expected a single A.Story.<name>(...) dispatch.');
+  }
+  return m[1];
+}
+
+/* npc.visibleIf gates an NPC on story progress and is also a live function.
+ * All are conjunctions of (possibly negated) flag checks, so they port to a
+ * declarative { allOf: [{flag, negate}] } the C# side evaluates. */
+function extractVisibleIf(fn, where) {
+  const src = fn.toString().replace(/\s+/g, ' ');
+  const terms = [...src.matchAll(/(!?)\s*A\.State\.flag\('([^']+)'\)/g)]
+    .map((m) => ({ flag: m[2], negate: m[1] === '!' }));
+  if (terms.length === 0) {
+    throw new Error(
+      `unrecognised visibleIf at ${where}: ${src}
+` +
+      '  Expected conjunctions of A.State.flag(...) checks.');
+  }
+  if (/\|\|/.test(src)) {
+    throw new Error(`visibleIf at ${where} uses || which portVisibility does not model: ${src}`);
+  }
+  return { allOf: terms };
+}
+
+function portVisibility(maps) {
+  let n = 0;
+  for (const [mapId, map] of Object.entries(maps)) {
+    for (const npc of map.npcs || []) {
+      if (typeof npc.visibleIf === 'function') {
+        npc.visibleIf = extractVisibleIf(npc.visibleIf, `${mapId}/${npc.id}`);
+        n++;
+      }
+    }
+  }
+  console.log(`  visibility gates: ${n} npc.visibleIf ported to declarative flag terms`);
+}
+
+function portStoryHooks(maps) {
+  let triggers = 0, enters = 0;
+  const names = new Set();
+  for (const [mapId, map] of Object.entries(maps)) {
+    if (typeof map.onEnter === 'function') {
+      map.onEnter = extractStoryHook(map.onEnter, `${mapId}.onEnter`);
+      names.add(map.onEnter);
+      enters++;
+    }
+    for (const t of map.triggers || []) {
+      if (typeof t.run === 'function') {
+        t.run = extractStoryHook(t.run, `${mapId} trigger (${t.x},${t.y})`);
+        names.add(t.run);
+        triggers++;
+      }
+    }
+  }
+  console.log(`  story hooks: ${triggers} trigger.run + ${enters} map.onEnter ` +
+              `-> ${names.size} named beats (${[...names].sort().join(', ')})`);
+}
+
 function applyFixups(maps) {
   console.log('\ncontent fixups:');
   if (MAP_FIXUPS.length === 0) {
@@ -222,6 +295,73 @@ const PORT_MANIFEST = {
   worldMap: 'worldmap.json',
   questOrder: 'questorder.json',
 };
+
+/* Field-level coverage for the nested map objects.
+ *
+ * PORT_MANIFEST catches a whole table going missing. It does not catch a table
+ * arriving with fields nobody modelled — which is how the C# NpcData silently
+ * dropped `talk`, `text`, `give`, `team`, `trainerFlag`, `introText` and nine
+ * others, i.e. every piece of NPC interaction content in the game, while the
+ * port still "succeeded".
+ *
+ * Any field here must also exist on the matching class in
+ * game/src/World/MapModels.cs. Adding a field to the data without adding it in
+ * both places now fails the port.
+ */
+const OBJECT_FIELDS = {
+  npc: ['id', 'x', 'y', 'facing', 'kind', 'colors', 'name', 'sprite', 'text',
+        'once', 'give', 'emptyText', 'species', 'level', 'wildFlag', 'talk',
+        'scale', 'team', 'reward', 'trainerFlag', 'introText', 'afterText',
+        'visibleIf'],
+  sign: ['x', 'y', 'text'],
+  warp: ['x', 'y', 'to', 'tx', 'ty', 'facing', 'requireFlag', 'lockedMsg'],
+  trigger: ['x', 'y', 'once', 'run'],
+  map: ['name', 'tiles', 'spawn', 'npcs', 'warps', 'signs', 'triggers',
+        'encounters', 'ambient', 'dark', 'tint', 'hud', 'onEnter'],
+};
+
+function assertObjectFields(maps) {
+  const unknown = {};
+  const note = (kind, field, mapId) => {
+    const key = `${kind}.${field}`;
+    (unknown[key] = unknown[key] || new Set()).add(mapId);
+  };
+
+  for (const [mapId, map] of Object.entries(maps)) {
+    for (const f of Object.keys(map)) {
+      if (!OBJECT_FIELDS.map.includes(f)) note('map', f, mapId);
+    }
+    for (const [kind, list] of [['npc', map.npcs], ['sign', map.signs],
+                                ['warp', map.warps], ['trigger', map.triggers]]) {
+      for (const obj of list || []) {
+        for (const f of Object.keys(obj)) {
+          if (!OBJECT_FIELDS[kind].includes(f)) note(kind, f, mapId);
+        }
+      }
+    }
+  }
+
+  const keys = Object.keys(unknown);
+  if (keys.length) {
+    console.error('\nFAIL: map data has fields nothing models:');
+    for (const k of keys) {
+      const maps = [...unknown[k]].slice(0, 4).join(', ');
+      console.error(`  ${k}  (in ${maps}${unknown[k].size > 4 ? ', …' : ''})`);
+    }
+    console.error('  Add each to OBJECT_FIELDS here AND to game/src/World/MapModels.cs.');
+    process.exit(1);
+  }
+
+  const counts = Object.values(maps).reduce((a, m) => {
+    a.npcs += (m.npcs || []).length;
+    a.signs += (m.signs || []).length;
+    a.warps += (m.warps || []).length;
+    a.triggers += (m.triggers || []).length;
+    return a;
+  }, { npcs: 0, signs: 0, warps: 0, triggers: 0 });
+  console.log(`  map objects: ${counts.npcs} npcs, ${counts.signs} signs, ` +
+              `${counts.warps} warps, ${counts.triggers} triggers — all fields modelled`);
+}
 
 function assertFullCoverage(data) {
   const present = Object.keys(data);
@@ -256,6 +396,8 @@ function main() {
 
   const species = enrichSpecies(data.wyldkin);
 
+  portStoryHooks(data.maps);
+  portVisibility(data.maps);
   applyFixups(data.maps);
 
   console.log('\nwriting:');
@@ -273,6 +415,7 @@ function main() {
   write('worldmap.json', data.worldMap);
   write('questorder.json', data.questOrder);
 
+  assertObjectFields(data.maps);
   assertFullCoverage(data);
 
   // Report the design-relevant breakdown.
