@@ -207,6 +207,9 @@ public sealed class EncounterEntry
 
     /// <summary>Relative weight within the table.</summary>
     [JsonPropertyName("w")] public int Weight { get; set; } = 1;
+
+    /// <summary>Lowest rod tier that can hook this. 0 for anything not fished.</summary>
+    [JsonPropertyName("tier")] public int Tier { get; set; }
 }
 
 public sealed class EncounterTable

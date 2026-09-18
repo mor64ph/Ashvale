@@ -25,6 +25,9 @@ public static class GameData
     public static IReadOnlyDictionary<string, World.MapData> Maps { get; private set; } = new Dictionary<string, World.MapData>();
     public static IReadOnlyDictionary<string, World.TileDef> TileDefs { get; private set; } = new Dictionary<string, World.TileDef>();
 
+    /// <summary>The hand-authored table the porter never overwrites.</summary>
+    public static World.OverworldData Overworld { get; private set; } = new();
+
     public static bool IsLoaded { get; private set; }
 
     private static readonly JsonSerializerOptions JsonOpts = new()
@@ -41,12 +44,26 @@ public static class GameData
         Types = Read<TypeTable>("res://data/types.json");
         Moves = Read<Dictionary<string, Move>>("res://data/moves.json");
         Species = Read<Dictionary<string, Species>>("res://data/species.json");
-        Items = Read<Dictionary<string, ItemDef>>("res://data/items.json");
+        var items = Read<Dictionary<string, ItemDef>>("res://data/items.json");
         Quests = Read<Dictionary<string, Quest>>("res://data/quests.json");
         Shops = Read<Dictionary<string, ShopDef>>("res://data/shops.json");
-        Maps = Read<Dictionary<string, World.MapData>>("res://data/maps.json");
+        var maps = Read<Dictionary<string, World.MapData>>("res://data/maps.json");
         TileDefs = Read<Dictionary<string, World.TileDef>>("res://data/tiledefs.json");
 
+        Overworld = Read<World.OverworldData>("res://data/overworld.json");
+        foreach (var (id, tool) in Overworld.Tools) items[id] = tool;
+        foreach (var (mapId, objects) in Overworld.Placements)
+        {
+            if (!maps.TryGetValue(mapId, out var map))
+            {
+                GD.PushError($"overworld.json places objects on unknown map '{mapId}'");
+                continue;
+            }
+            map.Npcs.AddRange(objects);
+        }
+
+        Items = items;
+        Maps = maps;
         IsLoaded = true;
 
         var problems = Validate();
@@ -115,8 +132,13 @@ public static class GameData
 
         foreach (var (id, item) in Items)
         {
-            if (item.Kind is not ("heal" or "revive" or "capture" or "tm"))
+            if (item.Kind is not ("heal" or "revive" or "capture" or "tm" or "tool"))
                 problems.Add($"item '{id}' has unrecognised kind '{item.Kind}'");
+
+            // A tool that neither fishes nor surfs is a bag entry with nothing
+            // in the game that reads it.
+            if (item.Kind == "tool" && item.RodTier <= 0 && !item.Surf)
+                problems.Add($"tool '{id}' neither fishes nor surfs");
 
             // A TM whose move does not exist is a dead purchase: the shop sells
             // it, the bag holds it, and using it can only fail.
@@ -250,24 +272,66 @@ public static class GameData
                 }
             }
 
-            if (map.Encounters is { } enc)
-            {
-                if (enc.Table.Count == 0)
-                    problems.Add($"map '{mapId}' has an encounter block with an empty table");
-                if (enc.Rate <= 0.0 || enc.Rate > 1.0)
-                    problems.Add($"map '{mapId}' has encounter rate {enc.Rate}, expected 0 < rate <= 1");
-                foreach (var e in enc.Table)
-                {
-                    if (!Species.ContainsKey(e.SpeciesId))
-                        problems.Add($"map '{mapId}' can spawn unknown species '{e.SpeciesId}'");
-                    if (e.MinLevel < 1 || e.MaxLevel < e.MinLevel)
-                        problems.Add($"map '{mapId}' spawn '{e.SpeciesId}' has bad level range " +
-                                     $"{e.MinLevel}..{e.MaxLevel}");
-                }
-            }
+            if (map.Encounters is { } enc) CheckTable($"map '{mapId}'", enc, problems);
+
+            // Water and its tables must agree both ways: a pond with no table
+            // is scenery the rod silently fails on, and a table on a dry map is
+            // authored content nothing can ever roll.
+            var hasWater = false;
+            for (var y = 0; y < map.Height && !hasWater; y++)
+            for (var x = 0; x < map.Width && !hasWater; x++)
+                hasWater = IsWater(map, x, y);
+
+            var water = Overworld.Water.GetValueOrDefault(mapId);
+            if (hasWater && water?.Fish is null)
+                problems.Add($"map '{mapId}' has water tiles but no fishing table in overworld.json");
+            if (water is not null && !hasWater)
+                problems.Add($"map '{mapId}' has water tables but no water tiles");
+            if (water?.Fish is { } fish) CheckTable($"map '{mapId}' fishing", fish, problems);
+            if (water?.Surf is { } surf) CheckTable($"map '{mapId}' surfing", surf, problems);
         }
 
+        // Rods, harness and the tiers they unlock, all of which are only real if
+        // something in the world hands them over.
+        var topRod = 0;
+        foreach (var tool in Overworld.Tools.Values) if (tool.RodTier > topRod) topRod = tool.RodTier;
+        foreach (var w in Overworld.Water.Values)
+        {
+            if (w.Fish is not { } fishing) continue;
+            foreach (var e in fishing.Table)
+                if (e.Tier > topRod)
+                    problems.Add($"fishing entry '{e.SpeciesId}' needs rod tier {e.Tier}, " +
+                                 "and no rod reaches it");
+        }
+
+        var given = new HashSet<string>();
+        foreach (var (_, map) in Maps)
+        foreach (var npc in map.Npcs)
+        {
+            if (npc.Give is not { } give) continue;
+            if (give.ValueKind == JsonValueKind.String) given.Add(give.GetString()!);
+            else if (give.ValueKind == JsonValueKind.Object && give.TryGetProperty("item", out var i)
+                     && i.GetString() is { } itemId) given.Add(itemId);
+        }
+        foreach (var id in Overworld.Tools.Keys)
+            if (!given.Contains(id))
+                problems.Add($"tool '{id}' is defined but nothing in the world gives it out");
+
         return problems;
+    }
+
+    private static void CheckTable(string where, World.EncounterTable table, List<string> problems)
+    {
+        if (table.Table.Count == 0) problems.Add($"{where} has an empty encounter table");
+        if (table.Rate <= 0.0 || table.Rate > 1.0)
+            problems.Add($"{where} has encounter rate {table.Rate}, expected 0 < rate <= 1");
+        foreach (var e in table.Table)
+        {
+            if (!Species.ContainsKey(e.SpeciesId))
+                problems.Add($"{where} can spawn unknown species '{e.SpeciesId}'");
+            if (e.MinLevel < 1 || e.MaxLevel < e.MinLevel)
+                problems.Add($"{where} spawn '{e.SpeciesId}' has bad level range {e.MinLevel}..{e.MaxLevel}");
+        }
     }
 
     // ---- convenience lookups -------------------------------------------
@@ -279,6 +343,13 @@ public static class GameData
         TileDefs.TryGetValue(tile.ToString(), out var d) ? d : new World.TileDef { Kind = "void", Solid = true };
 
     public static bool IsSolid(World.MapData map, int x, int y) => TileDefFor(map.TileAt(x, y)).Solid;
+
+    /// <summary>Water is solid to a walker and open to a surfer, so it needs its own test.</summary>
+    public static bool IsWater(World.MapData map, int x, int y) => TileDefFor(map.TileAt(x, y)).Kind == "water";
+
+    public static World.WaterData? WaterFor(string mapId) => Overworld.Water.GetValueOrDefault(mapId);
+
+    public static int TrainerSight(string npcId) => Overworld.TrainerSight.For(npcId);
 
     public static Species GetSpecies(string id) =>
         Species.TryGetValue(id, out var s) ? s : throw new KeyNotFoundException($"no species '{id}'");

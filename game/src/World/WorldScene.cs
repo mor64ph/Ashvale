@@ -25,6 +25,9 @@ public partial class WorldScene : Node2D
     public const int TileSize = 16;
     private const double StepSeconds = 0.14;
 
+    /// <summary>How long a trainer stands with its marker up before walking over.</summary>
+    private const double AlertSeconds = 0.55;
+
     [Export] public string StartMapId { get; set; } = "emberreach";
 
     public GameState State { get; set; } = null!;
@@ -58,6 +61,21 @@ public partial class WorldScene : Node2D
     private string? _bufferedDirection;
     private readonly IRandom _rng = new SystemRandom();
     private readonly HashSet<string> _visitedMaps = new();
+
+    /// <summary>
+    /// The trainer that has spotted the player, drawn at <see cref="_spotVisual"/>
+    /// rather than on its own tile until the battle clears it.
+    ///
+    /// The approach is purely visual: NpcData comes from the shared static map
+    /// table, so walking its cell would follow the trainer into every later
+    /// save and session.
+    /// </summary>
+    private NpcData? _spotter;
+    private bool _spotWalking;
+    private double _spotElapsed;
+    private Vector2I _spotFromCell;
+    private int _spotSteps;
+    private Vector2 _spotVisual;
 
     /// <summary>Suppresses encounters briefly after one resolves.</summary>
     private int _encounterCooldown;
@@ -142,6 +160,8 @@ public partial class WorldScene : Node2D
         _camera.ResetSmoothing();
         _stepping = false;
         _bufferedDirection = null;
+        _spotter = null;
+        _spotWalking = false;
         _encounterCooldown = 2;
 
         SyncStateToPosition();
@@ -220,7 +240,26 @@ public partial class WorldScene : Node2D
     /// </summary>
     private UI.MenuScreen? _menu;
 
-    private bool Busy => (Dialogue is not null && Dialogue.IsOpen) || _menu is not null;
+    private bool Busy => (Dialogue is not null && Dialogue.IsOpen) || _menu is not null || _spotWalking;
+
+    /// <summary>The player is out on the water rather than standing on land.</summary>
+    private bool Surfing => GameData.IsWater(_map, _playerCell.X, _playerCell.Y);
+
+    private bool CanSurf => State.Bag.Any(kv => kv.Value > 0
+        && GameData.Items.TryGetValue(kv.Key, out var item) && item.Surf);
+
+    /// <summary>The strongest rod held, or 0 for none.</summary>
+    private int RodTier
+    {
+        get
+        {
+            var best = 0;
+            foreach (var (id, count) in State.Bag)
+                if (count > 0 && GameData.Items.TryGetValue(id, out var item) && item.RodTier > best)
+                    best = item.RodTier;
+            return best;
+        }
+    }
 
     private void OpenMenu(UI.MenuScreen screen)
     {
@@ -250,6 +289,7 @@ public partial class WorldScene : Node2D
         _entityLayer.QueueRedraw();
         _lightLayer.QueueRedraw();
 
+        if (_spotWalking) { AdvanceSpot(delta); return; }
         if (Busy) return;
 
         if (_stepping)
@@ -322,10 +362,15 @@ public partial class WorldScene : Node2D
         _facing = dir;
         var target = _playerCell + Delta(dir);
 
-        var blocked = GameData.IsSolid(_map, target.X, target.Y)
-                      || VisibleNpcs().Any(n => n.X == target.X && n.Y == target.Y);
+        // Water is solid in the tile data, so a surfer has to be tested against
+        // the capability instead. Everything else — including stepping back
+        // ashore — is the ordinary solidity test, which means "am I surfing?"
+        // is always just "what am I standing on?" and can never desync.
+        var blocked = GameData.IsWater(_map, target.X, target.Y)
+            ? !CanSurf
+            : GameData.IsSolid(_map, target.X, target.Y);
 
-        if (blocked)
+        if (blocked || VisibleNpcs().Any(n => n.X == target.X && n.Y == target.Y))
         {
             // Turning in place still counts, so the player can face a sign or
             // an NPC without moving.
@@ -352,6 +397,40 @@ public partial class WorldScene : Node2D
 
         var sign = _map.Signs.FirstOrDefault(s => s.X == at.X && s.Y == at.Y);
         if (sign is not null) { Dialogue.Say(sign.Text); return; }
+
+        if (GameData.IsWater(_map, at.X, at.Y)) Fish();
+    }
+
+    /// <summary>
+    /// Casts into the water the player is facing. The rod's tier is what opens
+    /// up the deeper entries in a map's fishing table, so the rare catches sit
+    /// behind tackle rather than behind a level.
+    /// </summary>
+    private void Fish()
+    {
+        var tier = RodTier;
+        if (tier == 0)
+        {
+            Dialogue.Say("Dark water, slow and deep. Nothing to fish it with.");
+            return;
+        }
+
+        var table = GameData.WaterFor(_mapId)?.Fish;
+        var hookable = table?.Table.Where(e => e.Tier <= tier).ToList();
+        if (table is null || hookable is not { Count: > 0 } || State.LiveParty.Count == 0)
+        {
+            Dialogue.Say("You cast, and cast again. Nothing down there is interested.");
+            return;
+        }
+
+        Core.AudioEngine.Play("confirm");
+        var bite = _rng.NextDouble() < table.Rate ? PickWeighted(hookable) : null;
+
+        Dialogue.Say(bite is null
+            ? new List<string> { "You cast.", "Weed, silt, and a long wait." }
+            : new List<string> { "You cast.", "The line snaps tight —" },
+            null,
+            () => { if (bite is not null) Encounter(bite); });
     }
 
     private void InteractNpc(NpcData npc)
@@ -574,16 +653,81 @@ public partial class WorldScene : Node2D
             if (trigger.Run is { } beat) { _story.Run(beat); return; }
         }
 
+        if (TrySpotTrainer()) return;
+
         RollEncounter();
+    }
+
+    /// <summary>
+    /// Starts the approach of the first unbeaten trainer whose line of sight
+    /// the player just walked into. Walls, water and anyone standing in the way
+    /// cut the line short, so a trainer only ever sees down an open lane.
+    /// </summary>
+    private bool TrySpotTrainer()
+    {
+        foreach (var npc in VisibleNpcs())
+        {
+            if (!npc.IsTrainer) continue;
+            if (npc.TrainerFlag is { } flag && State.Flag(flag)) continue;
+
+            var dir = Delta(npc.Facing);
+            var at = new Vector2I(npc.X, npc.Y);
+            var range = GameData.TrainerSight(npc.Id);
+
+            for (var i = 1; i <= range; i++)
+            {
+                at += dir;
+                if (GameData.IsSolid(_map, at.X, at.Y)) break;
+                if (at == _playerCell)
+                {
+                    _spotter = npc;
+                    _spotWalking = true;
+                    _spotSteps = i - 1;
+                    _spotElapsed = 0.0;
+                    _spotFromCell = new Vector2I(npc.X, npc.Y);
+                    _spotVisual = CellToWorld(_spotFromCell);
+                    Core.AudioEngine.Play("encounter");
+                    return true;
+                }
+                var cell = at;
+                if (VisibleNpcs().Any(n => n.X == cell.X && n.Y == cell.Y)) break;
+            }
+        }
+        return false;
+    }
+
+    /// <summary>Marker, then a walk up to one tile short of the player, then the fight.</summary>
+    private void AdvanceSpot(double delta)
+    {
+        _spotElapsed += delta;
+        if (_spotElapsed < AlertSeconds) return;
+
+        var walked = (_spotElapsed - AlertSeconds) / StepSeconds;
+        var whole = Math.Min(_spotSteps, (int)walked);
+        var dir = Delta(_spotter!.Facing);
+        _spotVisual = CellToWorld(_spotFromCell + dir * whole);
+
+        if (whole < _spotSteps)
+        {
+            _spotVisual = _spotVisual.Lerp(CellToWorld(_spotFromCell + dir * (whole + 1)),
+                                           (float)(walked - whole));
+            return;
+        }
+
+        _spotWalking = false;
+        InteractTrainer(_spotter);
     }
 
     private void RollEncounter()
     {
         if (_encounterCooldown > 0) return;
 
-        var table = _map.Encounters;
+        // Out on the water the land table would be wrong in every entry, so a
+        // map that has no surf table simply has nothing living in its water.
+        var onWater = Surfing;
+        var table = onWater ? GameData.WaterFor(_mapId)?.Surf : _map.Encounters;
         if (table is null || table.Table.Count == 0) return;
-        if (!GameData.TileDefFor(_map.TileAt(_playerCell.X, _playerCell.Y)).Encounter) return;
+        if (!onWater && !GameData.TileDefFor(_map.TileAt(_playerCell.X, _playerCell.Y)).Encounter) return;
 
         // Gated until the story flag is set — in the lake-forest that is what
         // stops the player meeting wild Wyldkin before Elari teaches bonding.
@@ -592,9 +736,11 @@ public partial class WorldScene : Node2D
 
         if (_rng.NextDouble() >= table.Rate) return;
 
-        var entry = PickWeighted(table.Table);
-        if (entry is null) return;
+        if (PickWeighted(table.Table) is { } entry) Encounter(entry);
+    }
 
+    private void Encounter(EncounterEntry entry)
+    {
         var level = entry.MinLevel >= entry.MaxLevel
             ? entry.MinLevel
             : _rng.Next(entry.MinLevel, entry.MaxLevel + 1);
@@ -695,6 +841,22 @@ public partial class WorldScene : Node2D
 
     public void ShowCredits() => EmitSignal(SignalName.CreditsRequested);
 
+    /// <summary>
+    /// Puts the player on a cell as though they had just stepped onto it,
+    /// arrival events and all. The shot harness needs this because the two
+    /// things most worth looking at — a trainer's line of sight and riding the
+    /// water — only ever happen on arrival, never at a map's spawn.
+    /// </summary>
+    public void WalkOnto(int x, int y)
+    {
+        _playerCell = new Vector2I(x, y);
+        _playerVisual = CellToWorld(_playerCell);
+        _camera.Position = _playerVisual;
+        _camera.ResetSmoothing();
+        _encounterCooldown = 0;
+        OnEnterCell();
+    }
+
     /// <summary>Re-reads position from state and refreshes, after a battle.</summary>
     /// <summary>
     /// Starts the current map's theme. A map with an encounter table is
@@ -710,6 +872,8 @@ public partial class WorldScene : Node2D
 
     public void ResumeFromState()
     {
+        // The trainer returns to its post while the battle covers the screen.
+        _spotter = null;
         _encounterCooldown = 3;
         UpdateHud();
         _entityLayer.QueueRedraw();
@@ -819,7 +983,8 @@ public partial class WorldScene : Node2D
         foreach (var npc in VisibleNpcs())
         {
             var each = npc;
-            actors.Add((each.Y, () => DrawNpc(each)));
+            var row = ReferenceEquals(each, _spotter) ? (int)(_spotVisual.Y / TileSize) : each.Y;
+            actors.Add((row, () => DrawNpc(each)));
         }
 
         actors.Add((_playerCell.Y, DrawPlayer));
@@ -829,7 +994,10 @@ public partial class WorldScene : Node2D
 
     private void DrawNpc(NpcData npc)
     {
-        var corner = new Vector2(npc.X * TileSize, npc.Y * TileSize);
+        var spotting = ReferenceEquals(npc, _spotter);
+        var corner = spotting
+            ? _spotVisual - new Vector2(8, 8)
+            : new Vector2(npc.X * TileSize, npc.Y * TileSize);
 
         if (npc.Kind == "object")
         {
@@ -852,11 +1020,21 @@ public partial class WorldScene : Node2D
             return;
         }
 
+        var stride = 0;
+        if (spotting && _spotWalking && _spotElapsed > AlertSeconds)
+            stride = (int)((_spotElapsed - AlertSeconds) / StepSeconds * 4) % 2 == 0 ? 1 : 2;
+
         ActorArt.Actor(_entityLayer, corner,
                        Hex(npc.Colors?.Hair, "#3a2a1a"),
                        Hex(npc.Colors?.Skin, "#e0b088"),
                        Hex(npc.Colors?.Body, "#8a5a3a"),
-                       npc.Facing, step: 0);
+                       npc.Facing, stride);
+
+        if (spotting)
+        {
+            if (_spotWalking) ActorArt.Alert(_entityLayer, corner, _spotElapsed);
+            return;
+        }
 
         // Trainers get a marker, so the player can tell a fight from a chat.
         if (npc.IsTrainer && !(npc.TrainerFlag is { } flag && State.Flag(flag)))
@@ -872,10 +1050,26 @@ public partial class WorldScene : Node2D
         var bob = _stepping ? -Mathf.Abs(Mathf.Sin(progress * Mathf.Pi)) : 0f;
         var step = _stepping ? ((int)(progress * 4) % 2 == 0 ? 1 : 2) : 0;
 
+        var hair = new Color("#2a2320");
+        var skin = new Color("#e0b088");
+        var body = new Color("#5a4a6a");
+
+        // Mount and dismount with the stride rather than at the end of it, or
+        // the float pops into existence once the player has already arrived.
+        var afloat = _stepping
+            ? GameData.IsWater(_map, _stepTargetCell.X, _stepTargetCell.Y)
+            : Surfing;
+
+        if (afloat)
+        {
+            ActorArt.Surf(_entityLayer, _playerVisual - new Vector2(8, 8),
+                          hair, skin, body, _facing, _time);
+            return;
+        }
+
         ActorArt.Actor(_entityLayer,
                        _playerVisual - new Vector2(8, 8) + new Vector2(0, bob),
-                       new Color("#2a2320"), new Color("#e0b088"), new Color("#5a4a6a"),
-                       _facing, step);
+                       hair, skin, body, _facing, step);
     }
 
     private static Color Hex(string? value, string fallback) => new(value ?? fallback);

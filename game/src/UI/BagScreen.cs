@@ -45,9 +45,11 @@ public sealed partial class BagScreen : MenuScreen
         var itemId = _ids[Mathf.Clamp(Cursor, 0, _ids.Count - 1)];
         var item = GameData.GetItem(itemId);
 
-        if (item.Kind == "capture")
+        if (item.Kind is "capture" or "tool")
         {
-            _notice = $"{item.Name} only works on a wild Wyldkin.";
+            _notice = item.Kind == "tool"
+                ? $"{item.Name} works out in the world, not from here."
+                : $"{item.Name} only works on a wild Wyldkin.";
             Refresh();
             return;
         }

@@ -95,6 +95,24 @@ public static class WorldCheck
                     problems.Add($"map '{mapId}': all {encounterCells} encounter tiles are unreachable from spawn");
             }
 
+            // A fishing table is only real content if some water tile can be
+            // cast at from dry land — the same failure as an unreachable
+            // encounter tile, and one no reference check can see.
+            if (GameData.WaterFor(mapId)?.Fish is not null)
+            {
+                var castable = false;
+                for (var y = 0; y < map.Height && !castable; y++)
+                for (var x = 0; x < map.Width && !castable; x++)
+                {
+                    if (!GameData.IsWater(map, x, y)) continue;
+                    foreach (var step in Steps)
+                        if (reach.Contains(new Vector2I(x, y) + step)) { castable = true; break; }
+                }
+                if (!castable)
+                    problems.Add($"map '{mapId}': no water tile can be fished from spawn " +
+                                 $"({spawn.X},{spawn.Y})");
+            }
+
             // NPCs the player can never reach cannot be spoken to. Adjacency,
             // not occupancy: NPCs stand on tiles the player cannot enter.
             foreach (var npc in map.Npcs)

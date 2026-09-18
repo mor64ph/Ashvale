@@ -13,6 +13,9 @@ namespace Ashvale.Core;
 /// Args come after `--` so Godot treats them as user args:
 ///     godot --path game res://scenes/Shot.tscn -- --scene=res://scenes/World.tscn --out=world.png
 ///     tools/godot.sh --shot res://scenes/World.tscn world.png
+///
+/// For a world shot, --map=&lt;id&gt; picks the map and --at=x,y walks the player
+/// onto a cell so arrival-driven things can be photographed.
 /// </summary>
 public partial class ShotHarness : Node
 {
@@ -23,6 +26,7 @@ public partial class ShotHarness : Node
         var settleFrames = 6;
         string? menuName = null;
         string? mapId = null;
+        string? at = null;
 
         foreach (var arg in OS.GetCmdlineUserArgs())
         {
@@ -30,6 +34,7 @@ public partial class ShotHarness : Node
             else if (arg.StartsWith("--out=")) outName = arg["--out=".Length..];
             else if (arg.StartsWith("--menu=")) menuName = arg["--menu=".Length..];
             else if (arg.StartsWith("--map=")) mapId = arg["--map=".Length..];
+            else if (arg.StartsWith("--at=")) at = arg["--at=".Length..];
             else if (arg.StartsWith("--frames=")) int.TryParse(arg["--frames=".Length..], out settleFrames);
         }
 
@@ -74,6 +79,16 @@ public partial class ShotHarness : Node
                 }
                 world.LoadMap(mapId);
                 GD.Print($"shot: moved to map {mapId}");
+
+                // Arrival, not placement: a trainer's line of sight and the
+                // surf float both only ever happen because the player stepped
+                // somewhere, so a shot of a spawn point can never show either.
+                var cell = (at ?? "").Split(',');
+                if (cell.Length == 2 && int.TryParse(cell[0], out var cx) && int.TryParse(cell[1], out var cy))
+                {
+                    world.WalkOnto(cx, cy);
+                    GD.Print($"shot: walked onto ({cx},{cy})");
+                }
             }
         }
 

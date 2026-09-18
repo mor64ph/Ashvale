@@ -120,7 +120,7 @@ public sealed class ItemDef
 {
     [JsonPropertyName("name")] public string Name { get; set; } = "";
 
-    /// <summary>"heal" | "revive" | "capture" | "tm".</summary>
+    /// <summary>"heal" | "revive" | "capture" | "tm" | "tool".</summary>
     [JsonPropertyName("kind")] public string Kind { get; set; } = "heal";
 
     /// <summary>HP restored (heal) or fraction of max HP (revive).</summary>
@@ -138,6 +138,12 @@ public sealed class ItemDef
 
     [JsonPropertyName("price")] public int Price { get; set; }
     [JsonPropertyName("desc")] public string Desc { get; set; } = "";
+
+    /// <summary>Rod strength, for "tool" items. Higher tiers hook rarer water species.</summary>
+    [JsonPropertyName("rodTier")] public int RodTier { get; set; }
+
+    /// <summary>Lets its owner cross water tiles on foot.</summary>
+    [JsonPropertyName("surf")] public bool Surf { get; set; }
 
     [JsonIgnore] public bool IsTm => Kind == "tm";
 
