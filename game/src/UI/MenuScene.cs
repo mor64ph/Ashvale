@@ -85,9 +85,14 @@ public sealed partial class MenuScene : MenuScreen
             ($"Reserve {State.ReserveCount}", Ui.Dim),
         };
 
+        // The prologue map has a deliberately empty name (its HUD is hidden),
+        // so a blank first row is real data rather than a lookup failure.
         for (var i = 0; i < lines.Count; i++)
+        {
+            if (i == 0 && lines[i].Item1.Length == 0) continue;
             ci.DrawString(font, new Vector2(x, p.Position.Y + 31 + i * 11), lines[i].Item1,
                           HorizontalAlignment.Left, -1, 8, lines[i].Item2);
+        }
 
         // The lead's condition, which is what the player checks most often.
         if (State.Lead is { } lead)

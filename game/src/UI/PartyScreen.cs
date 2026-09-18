@@ -151,9 +151,11 @@ public sealed partial class PartyScreen : MenuScreen
             if (i == 0)
                 ci.DrawRect(new Rect2(row.Position.X, y, 2, rowH - 2), Ui.Accent);
 
-            var x = row.Position.X + 6;
+            // The cursor sits right of the lead bar, not on top of it — at the
+            // same x the two markers were indistinguishable on the lead row.
+            var x = row.Position.X + 12;
             if (selected)
-                ci.DrawString(font, new Vector2(row.Position.X - 1, y + 15), ">",
+                ci.DrawString(font, new Vector2(row.Position.X + 4, y + 16), ">",
                               HorizontalAlignment.Left, -1, 9, Ui.Accent);
 
             if (Ui.SpriteFor(w.SpeciesId) is { } tex)

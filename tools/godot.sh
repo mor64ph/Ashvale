@@ -19,6 +19,7 @@
 #   tools/godot.sh --import        # reimport assets only
 #   tools/godot.sh --preview-touch # render the touch-control layout to a PNG
 #   tools/godot.sh --export [name] # release-export into dist/ (default: all presets)
+#   tools/godot.sh --shot-menu X   # render a menu screen to a PNG for review
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -96,6 +97,20 @@ case "$MODE" in
       fi
     done
     exit "$FAILED"
+    ;;
+  --shot-menu|shot-menu)
+    # Renders one menu screen over a representative save, so the panels can be
+    # reviewed as images. Needs a real window: --headless cannot render a
+    # viewport to capture.
+    WHICH="${1:-menu}"
+    "$DOTNET_DIR/dotnet" build "$(cygpath -w "$ROOT/game/Ashvale.csproj")" \
+      -v quiet --nologo > /tmp/ashvale-build.log 2>&1 || {
+        echo "error: C# build failed" >&2; tail -20 /tmp/ashvale-build.log >&2; exit 1; }
+    "$GODOT" --path "$GAME" --resolution 1152x648 res://scenes/Shot.tscn \
+      -- "--menu=$WHICH" "--out=menu_$WHICH.png" 2>&1 \
+      | grep -v "RID allocations\|PagedAllocator\|Thread object\|wait_to_finish\|at: ~"
+    echo "wrote: $(cygpath -u "$APPDATA")/Godot/app_userdata/Ashvale/menu_$WHICH.png"
+    exit 0
     ;;
   --headless|headless)
     # Godot runs the existing assembly and does NOT rebuild it, so without this

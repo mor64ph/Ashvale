@@ -194,11 +194,11 @@ public sealed partial class BagScreen : MenuScreen
         var selId = _ids[Mathf.Clamp(Cursor, 0, _ids.Count - 1)];
         var desc = GameData.GetItem(selId).Desc;
         ci.DrawRect(new Rect2(p.Position.X + 6, p.End.Y - 34, p.Size.X - 12, 1), Ui.PanelEdge);
-        ci.DrawString(font, new Vector2(p.Position.X + 8, p.End.Y - 24), desc,
-                      HorizontalAlignment.Left, (int)p.Size.X - 16, 8, Ui.Dim);
+        ci.DrawMultilineString(font, new Vector2(p.Position.X + 8, p.End.Y - 24), desc,
+                               HorizontalAlignment.Left, p.Size.X - 16, 8, 2, Ui.Dim);
         if (_notice is { } msg)
-            ci.DrawString(font, new Vector2(p.Position.X + 8, p.End.Y - 14), msg,
-                          HorizontalAlignment.Left, (int)p.Size.X - 16, 8, Ui.Accent);
+            ci.DrawMultilineString(font, new Vector2(p.Position.X + 8, p.End.Y - 8), msg,
+                                   HorizontalAlignment.Left, p.Size.X - 16, 8, 1, Ui.Accent);
     }
 }
 

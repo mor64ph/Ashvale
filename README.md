@@ -30,8 +30,10 @@ ashvale/
 | Battle scene + turn resolution | **complete** — playable, 1,960-battle sim in CI |
 | World to battle and back | **complete** — the core loop closes |
 | Saves, dialogue, story beats, title screen | **complete** — atomic 3-slot + autosave |
+| Menus: party, summary, bag, Kinlog, reserve, quests, shops | **complete** — 8 screens |
+| NPC interaction: 29 talk actions, TMs, healers, quest turn-ins | **complete** |
 | Packaged builds | **Windows + Linux**; Web is impossible, see [Packaging](#packaging) |
-| Shops, party/Kinlog menus, audio | not started |
+| Audio, Android/iOS export | not started |
 
 ---
 
@@ -70,6 +72,10 @@ tools/godot.sh --headless          # smoke test: loads, validates, cross-checks,
 tools/godot.sh --editor            # open the Godot editor
 tools/godot.sh --preview-touch     # render the touch-control layout to a PNG
 
+# Render any menu screen to a PNG for review, without a device or a human:
+#   menu | party | summary | bag | kinlog | reserve | quests | shop
+tools/godot.sh --shot-menu party
+
 node tools/port_data.js            # re-port legacy data into game/data/*.json
 node tools/crossvalidate.js        # regenerate the battle-formula fixture
 python -m tools.sprite.build       # render creature sprites + enforce art rules
@@ -92,9 +98,28 @@ It is not just "does it start". In ~7s it verifies:
   makes the turn average meaningless
 - all 8 input actions are registered
 
-That reachability check found a real bug in the shipped legacy build: **Maren's
-Forge was unenterable.** Its only entrance warp sat on a solid wall tile one
-square left of the actual door. Corrected in `tools/port_data.js`.
+- **progression gates** — that every flag a warp waits on can actually be set
+  by something. Per-map reachability cannot see this: each map is walkable on
+  its own while the game as a whole is unfinishable
+- every NPC talk action resolves to a beat, quest or shop that exists
+
+Three real bugs these found:
+
+**Maren's Forge was unenterable** in the shipped legacy build. Its only
+entrance warp sat on a solid wall tile one square left of the actual door.
+Corrected in `tools/port_data.js`.
+
+**The game could not be finished.** `npc.talk` was a live function on 29 NPCs
+— Maren, all ten quest givers, all four shops, all four healers — and
+`JSON.stringify` drops functions, so they ported with an id and a name and did
+nothing when spoken to. Emberreach's exits need `leaveEmberreach`, the Circle
+of Stone's need `sigil1`, the Corium ridge needs `sigil2`, and all three are
+granted only by those closures. `portNpcTalk` now extracts them into
+declarative actions and fails loudly on any shape it does not recognise.
+
+**Evolution never happened.** The battle printed "is changing..." and left the
+species alone, so none of the 31 lines could trigger and every third-form
+sprite was unreachable in play.
 
 ### Environment traps
 

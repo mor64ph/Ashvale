@@ -115,8 +115,10 @@ public sealed partial class KinlogScreen : MenuScreen
                       HorizontalAlignment.Left, -1, 8,
                       State.Bonded.Contains(sp.Id) ? Ui.Good : Ui.Dim);
 
-        ci.DrawString(font, new Vector2(area.Position.X, box.End.Y + 14), sp.DexText,
-                      HorizontalAlignment.Left, (int)area.Size.X, 8, Ui.Ink);
+        // Multiline, not DrawString: the latter clips to one line and silently
+        // truncated every entry mid-word.
+        ci.DrawMultilineString(font, new Vector2(area.Position.X, box.End.Y + 14), sp.DexText,
+                               HorizontalAlignment.Left, area.Size.X, 8, 8, Ui.Ink);
 
         // The line this creature belongs to, so evolution is discoverable
         // without having to level one to find out.
