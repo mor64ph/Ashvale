@@ -132,11 +132,10 @@ public partial class WorldScene : Node2D
         UpdateHud();
 
         // A map with an encounter table is wilderness and a map without one is
-        // a settlement or interior, so the theme and the light follow from the
-        // data instead of a per-map list that would drift as maps are added.
-        var outdoor = _map.Encounters is not null;
-        Core.AudioEngine.PlayMusic(outdoor ? "route" : "town");
-        _ambience.SetOutdoor(outdoor);
+        // a settlement or interior, so the theme follows from the data instead
+        // of a per-map list that would drift as maps are added.
+        Core.AudioEngine.PlayMusic(_map.Encounters is not null ? "route" : "town");
+        _ambience.Apply(_map);
 
         var firstVisit = _visitedMaps.Add(mapId);
         if (_map.OnEnter is { } beat) _story.Run(beat, firstVisit);
@@ -743,7 +742,7 @@ public partial class WorldScene : Node2D
     }
 
     /// <summary>Parses the legacy "rgba(r,g,b,a)" tint strings.</summary>
-    private static Color ParseTint(string css)
+    internal static Color ParseTint(string css)
     {
         try
         {

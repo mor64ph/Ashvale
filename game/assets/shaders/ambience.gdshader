@@ -1,10 +1,11 @@
 shader_type canvas_item;
 
-// Post-process over the world: a colour grade, a vignette, and drifting ash.
+// Post-process over the world: the per-map ambient wash, a vignette, and
+// drifting ash.
 //
-// This is the thing the move off Canvas 2D was for. The legacy build could not
-// do any of it, so the basin read as a tile grid rather than as somewhere a
-// smelter had recently poisoned.
+// This is the thing the move off Canvas 2D was for. The vignette and the ash
+// were impossible in Canvas 2D, so the basin read as a tile grid rather than
+// as somewhere a smelter had recently poisoned.
 //
 // Everything is driven off SCREEN_UV quantised to the game's 384x216 grid.
 // The stretch mode is canvas_items, which renders at the *window* resolution
@@ -16,11 +17,12 @@ uniform sampler2D screen_tex : hint_screen_texture, filter_nearest;
 
 uniform vec2 grid = vec2(384.0, 216.0);
 
-// Grade. Multiplied in, so it shifts hue without lifting black. Deliberately
-// not source_color: that would sRGB-convert the value and darken the grade
-// well past what the number says.
-uniform vec3 tint = vec3(0.78, 0.74, 0.86);
-uniform float tint_amount : hint_range(0.0, 1.0) = 0.22;
+// The per-map ambient wash, composited exactly as the legacy build did it:
+// a translucent colour laid over the scene, not a multiply. Deliberately not
+// source_color, which would sRGB-convert the value and darken the wash well
+// past what the authored number says.
+uniform vec3 wash = vec3(0.12, 0.11, 0.16);
+uniform float wash_amount : hint_range(0.0, 1.0) = 0.12;
 
 uniform float vignette : hint_range(0.0, 1.0) = 0.40;
 
@@ -57,7 +59,7 @@ void fragment() {
 
 	vec3 col = texture(screen_tex, SCREEN_UV).rgb;
 
-	col = mix(col, col * tint, tint_amount);
+	col = mix(col, wash, wash_amount);
 
 	// Radial falloff, widened on x so a 16:9 frame darkens evenly rather than
 	// pinching at the sides.

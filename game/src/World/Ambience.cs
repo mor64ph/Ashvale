@@ -31,7 +31,6 @@ public partial class Ambience : CanvasLayer
 
         Resize();
         GetViewport().SizeChanged += Resize;
-        SetOutdoor(true);
     }
 
     private void Resize()
@@ -50,18 +49,30 @@ public partial class Ambience : CanvasLayer
             (int)ProjectSettings.GetSetting("display/window/size/viewport_height")));
     }
 
+    /// <summary>Used only by the one map that authored no ambient colour.</summary>
+    private static readonly Color DefaultWash = new(0.12f, 0.11f, 0.16f, 0.10f);
+
     /// <summary>
-    /// Outdoors reads as cold ash-light with ash falling through it; interiors
-    /// read as warm lamplight with none. Derived from whether a map has an
-    /// encounter table, the same signal the music uses — a hand-kept list of
-    /// which maps are inside would be one more thing to forget to update.
+    /// Takes the wash straight from the map's own <c>ambient</c> colour.
+    ///
+    /// 31 of the 32 maps carry a distinct authored one — cold blues for the
+    /// lake, rust for the smelter, violet for the ridge. The porter brought
+    /// them across and nothing ever read them, so every map was being lit
+    /// identically despite the art direction for each already existing in the
+    /// data. Inventing a fresh palette here would have thrown that away twice.
+    ///
+    /// Ash is the one part not in the data: it follows the encounter table,
+    /// the same signal the music uses, so wilderness gets falling ash and
+    /// settlements and interiors do not.
     /// </summary>
-    public void SetOutdoor(bool outdoor)
+    public void Apply(MapData map)
     {
-        _material.SetShaderParameter("tint",
-            outdoor ? new Vector3(0.76f, 0.75f, 0.90f) : new Vector3(1.00f, 0.86f, 0.66f));
-        _material.SetShaderParameter("tint_amount", outdoor ? 0.26f : 0.22f);
-        _material.SetShaderParameter("vignette", outdoor ? 0.40f : 0.32f);
+        var wash = map.Ambient is null ? DefaultWash : WorldScene.ParseTint(map.Ambient);
+        _material.SetShaderParameter("wash", new Vector3(wash.R, wash.G, wash.B));
+        _material.SetShaderParameter("wash_amount", wash.A);
+
+        var outdoor = map.Encounters is not null;
         _material.SetShaderParameter("ash", outdoor ? 0.55f : 0.0f);
+        _material.SetShaderParameter("vignette", outdoor ? 0.40f : 0.32f);
     }
 }
