@@ -11,7 +11,9 @@
       "hp": 52,
       "atk": 55,
       "def": 50,
-      "spd": 68
+      "spd": 68,
+      "spAtk": 61,
+      "spDef": 57
     },
     "catch": 0,
     "xpYield": 60,
@@ -58,7 +60,9 @@
       "hp": 39,
       "atk": 52,
       "def": 40,
-      "spd": 61
+      "spd": 61,
+      "spAtk": 51,
+      "spDef": 43
     },
     "catch": 190,
     "xpYield": 48,
@@ -101,7 +105,9 @@
       "hp": 60,
       "atk": 80,
       "def": 58,
-      "spd": 84
+      "spd": 84,
+      "spAtk": 79,
+      "spDef": 63
     },
     "catch": 90,
     "xpYield": 128,
@@ -144,7 +150,9 @@
       "hp": 62,
       "atk": 80,
       "def": 56,
-      "spd": 78
+      "spd": 78,
+      "spAtk": 79,
+      "spDef": 60
     },
     "catch": 80,
     "xpYield": 120,
@@ -187,7 +195,9 @@
       "hp": 46,
       "atk": 48,
       "def": 54,
-      "spd": 36
+      "spd": 36,
+      "spAtk": 44,
+      "spDef": 50
     },
     "catch": 190,
     "xpYield": 50,
@@ -235,7 +245,9 @@
       "hp": 72,
       "atk": 68,
       "def": 74,
-      "spd": 44
+      "spd": 44,
+      "spAtk": 74,
+      "spDef": 74
     },
     "catch": 70,
     "xpYield": 132,
@@ -278,7 +290,9 @@
       "hp": 48,
       "atk": 50,
       "def": 46,
-      "spd": 58
+      "spd": 58,
+      "spAtk": 54,
+      "spDef": 49
     },
     "catch": 180,
     "xpYield": 52,
@@ -321,7 +335,9 @@
       "hp": 58,
       "atk": 60,
       "def": 80,
-      "spd": 26
+      "spd": 26,
+      "spAtk": 47,
+      "spDef": 62
     },
     "catch": 150,
     "xpYield": 58,
@@ -364,7 +380,9 @@
       "hp": 42,
       "atk": 54,
       "def": 42,
-      "spd": 74
+      "spd": 74,
+      "spAtk": 53,
+      "spDef": 45
     },
     "catch": 170,
     "xpYield": 54,
@@ -408,7 +426,9 @@
       "hp": 46,
       "atk": 56,
       "def": 44,
-      "spd": 72
+      "spd": 72,
+      "spAtk": 52,
+      "spDef": 41
     },
     "catch": 160,
     "xpYield": 56,
@@ -452,7 +472,9 @@
       "hp": 40,
       "atk": 44,
       "def": 40,
-      "spd": 64
+      "spd": 64,
+      "spAtk": 41,
+      "spDef": 37
     },
     "catch": 190,
     "xpYield": 46,
@@ -495,7 +517,9 @@
       "hp": 44,
       "atk": 46,
       "def": 44,
-      "spd": 68
+      "spd": 68,
+      "spAtk": 45,
+      "spDef": 47
     },
     "catch": 170,
     "xpYield": 55,
@@ -539,7 +563,9 @@
       "hp": 66,
       "atk": 72,
       "def": 70,
-      "spd": 40
+      "spd": 40,
+      "spAtk": 56,
+      "spDef": 55
     },
     "catch": 85,
     "xpYield": 122,
@@ -582,7 +608,9 @@
       "hp": 92,
       "atk": 80,
       "def": 96,
-      "spd": 30
+      "spd": 30,
+      "spAtk": 62,
+      "spDef": 75
     },
     "catch": 30,
     "xpYield": 210,
@@ -626,7 +654,9 @@
       "hp": 90,
       "atk": 76,
       "def": 82,
-      "spd": 58
+      "spd": 58,
+      "spAtk": 79,
+      "spDef": 82
     },
     "catch": 30,
     "xpYield": 240,
@@ -669,7 +699,9 @@
       "hp": 80,
       "atk": 104,
       "def": 76,
-      "spd": 104
+      "spd": 104,
+      "spAtk": 116,
+      "spDef": 85
     },
     "catch": 30,
     "xpYield": 200,
@@ -713,7 +745,9 @@
       "hp": 100,
       "atk": 88,
       "def": 92,
-      "spd": 52
+      "spd": 52,
+      "spAtk": 88,
+      "spDef": 92
     },
     "catch": 30,
     "xpYield": 200,
@@ -756,7 +790,9 @@
       "hp": 44,
       "atk": 40,
       "def": 42,
-      "spd": 52
+      "spd": 52,
+      "spAtk": 39,
+      "spDef": 45
     },
     "catch": 180,
     "xpYield": 52,
@@ -799,7 +835,9 @@
       "hp": 60,
       "atk": 58,
       "def": 56,
-      "spd": 68
+      "spd": 68,
+      "spAtk": 60,
+      "spDef": 61
     },
     "catch": 80,
     "xpYield": 122,
@@ -842,7 +880,9 @@
       "hp": 82,
       "atk": 82,
       "def": 74,
-      "spd": 88
+      "spd": 88,
+      "spAtk": 91,
+      "spDef": 82
     },
     "catch": 45,
     "xpYield": 184,
@@ -885,7 +925,9 @@
       "hp": 40,
       "atk": 46,
       "def": 38,
-      "spd": 58
+      "spd": 58,
+      "spAtk": 45,
+      "spDef": 41
     },
     "catch": 180,
     "xpYield": 52,
@@ -928,7 +970,9 @@
       "hp": 54,
       "atk": 64,
       "def": 50,
-      "spd": 78
+      "spd": 78,
+      "spAtk": 70,
+      "spDef": 55
     },
     "catch": 80,
     "xpYield": 122,
@@ -971,7 +1015,9 @@
       "hp": 74,
       "atk": 90,
       "def": 64,
-      "spd": 98
+      "spd": 98,
+      "spAtk": 100,
+      "spDef": 71
     },
     "catch": 45,
     "xpYield": 184,
@@ -1014,7 +1060,9 @@
       "hp": 46,
       "atk": 52,
       "def": 44,
-      "spd": 56
+      "spd": 56,
+      "spAtk": 51,
+      "spDef": 47
     },
     "catch": 150,
     "xpYield": 56,
@@ -1057,7 +1105,9 @@
       "hp": 62,
       "atk": 74,
       "def": 58,
-      "spd": 72
+      "spd": 72,
+      "spAtk": 81,
+      "spDef": 63
     },
     "catch": 70,
     "xpYield": 128,
@@ -1100,7 +1150,9 @@
       "hp": 84,
       "atk": 94,
       "def": 78,
-      "spd": 84
+      "spd": 84,
+      "spAtk": 98,
+      "spDef": 87
     },
     "catch": 40,
     "xpYield": 190,
@@ -1143,7 +1195,9 @@
       "hp": 50,
       "atk": 48,
       "def": 52,
-      "spd": 38
+      "spd": 38,
+      "spAtk": 44,
+      "spDef": 48
     },
     "catch": 170,
     "xpYield": 54,
@@ -1186,7 +1240,9 @@
       "hp": 68,
       "atk": 66,
       "def": 72,
-      "spd": 46
+      "spd": 46,
+      "spAtk": 60,
+      "spDef": 65
     },
     "catch": 75,
     "xpYield": 126,
@@ -1229,7 +1285,9 @@
       "hp": 90,
       "atk": 88,
       "def": 90,
-      "spd": 52
+      "spd": 52,
+      "spAtk": 84,
+      "spDef": 80
     },
     "catch": 40,
     "xpYield": 188,
@@ -1272,7 +1330,9 @@
       "hp": 42,
       "atk": 44,
       "def": 40,
-      "spd": 60
+      "spd": 60,
+      "spAtk": 43,
+      "spDef": 43
     },
     "catch": 180,
     "xpYield": 52,
@@ -1315,7 +1375,9 @@
       "hp": 56,
       "atk": 64,
       "def": 52,
-      "spd": 80
+      "spd": 80,
+      "spAtk": 70,
+      "spDef": 57
     },
     "catch": 80,
     "xpYield": 122,
@@ -1358,7 +1420,9 @@
       "hp": 76,
       "atk": 86,
       "def": 66,
-      "spd": 100
+      "spd": 100,
+      "spAtk": 96,
+      "spDef": 73
     },
     "catch": 45,
     "xpYield": 184,
@@ -1401,7 +1465,9 @@
       "hp": 48,
       "atk": 50,
       "def": 46,
-      "spd": 60
+      "spd": 60,
+      "spAtk": 57,
+      "spDef": 56
     },
     "catch": 60,
     "xpYield": 70,
@@ -1448,7 +1514,9 @@
       "hp": 74,
       "atk": 76,
       "def": 68,
-      "spd": 86
+      "spd": 86,
+      "spAtk": 97,
+      "spDef": 87
     },
     "catch": 30,
     "xpYield": 200,
@@ -1491,7 +1559,9 @@
       "hp": 54,
       "atk": 52,
       "def": 64,
-      "spd": 30
+      "spd": 30,
+      "spAtk": 41,
+      "spDef": 50
     },
     "catch": 170,
     "xpYield": 56,
@@ -1534,7 +1604,9 @@
       "hp": 80,
       "atk": 82,
       "def": 98,
-      "spd": 36
+      "spd": 36,
+      "spAtk": 59,
+      "spDef": 71
     },
     "catch": 45,
     "xpYield": 172,
@@ -1577,7 +1649,9 @@
       "hp": 50,
       "atk": 56,
       "def": 50,
-      "spd": 44
+      "spd": 44,
+      "spAtk": 54,
+      "spDef": 54
     },
     "catch": 160,
     "xpYield": 56,
@@ -1621,7 +1695,9 @@
       "hp": 82,
       "atk": 88,
       "def": 84,
-      "spd": 40
+      "spd": 40,
+      "spAtk": 85,
+      "spDef": 76
     },
     "catch": 40,
     "xpYield": 178,
@@ -1664,7 +1740,9 @@
       "hp": 300,
       "atk": 200,
       "def": 200,
-      "spd": 100
+      "spd": 100,
+      "spAtk": 156,
+      "spDef": 156
     },
     "catch": 0,
     "xpYield": 0,
@@ -1690,7 +1768,9 @@
       "hp": 46,
       "atk": 62,
       "def": 43,
-      "spd": 63
+      "spd": 63,
+      "spAtk": 70,
+      "spDef": 52
     },
     "catch": 150,
     "xpYield": 51,
@@ -1733,7 +1813,9 @@
       "hp": 73,
       "atk": 98,
       "def": 68,
-      "spd": 100
+      "spd": 100,
+      "spAtk": 125,
+      "spDef": 87
     },
     "catch": 53,
     "xpYield": 200,
@@ -1776,7 +1858,9 @@
       "hp": 63,
       "atk": 43,
       "def": 70,
-      "spd": 30
+      "spd": 30,
+      "spAtk": 44,
+      "spDef": 75
     },
     "catch": 185,
     "xpYield": 48,
@@ -1824,7 +1908,9 @@
       "hp": 104,
       "atk": 71,
       "def": 116,
-      "spd": 49
+      "spd": 49,
+      "spAtk": 78,
+      "spDef": 127
     },
     "catch": 45,
     "xpYield": 190,
@@ -1867,7 +1953,9 @@
       "hp": 65,
       "atk": 88,
       "def": 60,
-      "spd": 89
+      "spd": 89,
+      "spAtk": 80,
+      "spDef": 56
     },
     "catch": 90,
     "xpYield": 140,
@@ -1915,7 +2003,9 @@
       "hp": 99,
       "atk": 63,
       "def": 90,
-      "spd": 53
+      "spd": 53,
+      "spAtk": 63,
+      "spDef": 97
     },
     "catch": 113,
     "xpYield": 128,
@@ -1966,7 +2056,9 @@
       "hp": 41,
       "atk": 56,
       "def": 38,
-      "spd": 57
+      "spd": 57,
+      "spAtk": 60,
+      "spDef": 41
     },
     "catch": 151,
     "xpYield": 55,
@@ -2009,7 +2101,9 @@
       "hp": 67,
       "atk": 90,
       "def": 62,
-      "spd": 91
+      "spd": 91,
+      "spAtk": 98,
+      "spDef": 68
     },
     "catch": 72,
     "xpYield": 126,
@@ -2052,7 +2146,9 @@
       "hp": 76,
       "atk": 103,
       "def": 71,
-      "spd": 105
+      "spd": 105,
+      "spAtk": 108,
+      "spDef": 79
     },
     "catch": 47,
     "xpYield": 185,
@@ -2095,7 +2191,9 @@
       "hp": 66,
       "atk": 42,
       "def": 60,
-      "spd": 36
+      "spd": 36,
+      "spAtk": 41,
+      "spDef": 64
     },
     "catch": 163,
     "xpYield": 57,
@@ -2138,7 +2236,9 @@
       "hp": 100,
       "atk": 63,
       "def": 91,
-      "spd": 54
+      "spd": 54,
+      "spAtk": 69,
+      "spDef": 99
     },
     "catch": 80,
     "xpYield": 126,
@@ -2181,7 +2281,9 @@
       "hp": 114,
       "atk": 72,
       "def": 104,
-      "spd": 62
+      "spd": 62,
+      "spAtk": 75,
+      "spDef": 116
     },
     "catch": 50,
     "xpYield": 199,
@@ -2224,7 +2326,9 @@
       "hp": 63,
       "atk": 43,
       "def": 70,
-      "spd": 30
+      "spd": 30,
+      "spAtk": 34,
+      "spDef": 55
     },
     "catch": 157,
     "xpYield": 53,
@@ -2267,7 +2371,9 @@
       "hp": 91,
       "atk": 63,
       "def": 102,
-      "spd": 43
+      "spd": 43,
+      "spAtk": 45,
+      "spDef": 73
     },
     "catch": 83,
     "xpYield": 130,
@@ -2310,7 +2416,9 @@
       "hp": 109,
       "atk": 75,
       "def": 122,
-      "spd": 52
+      "spd": 52,
+      "spAtk": 50,
+      "spDef": 81
     },
     "catch": 41,
     "xpYield": 192,
@@ -2353,7 +2461,9 @@
       "hp": 60,
       "atk": 42,
       "def": 67,
-      "spd": 29
+      "spd": 29,
+      "spAtk": 41,
+      "spDef": 72
     },
     "catch": 171,
     "xpYield": 58,
@@ -2396,7 +2506,9 @@
       "hp": 91,
       "atk": 63,
       "def": 102,
-      "spd": 43
+      "spd": 43,
+      "spAtk": 69,
+      "spDef": 112
     },
     "catch": 77,
     "xpYield": 121,
@@ -2439,7 +2551,9 @@
       "hp": 106,
       "atk": 73,
       "def": 119,
-      "spd": 51
+      "spd": 51,
+      "spAtk": 91,
+      "spDef": 132
     },
     "catch": 55,
     "xpYield": 188,
@@ -2482,7 +2596,9 @@
       "hp": 45,
       "atk": 70,
       "def": 40,
-      "spd": 68
+      "spd": 68,
+      "spAtk": 65,
+      "spDef": 37
     },
     "catch": 178,
     "xpYield": 56,
@@ -2525,7 +2641,9 @@
       "hp": 67,
       "atk": 105,
       "def": 60,
-      "spd": 102
+      "spd": 102,
+      "spAtk": 101,
+      "spDef": 54
     },
     "catch": 47,
     "xpYield": 196,
@@ -2568,7 +2686,9 @@
       "hp": 39,
       "atk": 61,
       "def": 35,
-      "spd": 59
+      "spd": 59,
+      "spAtk": 65,
+      "spDef": 38
     },
     "catch": 164,
     "xpYield": 52,
@@ -2611,7 +2731,9 @@
       "hp": 61,
       "atk": 95,
       "def": 55,
-      "spd": 92
+      "spd": 92,
+      "spAtk": 104,
+      "spDef": 60
     },
     "catch": 79,
     "xpYield": 122,
@@ -2654,7 +2776,9 @@
       "hp": 71,
       "atk": 112,
       "def": 64,
-      "spd": 108
+      "spd": 108,
+      "spAtk": 117,
+      "spDef": 71
     },
     "catch": 54,
     "xpYield": 187,
@@ -2697,7 +2821,9 @@
       "hp": 98,
       "atk": 62,
       "def": 89,
-      "spd": 53
+      "spd": 53,
+      "spAtk": 48,
+      "spDef": 69
     },
     "catch": 91,
     "xpYield": 140,
@@ -2740,7 +2866,9 @@
       "hp": 49,
       "atk": 49,
       "def": 49,
-      "spd": 47
+      "spd": 47,
+      "spAtk": 55,
+      "spDef": 60
     },
     "catch": 188,
     "xpYield": 50,
@@ -2783,7 +2911,9 @@
       "hp": 78,
       "atk": 78,
       "def": 76,
-      "spd": 73
+      "spd": 73,
+      "spAtk": 100,
+      "spDef": 97
     },
     "catch": 90,
     "xpYield": 124,
@@ -2826,7 +2956,9 @@
       "hp": 91,
       "atk": 91,
       "def": 89,
-      "spd": 85
+      "spd": 85,
+      "spAtk": 122,
+      "spDef": 119
     },
     "catch": 49,
     "xpYield": 190,
@@ -2869,7 +3001,9 @@
       "hp": 53,
       "atk": 73,
       "def": 47,
-      "spd": 45
+      "spd": 45,
+      "spAtk": 72,
+      "spDef": 50
     },
     "catch": 170,
     "xpYield": 50,
@@ -2912,7 +3046,9 @@
       "hp": 80,
       "atk": 110,
       "def": 70,
-      "spd": 67
+      "spd": 67,
+      "spAtk": 114,
+      "spDef": 77
     },
     "catch": 51,
     "xpYield": 185,
@@ -2955,7 +3091,9 @@
       "hp": 55,
       "atk": 55,
       "def": 54,
-      "spd": 52
+      "spd": 52,
+      "spAtk": 54,
+      "spDef": 58
     },
     "catch": 185,
     "xpYield": 48,
@@ -3003,7 +3141,9 @@
       "hp": 87,
       "atk": 87,
       "def": 86,
-      "spd": 82
+      "spd": 82,
+      "spAtk": 79,
+      "spDef": 78
     },
     "catch": 53,
     "xpYield": 181,
@@ -3046,7 +3186,9 @@
       "hp": 40,
       "atk": 64,
       "def": 36,
-      "spd": 62
+      "spd": 62,
+      "spAtk": 66,
+      "spDef": 39
     },
     "catch": 190,
     "xpYield": 54,
@@ -3093,7 +3235,9 @@
       "hp": 60,
       "atk": 95,
       "def": 54,
-      "spd": 92
+      "spd": 92,
+      "spAtk": 104,
+      "spDef": 59
     },
     "catch": 80,
     "xpYield": 120,
@@ -3137,7 +3281,9 @@
       "hp": 72,
       "atk": 114,
       "def": 65,
-      "spd": 110
+      "spd": 110,
+      "spAtk": 148,
+      "spDef": 80
     },
     "catch": 43,
     "xpYield": 196,
@@ -3180,7 +3326,9 @@
       "hp": 63,
       "atk": 43,
       "def": 70,
-      "spd": 30
+      "spd": 30,
+      "spAtk": 42,
+      "spDef": 75
     },
     "catch": 150,
     "xpYield": 57,
@@ -3223,7 +3371,9 @@
       "hp": 93,
       "atk": 64,
       "def": 104,
-      "spd": 44
+      "spd": 44,
+      "spAtk": 70,
+      "spDef": 114
     },
     "catch": 77,
     "xpYield": 124,
@@ -3267,7 +3417,9 @@
       "hp": 109,
       "atk": 75,
       "def": 122,
-      "spd": 52
+      "spd": 52,
+      "spAtk": 94,
+      "spDef": 136
     },
     "catch": 55,
     "xpYield": 200,
@@ -3310,7 +3462,9 @@
       "hp": 67,
       "atk": 42,
       "def": 61,
-      "spd": 36
+      "spd": 36,
+      "spAtk": 41,
+      "spDef": 65
     },
     "catch": 157,
     "xpYield": 57,
@@ -3353,7 +3507,9 @@
       "hp": 98,
       "atk": 61,
       "def": 89,
-      "spd": 53
+      "spd": 53,
+      "spAtk": 67,
+      "spDef": 97
     },
     "catch": 86,
     "xpYield": 132,
@@ -3396,7 +3552,9 @@
       "hp": 116,
       "atk": 73,
       "def": 105,
-      "spd": 62
+      "spd": 62,
+      "spAtk": 76,
+      "spDef": 117
     },
     "catch": 44,
     "xpYield": 190,
@@ -3439,7 +3597,9 @@
       "hp": 93,
       "atk": 64,
       "def": 104,
-      "spd": 44
+      "spd": 44,
+      "spAtk": 72,
+      "spDef": 127
     },
     "catch": 103,
     "xpYield": 133,
@@ -3482,7 +3642,9 @@
       "hp": 49,
       "atk": 67,
       "def": 43,
-      "spd": 41
+      "spd": 41,
+      "spAtk": 66,
+      "spDef": 46
     },
     "catch": 169,
     "xpYield": 51,
@@ -3525,7 +3687,9 @@
       "hp": 76,
       "atk": 105,
       "def": 67,
-      "spd": 64
+      "spd": 64,
+      "spAtk": 115,
+      "spDef": 73
     },
     "catch": 70,
     "xpYield": 122,
@@ -3568,7 +3732,9 @@
       "hp": 89,
       "atk": 121,
       "def": 78,
-      "spd": 74
+      "spd": 74,
+      "spAtk": 126,
+      "spDef": 87
     },
     "catch": 42,
     "xpYield": 198,
@@ -3611,7 +3777,9 @@
       "hp": 50,
       "atk": 68,
       "def": 44,
-      "spd": 42
+      "spd": 42,
+      "spAtk": 63,
+      "spDef": 41
     },
     "catch": 187,
     "xpYield": 52,
@@ -3654,7 +3822,9 @@
       "hp": 76,
       "atk": 104,
       "def": 67,
-      "spd": 64
+      "spd": 64,
+      "spAtk": 94,
+      "spDef": 61
     },
     "catch": 74,
     "xpYield": 124,
@@ -3697,7 +3867,9 @@
       "hp": 87,
       "atk": 119,
       "def": 77,
-      "spd": 73
+      "spd": 73,
+      "spAtk": 114,
+      "spDef": 68
     },
     "catch": 47,
     "xpYield": 194,
@@ -3740,7 +3912,9 @@
       "hp": 44,
       "atk": 70,
       "def": 40,
-      "spd": 68
+      "spd": 68,
+      "spAtk": 69,
+      "spDef": 43
     },
     "catch": 163,
     "xpYield": 58,
@@ -3784,7 +3958,9 @@
       "hp": 67,
       "atk": 106,
       "def": 60,
-      "spd": 102
+      "spd": 102,
+      "spAtk": 108,
+      "spDef": 54
     },
     "catch": 53,
     "xpYield": 182,
@@ -3827,7 +4003,9 @@
       "hp": 46,
       "atk": 62,
       "def": 43,
-      "spd": 63
+      "spd": 63,
+      "spAtk": 48,
+      "spDef": 34
     },
     "catch": 170,
     "xpYield": 57,
@@ -3870,7 +4048,9 @@
       "hp": 73,
       "atk": 98,
       "def": 68,
-      "spd": 100
+      "spd": 100,
+      "spAtk": 71,
+      "spDef": 49
     },
     "catch": 49,
     "xpYield": 193,
@@ -3913,7 +4093,9 @@
       "hp": 72,
       "atk": 99,
       "def": 63,
-      "spd": 60
+      "spd": 60,
+      "spAtk": 102,
+      "spDef": 68
     },
     "catch": 95,
     "xpYield": 113,
@@ -3960,7 +4142,9 @@
       "hp": 49,
       "atk": 49,
       "def": 48,
-      "spd": 46
+      "spd": 46,
+      "spAtk": 48,
+      "spDef": 52
     },
     "catch": 152,
     "xpYield": 54,
@@ -4003,7 +4187,9 @@
       "hp": 80,
       "atk": 80,
       "def": 78,
-      "spd": 75
+      "spd": 75,
+      "spAtk": 87,
+      "spDef": 85
     },
     "catch": 83,
     "xpYield": 125,
@@ -4046,7 +4232,9 @@
       "hp": 91,
       "atk": 91,
       "def": 89,
-      "spd": 85
+      "spd": 85,
+      "spAtk": 114,
+      "spDef": 99
     },
     "catch": 40,
     "xpYield": 181,
@@ -4089,7 +4277,9 @@
       "hp": 41,
       "atk": 64,
       "def": 37,
-      "spd": 62
+      "spd": 62,
+      "spAtk": 63,
+      "spDef": 40
     },
     "catch": 181,
     "xpYield": 55,
@@ -4132,7 +4322,9 @@
       "hp": 62,
       "atk": 97,
       "def": 55,
-      "spd": 94
+      "spd": 94,
+      "spAtk": 106,
+      "spDef": 60
     },
     "catch": 84,
     "xpYield": 127,
@@ -4175,7 +4367,9 @@
       "hp": 71,
       "atk": 112,
       "def": 64,
-      "spd": 109
+      "spd": 109,
+      "spAtk": 117,
+      "spDef": 71
     },
     "catch": 48,
     "xpYield": 196,
@@ -4219,7 +4413,9 @@
       "hp": 64,
       "atk": 86,
       "def": 59,
-      "spd": 87
+      "spd": 87,
+      "spAtk": 81,
+      "spDef": 55
     },
     "catch": 127,
     "xpYield": 122,
@@ -4270,7 +4466,9 @@
       "hp": 53,
       "atk": 73,
       "def": 47,
-      "spd": 44
+      "spd": 44,
+      "spAtk": 57,
+      "spDef": 37
     },
     "catch": 164,
     "xpYield": 57,
@@ -4313,7 +4511,9 @@
       "hp": 83,
       "atk": 113,
       "def": 73,
-      "spd": 69
+      "spd": 69,
+      "spAtk": 81,
+      "spDef": 53
     },
     "catch": 42,
     "xpYield": 180,

@@ -23,6 +23,7 @@ public partial class ShotHarness : Node
         var settleFrames = 6;
         string? menuName = null;
         string? mapId = null;
+        var presses = 0;
 
         foreach (var arg in OS.GetCmdlineUserArgs())
         {
@@ -30,6 +31,7 @@ public partial class ShotHarness : Node
             else if (arg.StartsWith("--out=")) outName = arg["--out=".Length..];
             else if (arg.StartsWith("--menu=")) menuName = arg["--menu=".Length..];
             else if (arg.StartsWith("--map=")) mapId = arg["--map=".Length..];
+            else if (arg.StartsWith("--press=")) int.TryParse(arg["--press=".Length..], out presses);
             else if (arg.StartsWith("--frames=")) int.TryParse(arg["--frames=".Length..], out settleFrames);
         }
 
@@ -42,6 +44,13 @@ public partial class ShotHarness : Node
                 return;
             }
             AddChild(menu);
+
+            // A battle opens on its intro line, so the menus that are actually
+            // new — the per-creature prompt and the target list — are only
+            // reachable a few confirms in.
+            if (menu is BattleScene battle)
+                for (var i = 0; i < presses; i++) battle.OnConfirm();
+
             GD.Print($"shot: built menu {menuName}");
         }
         else
@@ -153,6 +162,18 @@ public partial class ShotHarness : Node
             {
                 State = state,
                 Setup = new BattleSetup { Foes = { HurtFoe() }, IsWild = true },
+            },
+
+            // Four combatants at once is the layout that can actually collide:
+            // two more info panels and two more sprites on a 384x216 stage.
+            "battle2" => new BattleScene
+            {
+                State = state,
+                Setup = new BattleSetup
+                {
+                    Foes = { HurtFoe(), Wyldkin.Create("basaltus", 15) },
+                    IsWild = false, IsDouble = true, TrainerName = "Warden Tovak", Reward = 300,
+                },
             },
             "shop" => GameData.FindShop("voltspire") is { } shop
                 ? new ShopScreen { State = state, Shop = shop }

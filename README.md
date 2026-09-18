@@ -25,12 +25,14 @@ it, where every thread stands, and the traps that fail silently.
 | Creature design direction, all 100 species | **complete** — [design/](design/) |
 | Data port to JSON | **complete** — all 11 legacy tables, coverage-guarded |
 | Godot project + C# data layer | **complete** — boots, loads, validates |
-| Battle formulas in C# | **complete** — pinned to legacy by a 100-case fixture |
+| Battle formulas in C# | **complete** — pinned to legacy by a 100-case fixture, ailments included |
+| Physical/special split | **complete** — SpAtk/SpDef derived in the porter, separately cross-checked |
 | Overworld: movement, collision, warps, encounters | **complete** — playable |
 | Mobile on-screen controls | **complete** — d-pad + buttons, auto-hiding |
 | Sprite pipeline + rule validators | **complete** — [design/04](design/04-ART-PIPELINE.md) |
 | Creature art | **all 100** authored and validated; see the honesty note in design/04 |
 | Battle scene + turn resolution | **complete** — playable, 1,960-battle sim in CI |
+| Double battles | **complete** — `BattleSetup.IsDouble`; no content uses it yet |
 | Battle presentation | **complete** — slides, lunges, effectiveness-scaled recoil, draining meters |
 | World to battle and back | **complete** — the core loop closes |
 | Saves, dialogue, story beats, title screen | **complete** — atomic 3-slot + autosave |
@@ -89,8 +91,10 @@ tools/godot.sh --editor            # open the Godot editor
 tools/godot.sh --preview-touch     # render the touch-control layout to a PNG
 
 # Render any screen to a PNG for review, without a device or a human:
-#   menu | party | summary | bag | kinlog | reserve | quests | shop | options | battle
+#   menu | party | summary | bag | kinlog | reserve | quests | shop | options
+#   battle | battle2   (battle2 is a 2-vs-2; --press=N steps its menus)
 tools/godot.sh --shot-menu battle
+tools/godot.sh --shot-menu battle2 --press=3
 
 node tools/port_data.js            # re-port legacy data into game/data/*.json
 node tools/crossvalidate.js        # regenerate the battle-formula fixture
@@ -108,11 +112,20 @@ It is not just "does it start". In ~7s it verifies:
   on walkable tiles
 - **flood-fill reachability** — that warps, NPCs and encounter tiles can
   actually be walked to from the spawn
-- the battle formulas still match the legacy JS exactly, over 100 cases
+- the battle formulas still match the legacy JS exactly, over 100 cases —
+  including ailments, which for a long time no case set
+- the physical/special split leaves the physical half byte-identical to legacy
+  while actually re-pricing special moves, and the derived SpAtk/SpDef spread
+  is sane
+- every ailment string in the data maps to a condition that changes something
+  observable — speed, a lost turn, chip damage or a weakened physical hit
 - **1,960 battles** play to completion headlessly, asserting that turns
   terminate and state stays sane (no negative HP, no orphaned sleep counters,
   no stalls). Split into even-level and mismatched cohorts, because mixing them
   makes the turn average meaningless
+- **120 more battles through `BattleScene` itself**, half of them 2-vs-2, which
+  is the only thing that exercises command collection, targeting, replacement
+  and XP splitting rather than a second copy of the rules
 - all 8 input actions are registered, and all 23 audio files and the ambience
   shader are loadable
 - the battle animations setting changes observable output in **both**
@@ -145,11 +158,15 @@ sprite was unreachable in play.
 
 Not broken code — **working code nobody calls, and authored work nobody
 ported.** Every check here proves a thing *can* load; none of them proved
-anything loads it. Five instances so far, none of which failed a single test:
+anything loads it. Nine instances so far, none of which failed a single test:
 
 | Thing | State when found |
 |---|---|
 | `npc.talk` on 29 NPCs | dropped silently by `JSON.stringify`; **the game could not be finished** |
+| `Move.Cat` | "phys"/"spec"/"status" on every move, and `CalcDamage` read none of it — there was only one Atk |
+| `Move.Ailment` = `"paralyze"` | both battle loops matched `"paralysis"`, so no Spark move ever paralysed anything, and the 25% skip and the speed halving were unreachable |
+| `Lull` and `Toxin` | status moves whose whole effect is the ailment; `ApplyStatusEffect` only read `effect`, so both spent PP and did nothing |
+| `status.wav` | generated, committed, asserted loadable — and `Play("status")` appeared nowhere |
 | `MapData.Ambient` | 31 of 32 maps carry a distinct authored colour, ported and never read — every map lit identically |
 | `battle.wav` | generated, committed, asserted loadable on boot; `PlayMusic("battle")` appeared nowhere, so fights used the field theme |
 | The whole tileset | 28 animated tile kinds, 8 prop sprites and a character renderer sat in `legacy-web/` while the Godot build drew one flat rectangle per tile, looking worse than the build it replaced |
@@ -158,6 +175,38 @@ anything loads it. Five instances so far, none of which failed a single test:
 So: when adding an asset or a data field, grep for a **reader**, not just a
 definition. When adding a setting, assert that flipping it changes observable
 output — `Boot.VerifyBattleFx` is the pattern.
+
+### Special attack and special defence
+
+The legacy build had one Atk and one Def, so `move.cat` — "phys", "spec" or
+"status", present on every move — decided nothing. Reviving it needs two more
+stats across 100 species, and 200 hand-typed numbers would be neither
+reviewable nor reproducible. So both are **derived** in `tools/port_data.js`
+(`deriveSpecialStats`), from data the game already carries:
+
+| Term | From |
+|---|---|
+| `typeLean(T)` | the spec/phys mix of that type's damaging moves in `moves.js`. Ash and Stone come out −1, Memory +1, the other six ±0.33 |
+| `typeLean(S)` | mean over the species' own types |
+| `learnLean(S)` | the same measure over its learnset — a creature that learns mostly special moves should have the stat to use them |
+| `offenceLean` | `clamp(0.6·learnLean + 0.4·typeLean, −1, 1)` |
+| `defenceLean` | `typeLean` alone; a learnset says how a creature attacks, not how it takes a hit |
+| `spread(stage)` | `0.22 + 0.06·(stage−1)` — a line specialises as it evolves |
+
+```
+spAtk = round(atk · (1 + spread · offenceLean))
+spDef = round(def · (1 + spread · defenceLean))
+```
+
+`atk` and `def` are deliberately untouched: the formula fixture pins both.
+Every species lands within 0.66–1.34× its physical anchor, and the roster means
+barely move (atk 74.5 → spAtk 75.1, def 68.1 → spDef 69.2), so the split
+redistributes damage rather than inflating it. The porter fails the port if
+that stops being true.
+
+`Combat.CalcDamage` is still legacy exactly and is still what `FormulaCheck`
+pins. `Combat.CalcDamageSplit` is what a battle calls, and for anything that is
+not a `spec` move it hands straight back to `CalcDamage`.
 
 ### Lighting
 

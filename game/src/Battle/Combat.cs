@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Ashvale.Core;
+using Ashvale.UI;
 
 namespace Ashvale.Battle;
 
@@ -42,10 +43,15 @@ public readonly record struct DamageResult(int Damage, double Multiplier, bool C
 /// <summary>
 /// Battle formulas, ported verbatim from legacy js/game/wyldkin.js.
 ///
-/// The integer truncation order in <see cref="CalcDamage"/> is load-bearing:
-/// the legacy formula floors three times at specific points, and collapsing
-/// them into one expression changes damage by 1-2 points at low levels, which
-/// is enough to change how many hits an early encounter takes.
+/// The integer truncation order in <see cref="Resolve"/> is load-bearing: the
+/// legacy formula floors three times at specific points, and collapsing them
+/// into one expression changes damage by 1-2 points at low levels, which is
+/// enough to change how many hits an early encounter takes.
+///
+/// There are two damage entry points on purpose. <see cref="CalcDamage"/> is
+/// legacy exactly, and FormulaCheck pins it. <see cref="CalcDamageSplit"/> is
+/// what a battle calls, and only differs for <c>spec</c> moves, which it feeds
+/// SpAtk and SpDef instead. SplitCheck pins that.
 /// </summary>
 public static class Combat
 {
@@ -53,15 +59,54 @@ public static class Combat
     public const double CritChance = 1.0 / 16.0;
     public const double StabMultiplier = 1.5;
 
+    /// <summary>
+    /// The legacy damage path: every move, whatever its category, driven by
+    /// Atk against Def. This is what FormulaCheck pins to the legacy JS, so it
+    /// is the one function in the project that must never change behaviour.
+    /// It is also still the live path for physical and status moves, which
+    /// <see cref="CalcDamageSplit"/> hands straight back to it.
+    /// </summary>
     public static DamageResult CalcDamage(Wyldkin attacker, Wyldkin defender, string moveId, IRandom rng)
     {
         var move = GameData.GetMove(moveId);
         if (move.Power <= 0)
             return new DamageResult(0, 1.0, false, 1.0);
+        return Resolve(attacker, defender, move, attacker.EffectiveAtk, defender.EffectiveDef, rng);
+    }
 
+    /// <summary>
+    /// Damage as the game actually plays it: a <c>spec</c> move is driven by
+    /// SpAtk against SpDef, everything else is the legacy path unchanged, and
+    /// a burned attacker's physical hits land at half strength.
+    ///
+    /// Kept separate from <see cref="CalcDamage"/> rather than folded into it
+    /// so the legacy formula keeps its own cross-checked entry point — the
+    /// fixture would otherwise have to be regenerated against the new
+    /// behaviour, which deletes the guard instead of satisfying it. The burn
+    /// penalty belongs here for the same reason it sits outside legacy's
+    /// calcDamage: legacy applies it in the battle loop, one line after the
+    /// call (js/game/battle.js), and the fixture pins both sides of that line.
+    /// </summary>
+    public static DamageResult CalcDamageSplit(Wyldkin attacker, Wyldkin defender, string moveId, IRandom rng)
+    {
+        var move = GameData.GetMove(moveId);
+
+        if (move.Category == MoveCategory.Spec)
+            return move.Power <= 0
+                ? new DamageResult(0, 1.0, false, 1.0)
+                : Resolve(attacker, defender, move, attacker.EffectiveSpAtk, defender.EffectiveSpDef, rng);
+
+        var result = CalcDamage(attacker, defender, moveId, rng);
+        if (attacker.Ailment != Ailment.Burn || move.Category != MoveCategory.Phys || result.Damage <= 0)
+            return result;
+        return result with { Damage = Math.Max(1, (int)Math.Floor(result.Damage * 0.5)) };
+    }
+
+    private static DamageResult Resolve(Wyldkin attacker, Wyldkin defender, Move move,
+                                        double atk, double rawDef, IRandom rng)
+    {
         var level = attacker.Level;
-        var atk = attacker.EffectiveAtk;
-        var def = Math.Max(1.0, defender.EffectiveDef);
+        var def = Math.Max(1.0, rawDef);
 
         // Triple-floor, exactly as legacy. Do not simplify.
         var inner = Math.Floor(2.0 * level / 5.0 + 2.0);
@@ -105,19 +150,27 @@ public static class Combat
         return Math.Clamp(a, 0.03, 0.96);
     }
 
+    /// <summary>Speed as turn order sees it: paralysis halves it.</summary>
+    public static double TurnSpeed(Wyldkin w) =>
+        w.EffectiveSpd * (w.Ailment == Ailment.Paralysis ? 0.5 : 1.0);
+
     /// <summary>Who acts first. Ties break randomly, as legacy did.</summary>
     public static bool AttackerMovesFirst(Wyldkin a, Wyldkin b, IRandom rng)
     {
-        var sa = a.EffectiveSpd * (a.Ailment == Ailment.Paralysis ? 0.5 : 1.0);
-        var sb = b.EffectiveSpd * (b.Ailment == Ailment.Paralysis ? 0.5 : 1.0);
+        var sa = TurnSpeed(a);
+        var sb = TurnSpeed(b);
         if (Math.Abs(sa - sb) < 0.0001) return rng.NextDouble() < 0.5;
         return sa > sb;
     }
 
-    /// <summary>End-of-turn residual damage from burn or poison.</summary>
+    /// <summary>
+    /// End-of-turn chip damage. Legacy's AILMENTS table gives poison 1/8 and
+    /// burn 1/16; they were ported as one shared 1/16, which halved poison.
+    /// </summary>
     public static int ResidualDamage(Wyldkin w) => w.Ailment switch
     {
-        Ailment.Burn or Ailment.Poison => Math.Max(1, w.MaxHp / 16),
+        Ailment.Poison => Math.Max(1, w.MaxHp / 8),
+        Ailment.Burn => Math.Max(1, w.MaxHp / 16),
         _ => 0,
     };
 
@@ -129,17 +182,38 @@ public static class Combat
         return true;
     }
 
-    /// <summary>Applies a status move's stat-stage effect to the user.</summary>
-    public static string? ApplyStatusEffect(Wyldkin user, Wyldkin foe, string? effect)
+    /// <summary>
+    /// Applies a condition to a target that has none. Legacy inflict, including
+    /// its 2-3 turn sleep.
+    /// </summary>
+    public static bool Inflict(Wyldkin target, Ailment ailment, IRandom rng)
     {
-        switch (effect)
+        if (ailment == Ailment.None || target.Ailment != Ailment.None) return false;
+        target.Ailment = ailment;
+        if (ailment == Ailment.Sleep) target.SleepTurns = 2 + rng.Next(0, 2);
+        return true;
+    }
+
+    /// <summary>
+    /// Resolves a status move: a stat stage, or a condition on the foe.
+    ///
+    /// Lull and Toxin carry no <c>effect</c> at all — the ailment is the whole
+    /// move. This only read <c>effect</c>, so both were entirely inert: they
+    /// spent PP, printed nothing, and left the foe untouched.
+    /// </summary>
+    public static string? ApplyStatusEffect(Wyldkin user, Wyldkin foe, Move move, IRandom rng)
+    {
+        switch (move.Effect)
         {
             case "atkUp": user.StageAtk = Math.Min(4, user.StageAtk + 1); return $"{user.DisplayName}'s attack rose.";
             case "defUp": user.StageDef = Math.Min(4, user.StageDef + 1); return $"{user.DisplayName}'s defense rose.";
             case "spdUp": user.StageSpd = Math.Min(4, user.StageSpd + 1); return $"{user.DisplayName}'s speed rose.";
             case "accDown": foe.StageAcc = Math.Max(-4, foe.StageAcc - 1); return $"{foe.DisplayName}'s accuracy fell.";
-            default: return null;
         }
+
+        if (move.Inflicts == Ailment.None) return null;
+        if (foe.Ailment != Ailment.None) return $"{foe.DisplayName} is already afflicted.";
+        return Inflict(foe, move.Inflicts, rng) ? foe.DisplayName + Ui.AilmentVerb(move.Inflicts) : null;
     }
 
     public static string? EffectivenessText(double mult) => mult switch
@@ -159,7 +233,7 @@ public static class Combat
     {
         var move = GameData.GetMove(moveId);
         if (move.Power <= 0) return 6.0;
-        return CalcDamage(self, target, moveId, rng).Damage;
+        return CalcDamageSplit(self, target, moveId, rng).Damage;
     }
 
     public static string? ChooseFoeMove(Wyldkin foe, Wyldkin target, IRandom rng)
@@ -173,5 +247,27 @@ public static class Combat
             if (score > bestScore) { bestScore = score; best = slot.MoveId; }
         }
         return best;
+    }
+
+    /// <summary>
+    /// The same heuristic over several possible targets, for a double battle:
+    /// the best (move, target) pair by expected damage. With one target it
+    /// scores exactly the moves <see cref="ChooseFoeMove"/> would, in the same
+    /// order, so a single battle draws identically from the RNG.
+    /// </summary>
+    public static (string? MoveId, int Target) ChooseFoeAction(
+        Wyldkin foe, IReadOnlyList<Wyldkin> targets, IRandom rng)
+    {
+        string? best = null;
+        var bestTarget = 0;
+        var bestScore = double.NegativeInfinity;
+        for (var t = 0; t < targets.Count; t++)
+            foreach (var slot in foe.Moves)
+            {
+                if (!slot.Usable) continue;
+                var score = ScoreMove(foe, targets[t], slot.MoveId, rng);
+                if (score > bestScore) { bestScore = score; best = slot.MoveId; bestTarget = t; }
+            }
+        return (best, bestTarget);
     }
 }

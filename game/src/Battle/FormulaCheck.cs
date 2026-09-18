@@ -4,6 +4,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Godot;
 using Ashvale.Core;
+using Ashvale.UI;
 
 namespace Ashvale.Battle;
 
@@ -15,6 +16,11 @@ namespace Ashvale.Battle;
 /// rolls. Any divergence here means the rewrite has silently retuned the game's
 /// difficulty — the class of regression that is very hard to spot by reading
 /// code and very easy to spot with numbers.
+///
+/// The cases carry ailments because for a long time none of them did, and two
+/// ported formulas were wrong the whole time with nothing able to see it:
+/// poison chipped at burn's 1/16 instead of 1/8, and a burned attacker's
+/// physical hits were never halved at all.
 /// </summary>
 public static class FormulaCheck
 {
@@ -27,12 +33,16 @@ public static class FormulaCheck
         [JsonPropertyName("defenderDef")] public int DefenderDef { get; set; }
         [JsonPropertyName("defenderMaxHp")] public int DefenderMaxHp { get; set; }
         [JsonPropertyName("damage")] public int Damage { get; set; }
+        [JsonPropertyName("playedDamage")] public int PlayedDamage { get; set; }
         [JsonPropertyName("multiplier")] public double Multiplier { get; set; }
         [JsonPropertyName("stab")] public double Stab { get; set; }
         [JsonPropertyName("crit")] public bool Crit { get; set; }
         [JsonPropertyName("bondFullHp")] public double BondFullHp { get; set; }
         [JsonPropertyName("bondQuarterHpStrongOrb")] public double BondQuarterHpStrongOrb { get; set; }
         [JsonPropertyName("xpReward")] public int XpReward { get; set; }
+        [JsonPropertyName("residualAttacker")] public int ResidualAttacker { get; set; }
+        [JsonPropertyName("residualDefender")] public int ResidualDefender { get; set; }
+        [JsonPropertyName("battleSpdAttacker")] public double BattleSpdAttacker { get; set; }
     }
 
     private sealed class Case
@@ -40,11 +50,20 @@ public static class FormulaCheck
         [JsonPropertyName("attacker")] public string Attacker { get; set; } = "";
         [JsonPropertyName("attackerLevel")] public int AttackerLevel { get; set; }
         [JsonPropertyName("attackerStageAtk")] public int AttackerStageAtk { get; set; }
+        [JsonPropertyName("attackerAilment")] public string? AttackerAilment { get; set; }
         [JsonPropertyName("defender")] public string Defender { get; set; } = "";
         [JsonPropertyName("defenderLevel")] public int DefenderLevel { get; set; }
         [JsonPropertyName("defenderStageDef")] public int DefenderStageDef { get; set; }
+        [JsonPropertyName("defenderAilment")] public string? DefenderAilment { get; set; }
         [JsonPropertyName("move")] public string Move { get; set; } = "";
         [JsonPropertyName("expect")] public Expect Expect { get; set; } = new();
+    }
+
+    private sealed class AilmentSpec
+    {
+        [JsonPropertyName("label")] public string Label { get; set; } = "";
+        [JsonPropertyName("chip")] public double Chip { get; set; }
+        [JsonPropertyName("verb")] public string Verb { get; set; } = "";
     }
 
     private sealed class Fixture
@@ -52,8 +71,12 @@ public static class FormulaCheck
         [JsonPropertyName("fixedRoll")] public double FixedRoll { get; set; }
         [JsonPropertyName("stageMultiplier")] public Dictionary<string, double> StageMultiplier { get; set; } = new();
         [JsonPropertyName("xpForLevel")] public Dictionary<string, int> XpForLevel { get; set; } = new();
+        [JsonPropertyName("ailments")] public Dictionary<string, AilmentSpec> Ailments { get; set; } = new();
         [JsonPropertyName("cases")] public List<Case> Cases { get; set; } = new();
     }
+
+    /// <summary>The legacy key as the data spells it, not as the enum does.</summary>
+    private static Ailment Parse(string? key) => new Move { Ailment = key }.Inflicts;
 
     /// <summary>Runs the check. Returns the list of mismatches (empty == pass).</summary>
     public static List<string> Run()
@@ -93,6 +116,29 @@ public static class FormulaCheck
                 failures.Add($"xpForLevel({key}): expected {expected}, got {actual}");
         }
 
+        // --- ailment table --------------------------------------------------
+        // The keys matter as much as the numbers: the data says "paralyze".
+        foreach (var (key, spec) in fx.Ailments)
+        {
+            var parsed = Parse(key);
+            if (parsed == Ailment.None)
+            {
+                failures.Add($"ailment '{key}' in the legacy table maps to nothing");
+                continue;
+            }
+            if (Ui.AilmentTag(parsed) != spec.Label)
+                failures.Add($"ailment '{key}': tag expected {spec.Label}, got {Ui.AilmentTag(parsed)}");
+            if (Ui.AilmentVerb(parsed) != spec.Verb)
+                failures.Add($"ailment '{key}': verb expected '{spec.Verb}', got '{Ui.AilmentVerb(parsed)}'");
+
+            var probe = Wyldkin.Create("cindermouse", 40);
+            probe.Ailment = parsed;
+            var expectedChip = spec.Chip > 0 ? Math.Max(1, (int)Math.Floor(probe.MaxHp * spec.Chip)) : 0;
+            if (Combat.ResidualDamage(probe) != expectedChip)
+                failures.Add($"ailment '{key}': chip on {probe.MaxHp} max HP expected " +
+                             $"{expectedChip}, got {Combat.ResidualDamage(probe)}");
+        }
+
         // --- per-case formulas ---------------------------------------------
         foreach (var c in fx.Cases)
         {
@@ -106,6 +152,8 @@ public static class FormulaCheck
             var defender = Wyldkin.Create(c.Defender, c.DefenderLevel);
             attacker.StageAtk = c.AttackerStageAtk;
             defender.StageDef = c.DefenderStageDef;
+            attacker.Ailment = Parse(c.AttackerAilment);
+            defender.Ailment = Parse(c.DefenderAilment);
 
             var e = c.Expect;
             var tag = $"{c.Attacker}(L{c.AttackerLevel}) -> {c.Defender}(L{c.DefenderLevel}) [{c.Move}]";
@@ -130,6 +178,27 @@ public static class FormulaCheck
                 failures.Add($"{tag}: STAB expected {e.Stab}, got {dmg.Stab}");
             if (dmg.Crit != e.Crit)
                 failures.Add($"{tag}: crit expected {e.Crit}, got {dmg.Crit}");
+
+            // Both combatants carry an ailment in most cases, and the values
+            // above are legacy's with them set — so this also pins calcDamage
+            // as ailment-blind. The burn penalty belongs to the battle loop,
+            // which is `playedDamage` below.
+            if (Combat.ResidualDamage(attacker) != e.ResidualAttacker)
+                failures.Add($"{tag}: attacker chip expected {e.ResidualAttacker}, got {Combat.ResidualDamage(attacker)}");
+            if (Combat.ResidualDamage(defender) != e.ResidualDefender)
+                failures.Add($"{tag}: defender chip expected {e.ResidualDefender}, got {Combat.ResidualDamage(defender)}");
+            if (Math.Abs(Combat.TurnSpeed(attacker) - e.BattleSpdAttacker) > 1e-9)
+                failures.Add($"{tag}: turn speed expected {e.BattleSpdAttacker}, got {Combat.TurnSpeed(attacker)}");
+
+            // Special moves are re-priced by SpAtk/SpDef, which legacy has no
+            // equivalent for; SplitCheck owns those. Everything else the
+            // battle loop subtracts must still be legacy's number.
+            if (GameData.GetMove(c.Move).Category != MoveCategory.Spec)
+            {
+                var played = Combat.CalcDamageSplit(attacker, defender, c.Move, new FixedRandom(fx.FixedRoll));
+                if (played.Damage != e.PlayedDamage)
+                    failures.Add($"{tag}: damage as played expected {e.PlayedDamage}, got {played.Damage}");
+            }
 
             var bondFull = Combat.BondChance(defender, 1.0);
             if (Math.Abs(bondFull - e.BondFullHp) > 1e-9)

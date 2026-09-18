@@ -36,7 +36,7 @@ public partial class GameRoot : Node
         // ships, packed data and all. Invoked as: Ashvale.exe -- --self-check
         if (OS.GetCmdlineUserArgs().Contains("--self-check"))
         {
-            var problems = Boot.RunChecks();
+            var problems = Boot.RunChecks(this);
             GD.Print($"Self-check complete — exit {(problems.Count == 0 ? 0 : 1)}");
             GetTree().Quit(problems.Count == 0 ? 0 : 1);
             return;
@@ -126,6 +126,7 @@ public partial class GameRoot : Node
         {
             Foes = battle.Foes,
             IsWild = false,
+            IsDouble = battle.Double,
             TrainerName = battle.TrainerName,
             Reward = battle.Reward,
         });

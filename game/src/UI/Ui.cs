@@ -52,6 +52,20 @@ public static class Ui
         _ => "",
     };
 
+    /// <summary>
+    /// Legacy ailVerb, verbatim including the leading space and the "!", so it
+    /// reads straight after a name. The battle log used to interpolate the raw
+    /// data key instead and print "is paralyzeed!".
+    /// </summary>
+    public static string AilmentVerb(Ailment a) => a switch
+    {
+        Ailment.Burn => " was burned!",
+        Ailment.Poison => " was poisoned!",
+        Ailment.Paralysis => " was paralyzed!",
+        Ailment.Sleep => " fell asleep!",
+        _ => "",
+    };
+
     /// <summary>"3:07" style playtime, which is how a save slot should read.</summary>
     public static string Clock(double seconds)
     {

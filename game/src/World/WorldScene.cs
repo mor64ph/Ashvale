@@ -647,6 +647,10 @@ public partial class WorldScene : Node2D
         public int Reward { get; init; }
         public string? IntroText { get; init; }
 
+        /// <summary>Two out per side. No beat sets this yet; the path exists so
+        /// one can, without touching the generated map data.</summary>
+        public bool Double { get; init; }
+
         /// <summary>Runs only on a win — this is where sigils and flags are granted.</summary>
         public Action? OnWin { get; init; }
 
