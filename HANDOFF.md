@@ -102,9 +102,13 @@ python -m tools.audio.build     # regenerate all procedural audio
 | Menus | 8 screens: party, summary, bag, Kinlog, reserve, quests, shops, options |
 | NPCs | 29 talk actions, TMs, healers, quest turn-ins |
 | Evolution | actually mutates the creature in place, mid-battle safe |
-| Audio | 21 procedurally synthesized WAVs (17 SFX + 4 music loops), no recorded assets |
+| Audio | 23 procedurally synthesized WAVs (17 SFX + 6 music tracks), no recorded assets |
+| Battle presentation | entry slides, attack lunges, hit recoil scaled by effectiveness, faint fades, draining HP meters, framed panels |
+| Battle music | wild / trainer themes, victory fanfare that hands the field theme back |
+| Lighting | `ambience.gdshader` post-process: each map's own authored ambient wash, vignette, drifting ash outdoors |
 | Settings | volume, text speed, battle anims, difficulty, key rebinds → `user://settings.json` |
 | Creature art | all 100 species authored and validated |
+| Review tooling | `--shot-menu <screen|battle>` and `--map=<id>` render any screen or map to a PNG |
 | Packaging | Windows + Linux + **Android APK**, self-verifying via `--self-check` |
 
 ### Not done
@@ -190,6 +194,31 @@ These all fail **silently**, which is why `tools/godot.sh` exists:
 8. **Godot 4.7 Mono often does not return after an export finishes.** The pack is
    written, `[ DONE ] savepack` prints, then it sits. Judge exports by whether
    the artifact appeared, never by the exit code.
+9. **Under `canvas_items` stretch, the visible rect is the window, not the
+   design resolution.** A screen-space shader quantised to
+   `GetVisibleRect().Size` is not quantised at all, and the effect comes out
+   finer than any sprite. Quantise to the `display/window/size/viewport_*`
+   project settings instead.
+
+### Assets and data that exist and are never used
+
+The recurring defect in this project is not broken code — it is **working code
+nobody calls, and authored data nobody reads.** Every check so far proves a
+thing *can* load, never that anything loads it. Four instances so far:
+
+- `npc.talk` on 29 NPCs, dropped by `JSON.stringify` (below) — the worst one.
+- **`MapData.Ambient`**: 31 of 32 maps carry a distinct authored ambient
+  colour that was ported and never read, so every map was lit identically.
+  `MapData.Tint` is still only read on the one dark map that sets it.
+- **`battle.wav`**: generated, committed, and asserted loadable on boot since
+  audio landed, while `PlayMusic("battle")` appeared nowhere — every fight ran
+  under the field theme.
+- **The "Battle animations" setting**: saved, displayed and toggled itself
+  while nothing in the game read it.
+
+When adding an asset or a data field, grep for a *reader*, not just a
+definition. When adding a setting, assert that flipping it changes observable
+output — `Boot.VerifyBattleFx` is the pattern.
 
 ### The bug worth not re-introducing
 
@@ -213,21 +242,26 @@ that can actually set its flag. If you add a gated warp, add its flag to
 
 Roughly in order of value per unit effort:
 
-- **Run the APK on a real phone** (§4). It builds; nobody has played it.
+- **Run the APK on a real phone** (§4). It builds; nobody has played it. This
+  is the only item here blocked purely on hardware.
+- **Play the game end to end.** Everything is verified headlessly or from
+  screenshots. Nobody has sat down and played Act 1 through on the Godot
+  build, and that is the gap most likely to be hiding something.
 - **Act 2 content.** The engine, menus, shops, quests and battle system all
   work; what is missing is written content. Maps and NPCs are plain JSON in
-  `game/data/`, so this is authoring, not engineering.
-- **Use the shaders the rewrite was for.** The whole reason for leaving Canvas
-  2D was lighting, emissive masks and post-processing — and none of that has
-  actually been used yet. The mobile renderer is already selected.
-- **Battle animations.** There is a `BattleAnims` setting that currently gates
-  very little. Sprite slides, hit flashes and screen shake would land well.
-- **Music per area.** Currently a map with an encounter table plays `route` and
-  one without plays `town`. Derived from data rather than hand-mapped, which is
-  good, but four tracks is thin for 32 maps.
+  `game/data/`, so this is authoring, not engineering. Note the PRD puts Act 2
+  deliberately out of scope — check before starting.
+- **Emissive masks on creatures.** The post-process pass exists now, but the
+  *per-sprite* half of the lighting argument does not: a fire creature has no
+  glowing region. This needs an emissive map per species, so it is an art
+  pipeline job, not a shader job.
+- **More music.** Six tracks now, but map themes are still just
+  wilderness-vs-settlement. A third category would need something in the map
+  data to key off — there is no cave/interior flag today, and a hand-kept list
+  of map ids is what everything else here has avoided.
+- **Battle backdrops.** The stage is a flat colour behind two sprites. Map
+  data already carries the ambient colour the fight was started in.
 - **iOS**, if a Mac ever appears.
-- **Widen the audio palette.** `tools/audio/` synthesizes everything from code;
-  adding a track is writing a pattern, not recording anything.
 
 ---
 

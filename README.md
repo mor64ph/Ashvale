@@ -31,11 +31,15 @@ it, where every thread stands, and the traps that fail silently.
 | Sprite pipeline + rule validators | **complete** — [design/04](design/04-ART-PIPELINE.md) |
 | Creature art | **all 100** authored and validated; see the honesty note in design/04 |
 | Battle scene + turn resolution | **complete** — playable, 1,960-battle sim in CI |
+| Battle presentation | **complete** — slides, lunges, effectiveness-scaled recoil, draining meters |
 | World to battle and back | **complete** — the core loop closes |
 | Saves, dialogue, story beats, title screen | **complete** — atomic 3-slot + autosave |
 | Menus: party, summary, bag, Kinlog, reserve, quests, shops | **complete** — 8 screens |
 | NPC interaction: 29 talk actions, TMs, healers, quest turn-ins | **complete** |
-| Audio | **complete** — 21 procedurally synthesized WAVs, no recorded assets |
+| Audio | **complete** — 23 procedurally synthesized WAVs, no recorded assets |
+| Battle + victory music | **complete** — wild / trainer themes, fanfare on a win |
+| Lighting and post-processing | **complete** — per-map ambient wash, vignette, drifting ash |
+| Emissive masks on sprites | not started — needs a per-species emissive map, an art job |
 | Settings: volume, text speed, difficulty, key rebinds | **complete** |
 | Packaged builds | **Windows + Linux + Android**; Web is impossible, see [Packaging](#packaging) |
 | APK on real hardware | **not tested** — it builds, nobody has played it |
@@ -48,6 +52,8 @@ it, where every thread stands, and the traps that fail silently.
 The legacy build works, but three things capped it:
 
 1. **Canvas 2D** — no shaders, so no lighting, emissive masks or post-processing.
+   Half-redeemed: the post-processing exists now (see [Lighting](#lighting)),
+   the per-sprite emissive masks do not.
 2. **Mobile controls were tap-a-quadrant** — there was no on-screen d-pad at all.
 3. **The art pipeline forced templated creatures.** Authoring a sprite meant
    hand-typing a 16×16 character array in a JS file. That was slow enough that
@@ -81,13 +87,14 @@ tools/godot.sh --headless          # smoke test: loads, validates, cross-checks,
 tools/godot.sh --editor            # open the Godot editor
 tools/godot.sh --preview-touch     # render the touch-control layout to a PNG
 
-# Render any menu screen to a PNG for review, without a device or a human:
-#   menu | party | summary | bag | kinlog | reserve | quests | shop
-tools/godot.sh --shot-menu party
+# Render any screen to a PNG for review, without a device or a human:
+#   menu | party | summary | bag | kinlog | reserve | quests | shop | options | battle
+tools/godot.sh --shot-menu battle
 
 node tools/port_data.js            # re-port legacy data into game/data/*.json
 node tools/crossvalidate.js        # regenerate the battle-formula fixture
 python -m tools.sprite.build       # render creature sprites + enforce art rules
+python -m tools.audio.build        # render all 17 effects + 6 music tracks
 ```
 
 ### What the smoke test actually checks
@@ -105,7 +112,10 @@ It is not just "does it start". In ~7s it verifies:
   terminate and state stays sane (no negative HP, no orphaned sleep counters,
   no stalls). Split into even-level and mismatched cohorts, because mixing them
   makes the turn average meaningless
-- all 8 input actions are registered
+- all 8 input actions are registered, and all 23 audio files and the ambience
+  shader are loadable
+- the battle animations setting changes observable output in **both**
+  directions, because it once shipped changing nothing at all
 
 - **progression gates** — that every flag a warp waits on can actually be set
   by something. Per-map reachability cannot see this: each map is walkable on
@@ -129,6 +139,35 @@ declarative actions and fails loudly on any shape it does not recognise.
 **Evolution never happened.** The battle printed "is changing..." and left the
 species alone, so none of the 31 lines could trigger and every third-form
 sprite was unreachable in play.
+
+### The failure mode this project actually has
+
+Not broken code — **working code nobody calls, and authored data nobody reads.**
+Every check here proves a thing *can* load; none of them proved anything loads
+it. Four instances so far, none of which failed a single test:
+
+| Thing | State when found |
+|---|---|
+| `npc.talk` on 29 NPCs | dropped silently by `JSON.stringify`; **the game could not be finished** |
+| `MapData.Ambient` | 31 of 32 maps carry a distinct authored colour, ported and never read — every map lit identically |
+| `battle.wav` | generated, committed, asserted loadable on boot; `PlayMusic("battle")` appeared nowhere, so fights used the field theme |
+| "Battle animations" setting | saved, displayed and toggled itself while nothing read it |
+
+So: when adding an asset or a data field, grep for a **reader**, not just a
+definition. When adding a setting, assert that flipping it changes observable
+output — `Boot.VerifyBattleFx` is the pattern.
+
+### Lighting
+
+`game/assets/shaders/ambience.gdshader` grades the world, vignettes it, and
+drifts ash through the wilderness. The wash colour is each map's own authored
+`ambient` value, so the lake is cold blue, the smelter rust, the ridge violet.
+
+One trap worth knowing: under `canvas_items` stretch the viewport's visible
+rect is the **window**, not the 384×216 design resolution. A screen-space
+effect quantised to the visible rect is not quantised at all, and comes out
+finer than any sprite in the game — a video filter laid over pixel art rather
+than part of it. Quantise to the `display/window/size/viewport_*` settings.
 
 ### Environment traps
 
