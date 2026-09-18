@@ -61,6 +61,7 @@ public partial class Boot : Node2D
             problems.Add("audio not importable: " + string.Join(", ", missingAudio));
 
         problems.AddRange(VerifyBattleFx());
+        problems.AddRange(VerifySky());
 
         // Same silent-asset trap as the audio: a shader that is not in the
         // export is a null material and an ungraded screen, with no error.
@@ -124,6 +125,70 @@ public partial class Boot : Node2D
         if (problems.Count == 0)
             GD.Print("Battle fx: animates, and honours the animations setting");
         return problems;
+    }
+
+    /// <summary>
+    /// The clock and the weather must change what is drawn, must leave roofed
+    /// maps alone, and must never take the night past readable.
+    ///
+    /// Same guard as VerifyBattleFx and for the same reason: every part of
+    /// this is derived rather than stored, so a wrong signal would light the
+    /// whole basin identically again without anything failing.
+    /// </summary>
+    private static List<string> VerifySky()
+    {
+        var problems = new List<string>();
+
+        var route = GameData.GetMap("route1");
+        var forge = GameData.GetMap("emberreach_forge");
+
+        if (!route.OpenSky) problems.Add("sky: route1 is roofed");
+        if (forge.OpenSky) problems.Add("sky: the forge interior is under an open sky");
+        if (!GameData.GetMap("emberreach").OpenSky) problems.Add("sky: Emberreach's town square is roofed");
+        if (GameData.GetMap("prologue").OpenSky) problems.Add("sky: the prologue's authored dark is on the clock");
+
+        var noon = World.Sky.Read(route, 12 * 3600, 0);
+        var midnight = World.Sky.Read(route, 24 * 3600, 0);
+        if (midnight.Exposure >= noon.Exposure) problems.Add("sky: midnight is no darker than noon");
+        if (midnight.LightBoost <= noon.LightBoost) problems.Add("sky: lamps do not matter more at night");
+        if (noon.Phase != World.SkyPhase.Day || midnight.Phase != World.SkyPhase.Night)
+            problems.Add("sky: phases do not follow the clock");
+        if (World.Sky.Read(forge, 24 * 3600, 0).Exposure < 1f)
+            problems.Add("sky: an interior is being darkened by the hour");
+
+        // Night is allowed to be dark and not allowed to be unreadable. Over
+        // several seeds, so the floor includes the hours when it is also
+        // raining rather than only the clear ones.
+        var darkest = 1f;
+        for (var seed = 0; seed < 8; seed++)
+        for (var minute = 0; minute < 1440; minute++)
+            darkest = Mathf.Min(darkest, World.Sky.Read(route, minute * 60, seed).Exposure);
+        if (darkest < 0.45f) problems.Add($"sky: night bottoms out at exposure {darkest:F2}, too dark to play");
+
+        // Every weather must be reachable where it belongs, and nowhere else:
+        // ash falls on the smelter side of the basin and rain on the coast.
+        foreach (var (mapId, wanted) in new[] { ("route1", World.Weather.Ashfall), ("salt_road", World.Weather.Rain) })
+        {
+            var map = GameData.GetMap(mapId);
+            var seen = new HashSet<World.Weather>();
+            for (var seed = 0; seed < 256; seed++)
+                seen.Add(World.Sky.WeatherAt(map, World.Sky.SpellSeconds / 2, seed));
+            if (!seen.Contains(wanted)) problems.Add($"sky: {mapId} never has {wanted}");
+            if (!seen.Contains(World.Weather.Clear)) problems.Add($"sky: {mapId} never clears up");
+            if (seen.Count > 2) problems.Add($"sky: {mapId} gets weather from the other half of the basin");
+        }
+
+        if (problems.Count == 0)
+            GD.Print($"Sky: {CountOpenSky()}/{GameData.Maps.Count} maps on the day/night cycle, " +
+                     $"night floor exposure {darkest:F2}");
+        return problems;
+    }
+
+    private static int CountOpenSky()
+    {
+        var n = 0;
+        foreach (var map in GameData.Maps.Values) if (map.OpenSky) n++;
+        return n;
     }
 
     /// <summary>

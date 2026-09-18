@@ -78,6 +78,7 @@ tools/godot.sh --import         # reimport assets (needed after adding any asset
 tools/godot.sh --export         # Windows + Linux into dist/
 tools/godot.sh --export Android # Android APK (see §4)
 tools/godot.sh --shot-menu battle # render any screen to a PNG for review
+tools/godot.sh --shot-menu battle --time=21 --weather=rain   # at a given hour
 tools/godot.sh --preview-touch    # render the touch layout to a PNG
 
 node tools/port_data.js         # re-port legacy JS data into game/data/*.json
@@ -106,10 +107,11 @@ python -m tools.audio.build     # regenerate all procedural audio
 | Battle presentation | entry slides, attack lunges, hit recoil scaled by effectiveness, faint fades, draining HP meters, framed panels |
 | Battle music | wild / trainer themes, victory fanfare that hands the field theme back |
 | World art | 28 animated tile kinds, 8 prop sprites, per-NPC character art, Y-sorted actors, walk cycle — all ported from legacy-web |
-| Lighting | `ambience.gdshader` post-process (per-map ambient wash, vignette, ash) plus an additive light pass for lamps, embers and machinery |
+| Lighting | `ambience.gdshader` post-process (per-map ambient wash, day/night cycle, weather, vignette) plus an additive light pass for lamps, embers and machinery |
+| Day/night + weather | 24 real minutes per in-game day, saved in `GameState.ClockSeconds`; clear/rain/ashfall on a seeded schedule. See the README's Lighting section |
 | Settings | volume, text speed, battle anims, difficulty, key rebinds → `user://settings.json` |
 | Creature art | all 100 species authored and validated |
-| Review tooling | `--shot-menu <screen|battle>` and `--map=<id>` render any screen or map to a PNG |
+| Review tooling | `--shot-menu <screen\|battle>` renders any screen; the shot harness takes `--map`, `--at=x,y`, `--time` and `--weather` |
 | Packaging | Windows + Linux + **Android APK**, self-verifying via `--self-check` |
 
 ### Not done
@@ -208,7 +210,24 @@ These all fail **silently**, which is why `tools/godot.sh` exists:
 11. **Tune additive light for the dense case.** Lights are rarely placed
    alone — the prologue lays 22 lamps in a path — and additive blending
    compounds, so a glow that looks right on one tile becomes white paste in
-   a row. Every light value in `TileArt.Emissive` is set for the cluster.
+   a row. Every light value in `TileArt.Emissive` is set for the cluster,
+   and night multiplies all of them by `SkyState.LightBoost`, so the dense
+   case has to be re-checked at midnight rather than only at noon.
+12. **A CanvasLayer is not a CanvasItem, so hiding its parent does not hide
+   it.** `GameRoot` hides the world for a battle with `_world.Visible =
+   false`; the HUD and the ambience pass are `CanvasLayer`s under it and both
+   went on drawing, so every fight had the overworld's map name and party bar
+   across the top and was graded by the wash of the map it started on.
+   `WorldScene` now mirrors its own visibility onto them.
+13. **`TileArt.Hash` never returns above 0.5.** It is a faithful port of the
+   legacy `_rand`, including `n ^ (n >> 16)` with an *arithmetic* shift, which
+   clears the sign bit whenever the intermediate is negative. Harmless where
+   it is used to jitter a sprite, but it means every `rnd > 0.5f` branch in
+   `TileArt.Draw` is dead — the second colour variant of dirt, wall, lush
+   grass, sand, cobble, marsh and scorch has never once been drawn, in this
+   build or in the legacy one. Left alone here because fixing it changes every
+   tile in the game and breaks the parity the port claims; `Sky.Roll` uses its
+   own unsigned version rather than inheriting the bug.
 
 ### Assets and data that exist and are never used
 
@@ -272,11 +291,16 @@ Roughly in order of value per unit effort:
   glowing region. This needs an emissive map per species, so it is an art
   pipeline job, not a shader job.
 - **More music.** Six tracks now, but map themes are still just
-  wilderness-vs-settlement. A third category would need something in the map
-  data to key off — there is no cave/interior flag today, and a hand-kept list
-  of map ids is what everything else here has avoided.
-- **Battle backdrops.** The stage is a flat colour behind two sprites. Map
-  data already carries the ambient colour the fight was started in.
+  wilderness-vs-settlement. `MapData.OpenSky` is now the interior flag that
+  was missing — derived from the tiles rather than a hand-kept list of map
+  ids — so a third category finally has something to key off.
+- **The dead tile variants** (trap 13). Half the tile palette has never been
+  drawn, in this build or the legacy one. The fix is one shift operator and
+  changes the look of all 32 maps, so it wants its own pass and its own
+  screenshots rather than riding along with something else.
+- **Grade the battle sprites, not just the backdrop.** The battle stage is now
+  lit by the map and the hour; the two creatures standing on it are still
+  drawn at full brightness against a night sky.
 - **iOS**, if a Mac ever appears.
 
 ---

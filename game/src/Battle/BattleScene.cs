@@ -548,6 +548,8 @@ public partial class BattleScene : Node2D
     /// block for any creature whose art has not been rendered.</summary>
     private void DrawStage()
     {
+        World.Sky.DrawBackdrop(_stage, State);
+
         // Panels first, so a sprite that strays over one is drawn on top of it
         // rather than being clipped behind it.
         Ui.DrawPanel(_stage, InfoPanel(_foeInfo));

@@ -39,7 +39,7 @@ it, where every thread stands, and the traps that fail silently.
 | Audio | **complete** — 23 procedurally synthesized WAVs, no recorded assets |
 | Battle + victory music | **complete** — wild / trainer themes, fanfare on a win |
 | World tile + character art | **complete** — 28 animated tile kinds, 8 props, per-NPC character art |
-| Lighting and post-processing | **complete** — per-map ambient wash, vignette, drifting ash, additive light sources |
+| Lighting and post-processing | **complete** — per-map ambient wash, day/night cycle, weather, vignette, additive light sources |
 | Emissive masks on sprites | not started — needs a per-species emissive map, an art job |
 | Settings: volume, text speed, difficulty, key rebinds | **complete** |
 | Packaged builds | **Windows + Linux + Android**; Web is impossible, see [Packaging](#packaging) |
@@ -91,6 +91,7 @@ tools/godot.sh --preview-touch     # render the touch-control layout to a PNG
 # Render any screen to a PNG for review, without a device or a human:
 #   menu | party | summary | bag | kinlog | reserve | quests | shop | options | battle
 tools/godot.sh --shot-menu battle
+tools/godot.sh --shot-menu battle --time=21 --weather=rain
 
 node tools/port_data.js            # re-port legacy data into game/data/*.json
 node tools/crossvalidate.js        # regenerate the battle-formula fixture
@@ -115,6 +116,9 @@ It is not just "does it start". In ~7s it verifies:
   makes the turn average meaningless
 - all 8 input actions are registered, and all 23 audio files and the ambience
   shader are loadable
+- the day/night cycle changes observable output, leaves roofed maps alone, and
+  never takes the night below a playable exposure; both weathers are reachable
+  and only on the half of the basin they belong to
 - the battle animations setting changes observable output in **both**
   directions, because it once shipped changing nothing at all
 
@@ -154,6 +158,7 @@ anything loads it. Five instances so far, none of which failed a single test:
 | `battle.wav` | generated, committed, asserted loadable on boot; `PlayMusic("battle")` appeared nowhere, so fights used the field theme |
 | The whole tileset | 28 animated tile kinds, 8 prop sprites and a character renderer sat in `legacy-web/` while the Godot build drew one flat rectangle per tile, looking worse than the build it replaced |
 | "Battle animations" setting | saved, displayed and toggled itself while nothing read it |
+| Half the tile palette | `TileArt.Hash` clears its own top bit, so it never returns above 0.5 and every `rnd > 0.5f` variant — dirt, wall, lush grass, sand, cobble, marsh, scorch — has never been drawn. Same in the legacy build |
 
 So: when adding an asset or a data field, grep for a **reader**, not just a
 definition. When adding a setting, assert that flipping it changes observable
@@ -162,17 +167,60 @@ output — `Boot.VerifyBattleFx` is the pattern.
 ### Lighting
 
 `game/assets/shaders/ambience.gdshader` grades the world, vignettes it, and
-drifts ash through the wilderness. The wash colour is each map's own authored
-`ambient` value, so the lake is cold blue, the smelter rust, the ridge violet.
+drifts whatever is falling through it. The wash colour is each map's own
+authored `ambient` value, so the lake is cold blue, the smelter rust, the
+ridge violet.
+
+**Time of day.** `GameState.ClockSeconds` runs at 60× real time — one in-game
+day per 24 real minutes — and persists in the save. `World/Sky.cs` turns it
+into a phase (dawn / day / dusk / night), a colour laid *over* the map's own
+wash, and an exposure multiplier. The two are separate passes on purpose: the
+authored ambient is a hue the map keeps at every hour, while night is a hue
+*and* a loss of light, and tinting alone cannot darken.
+
+**Weather.** Clear, rain and ashfall, on a hash of the clock and a per-save
+`WeatherSeed`, changing every five in-game hours and ramping in and out at the
+edges of a spell. Rain and ash are the same mote field at different shapes,
+speeds and densities — a streak instead of a speck. Which one a map can get is
+read off the hue of its own authored ambient: warm maps are the smelter half
+of the basin and get ash, cold ones are the lake and the coast and get rain.
+Every open-air map keeps a light ash drift even when clear; the basin is an
+ash basin.
+
+**Which maps have a sky** is derived in `MapData.OpenSky`: a map is roofed when
+every walkable tile on it is indoor ground (`tiledefs.json` carries an `indoor`
+flag, set by the porter). 18 of 32 maps are outdoors. Note this is *not* the
+encounter table, which the music still uses — by that signal Emberreach,
+Cinderhearth, Voltspire and Tidereach are interiors, which is right for "can
+you meet a wild Wyldkin here" and wrong for "is there a sky". A map that
+authors its own `dark` tint opts out entirely: the prologue's night forest is
+art direction, not an hour.
 
 On top of that is an additive light pass: lamps, embers, machinery and
 milestone markers cast a pool of light that pulses on the same phase as the
 bright pixel drawing them, so a flame and its glow flicker together. Light
 sits above the actors, so a lamp spills across whoever is standing under it.
+Every light is scaled together by `SkyState.LightBoost`, which reaches ~1.8×
+at midnight, rather than night getting its own set of values to keep in step.
 
 Tune additive light for the **dense** case, not the lone one. Lamps are never
-placed alone — the prologue lays 22 in a path — and a glow strong enough to
-look right on a single tile turns a row of them into white paste.
+placed alone — the prologue lays 22 in a path, the Lake-Forest glade 24 and
+Cinderhearth 270 ember tiles — and a glow strong enough to look right on a
+single tile turns a row of them into white paste. All three were re-checked at
+midnight with the boost applied.
+
+Reviewing any of it needs no device and no waiting:
+
+```bash
+tools/godot.sh --shot-menu battle --time=21 --weather=rain
+"$GODOT" --path game --resolution 1152x648 res://scenes/Shot.tscn -- \
+  --scene=res://scenes/World.tscn --map=lakeforest --time=23 --at=9,4 --out=x.png
+```
+
+`--at` exists because a map's spawn is rarely where its lamps are, and the
+lamp cluster is the case every additive value has to be judged against. The
+weather is reached by searching for a seed that produces it rather than
+through an override, so the image is proof of something the game can reach.
 
 One trap worth knowing: under `canvas_items` stretch the viewport's visible
 rect is the **window**, not the 384×216 design resolution. A screen-space

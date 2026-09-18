@@ -45,6 +45,18 @@ public sealed class GameState
     [JsonPropertyName("playtimeSeconds")] public double PlaytimeSeconds { get; set; }
     [JsonPropertyName("savedAtUnix")] public long SavedAtUnix { get; set; }
 
+    /// <summary>
+    /// In-game seconds since the story began, never wrapped: the time of day
+    /// is this modulo a day and the weather spell is this divided by one. A
+    /// save written before the clock existed loads at 08:00 rather than at
+    /// midnight, which is what the default here is for.
+    /// </summary>
+    [JsonPropertyName("clockSeconds")] public double ClockSeconds { get; set; } = 8 * 3600;
+
+    /// <summary>Shifts the weather schedule, so two playthroughs do not get
+    /// the same rain at the same minute.</summary>
+    [JsonPropertyName("weatherSeed")] public int WeatherSeed { get; set; }
+
     [JsonPropertyName("flags")] public HashSet<string> Flags { get; set; } = new();
     [JsonPropertyName("party")] public List<WyldkinSave> Party { get; set; } = new();
     [JsonPropertyName("reserve")] public List<WyldkinSave> Reserve { get; set; } = new();
@@ -243,6 +255,7 @@ public sealed class GameState
         {
             MapId = "prologue",
             Cinders = 120,
+            WeatherSeed = Random.Shared.Next(),
         };
         var spawn = GameData.Maps.TryGetValue("prologue", out var m) ? m.Spawn : null;
         st.X = spawn?.X ?? 7;

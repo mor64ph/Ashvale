@@ -337,6 +337,30 @@ function applyFixups(maps) {
   }
 }
 
+/* Ground that only ever occurs under a roof.
+ *
+ * The legacy build had no lighting, so nothing there needed to know which maps
+ * are indoors. MapData.OpenSky derives it from the tiles — a map is roofed
+ * when every walkable tile on it is one of these — which is what the day/night
+ * cycle and the weather key off. Doors count as indoor ground: an interior's
+ * only non-floor tile is its exit, and an outdoor town has grass regardless. */
+const INDOOR_KINDS = ['floor', 'metalfloor', 'door'];
+
+function markIndoorTiles(tileDefs) {
+  const marked = [];
+  for (const [ch, def] of Object.entries(tileDefs)) {
+    if (!INDOOR_KINDS.includes(def.kind)) continue;
+    def.indoor = true;
+    marked.push(def.kind);
+  }
+  const missing = INDOOR_KINDS.filter((k) => !marked.includes(k));
+  if (missing.length) {
+    console.error(`\nFAIL: no tile kind named ${missing.join(', ')} to mark indoor`);
+    process.exit(1);
+  }
+  console.log(`\nindoor ground: ${marked.join(', ')}`);
+}
+
 /* Every table the legacy data files define, and the file each is ported into.
  * If the legacy code grows a new table, this porter must fail rather than
  * silently leave it behind — which is exactly what happened with tileDefs,
@@ -460,6 +484,7 @@ function main() {
   portNpcTalk(data.maps);
   portVisibility(data.maps);
   applyFixups(data.maps);
+  markIndoorTiles(data.tileDefs);
 
   console.log('\nwriting:');
   write('types.json', data.types);

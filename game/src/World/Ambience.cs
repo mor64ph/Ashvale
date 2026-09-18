@@ -3,8 +3,8 @@ using Godot;
 namespace Ashvale.World;
 
 /// <summary>
-/// A full-screen post-process over the world: colour grade, vignette, and
-/// drifting ash outdoors.
+/// A full-screen post-process over the world: colour grade, time of day,
+/// vignette, and whatever is falling.
 ///
 /// Sits above the world and below the HUD on purpose. Grading the HUD too
 /// would dim and tint the text that has to stay readable, and vignetting it
@@ -61,18 +61,42 @@ public partial class Ambience : CanvasLayer
     /// identically despite the art direction for each already existing in the
     /// data. Inventing a fresh palette here would have thrown that away twice.
     ///
-    /// Ash is the one part not in the data: it follows the encounter table,
-    /// the same signal the music uses, so wilderness gets falling ash and
-    /// settlements and interiors do not.
+    /// This is the half of the grade that only changes when the map does. The
+    /// hour and the weather move while the player stands still, so they are
+    /// pushed separately by <see cref="Show"/>.
     /// </summary>
     public void Apply(MapData map)
     {
         var wash = map.Ambient is null ? DefaultWash : WorldScene.ParseTint(map.Ambient);
         _material.SetShaderParameter("wash", new Vector3(wash.R, wash.G, wash.B));
         _material.SetShaderParameter("wash_amount", wash.A);
-
-        var outdoor = map.Encounters is not null;
-        _material.SetShaderParameter("ash", outdoor ? 0.55f : 0.0f);
-        _material.SetShaderParameter("vignette", outdoor ? 0.40f : 0.32f);
+        _material.SetShaderParameter("vignette", map.OpenSky ? 0.40f : 0.32f);
     }
+
+    /// <summary>The time of day and the weather, pushed every frame.</summary>
+    public void Show(SkyState sky)
+    {
+        _material.SetShaderParameter("sky", new Vector3(sky.Tint.R, sky.Tint.G, sky.Tint.B));
+        _material.SetShaderParameter("sky_amount", sky.Tint.A);
+        _material.SetShaderParameter("exposure", sky.Exposure);
+
+        var (colour, speed, cells, density, shape, sway) = Look(sky.Weather);
+        _material.SetShaderParameter("precip", sky.Precip);
+        _material.SetShaderParameter("precip_colour", colour);
+        _material.SetShaderParameter("precip_speed", speed);
+        _material.SetShaderParameter("precip_cells", cells);
+        _material.SetShaderParameter("precip_density", density);
+        _material.SetShaderParameter("precip_shape", shape);
+        _material.SetShaderParameter("precip_sway", sway);
+    }
+
+    /// <summary>
+    /// How each weather draws. Rain is the ash field at a tenth the cell size
+    /// on the short axis, four times the density and twenty times the speed —
+    /// a streak rather than a speck — and barely sways, because rain falls.
+    /// </summary>
+    private static (Vector3 Colour, float Speed, float Cells, float Density, Vector2 Shape, float Sway)
+        Look(Weather weather) => weather == Weather.Rain
+            ? (new Vector3(0.58f, 0.68f, 0.88f), 0.95f, 34f, 0.15f, new Vector2(0.05f, 0.30f), 0.03f)
+            : (new Vector3(0.86f, 0.82f, 0.78f), 0.05f, 26f, 0.045f, new Vector2(0.085f, 0.085f), 0.22f);
 }
