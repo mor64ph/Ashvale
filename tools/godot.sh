@@ -17,6 +17,7 @@
 #   tools/godot.sh --headless      # headless smoke test
 #   tools/godot.sh --editor        # open the editor
 #   tools/godot.sh --import        # reimport assets only
+#   tools/godot.sh --preview-touch # render the touch-control layout to a PNG
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -62,6 +63,11 @@ shift || true
 case "$MODE" in
   --editor|editor) exec "$GODOT" --path "$GAME" --editor "$@" ;;
   --import|import) exec "$GODOT" --headless --path "$GAME" --import "$@" ;;
+  --preview-touch|preview-touch)
+    # Needs a real window: --headless cannot render a viewport to capture.
+    "$GODOT" --path "$GAME" --resolution 1152x648 res://scenes/TouchPreview.tscn "$@" 2>&1 \n      | grep -v "RID allocations\|PagedAllocator\|Thread object\|wait_to_finish\|at: ~"
+    exit "${PIPESTATUS[0]}"
+    ;;
   --headless|headless)
     # Filter Godot's benign shutdown noise so real errors stand out.
     "$GODOT" --headless --path "$GAME" "$@" 2>&1 \
