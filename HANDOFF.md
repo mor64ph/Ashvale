@@ -98,8 +98,10 @@ python -m tools.audio.build     # regenerate all procedural audio
 | Area | Notes |
 |---|---|
 | Data port | all 11 legacy tables → JSON, coverage-guarded |
-| Battle formulas | pinned to legacy JS by a 100-case fixture |
-| Battle scene | 1,960-battle headless sim runs in CI |
+| Battle formulas | pinned to legacy JS by a 100-case fixture, ailments included |
+| Physical/special split | SpAtk/SpDef derived in `tools/port_data.js`; `SplitCheck` pins the new path, `FormulaCheck` still pins the old one |
+| Battle scene | 1,960-battle headless sim runs in CI, plus 120 real battles driven through the scene |
+| Double battles | 2-vs-2 via `BattleSetup.IsDouble` — turn order, targeting, replacement, split XP. **No content sets the flag yet** |
 | Overworld | movement, collision, warps, encounters, 32 maps |
 | Water and sight | trainer line-of-sight with an alert and an approach walk; two rod tiers, a drift harness, and per-map water encounter tables — all in the hand-authored `game/data/overworld.json` |
 | Saves | atomic 3-slot + autosave |
@@ -246,6 +248,18 @@ These all fail **silently**, which is why `tools/godot.sh` exists:
    to go on its own node — `Ui.GlowLayer` — and cannot simply be drawn into
    the layer that drew the sprite. That is why `BattleScene` records where it
    put each combatant instead of drawing their glow in place.
+   a row. Every light value in `TileArt.Emissive` is set for the cluster.
+12. **The formula fixture only pins what its cases exercise.** It ran 100
+   damage calculations for months with no ailment set on either combatant,
+   and two ported formulas were wrong the whole time (poison chipped at
+   burn's rate; a burned attacker's physical hits were never halved). When a
+   rule turns out to be missing, extend `tools/crossvalidate.js` and
+   regenerate *before* touching the C# — the pre-existing expectations must
+   come back byte-identical, or the guard was replaced rather than widened.
+13. **`user://` is shared across git worktrees.** Every `--shot-menu` writes
+   to the same `%APPDATA%/Godot/app_userdata/Ashvale/`, so two sessions
+   rendering at once silently overwrite each other's PNGs. Pass `--out=` with
+   a unique name when it matters.
 
 ### Assets and data that exist and are never used
 
@@ -282,6 +296,21 @@ thing *can* load, never that anything loads it. Six instances so far:
   **This is the one a user noticed before I did.**
 - **The "Battle animations" setting**: saved, displayed and toggled itself
   while nothing in the game read it.
+- **`Move.Cat`**: every move declared "phys", "spec" or "status" and the damage
+  formula read none of it, because there was only ever one Atk stat. SpAtk and
+  SpDef are now derived in `tools/port_data.js` from types, stage and learnset
+  (see `deriveSpecialStats`), and `Combat.CalcDamageSplit` is what a battle
+  calls. `Combat.CalcDamage` stays legacy-exact so the fixture still pins it.
+- **`Move.Ailment` spelling**: the data says `"paralyze"`, both battle loops
+  matched `"paralysis"`, so every Spark move inflicted nothing — taking the
+  25% skip chance, the turn-order speed halving and the log line with it.
+  There is one mapper now, `Move.Inflicts`, and `Boot.VerifyAilments` pushes
+  every key in the data through it.
+- **`Lull` and `Toxin`**: status moves carrying no `effect` at all, only an
+  ailment. `ApplyStatusEffect` switched on `effect` and returned null, so both
+  moves spent PP and did nothing whatsoever.
+- **`status.wav`**: generated, committed, asserted loadable on boot, and
+  `Play("status")` appeared nowhere. Same shape as `battle.wav` before it.
 
 When adding an asset or a data field, grep for a *reader*, not just a
 definition. When adding a setting, assert that flipping it changes observable

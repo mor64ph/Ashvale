@@ -12,6 +12,8 @@
  *   isFinal      bool                 final form of a line (drives resolution)
  *   resolution   32 | 64 | 128        sprite canvas per design/00 §7
  *   evolvesFrom  id | null            reverse link the legacy data lacked
+ *   base.spAtk   int                  special offence  \  derived, see
+ *   base.spDef   int                  special defence  /  deriveSpecialStats
  *
  * Usage:  node tools/port_data.js
  */
@@ -46,7 +48,101 @@ function loadLegacy() {
   return ctx.A.data;
 }
 
-function enrichSpecies(wyldkin) {
+/* Special attack and special defence, which the legacy data has no field for.
+ *
+ * The legacy build carried one Atk and one Def and threw every move at them,
+ * which made `move.cat` decorative. Reviving it needs two more stats for 100
+ * species, and inventing 200 numbers by hand would be unreviewable and
+ * unreproducible. So both are DERIVED from data that already exists, which
+ * means re-running the porter reproduces them exactly:
+ *
+ *   typeLean(T)     2 * (spec damaging moves of type T / all damaging moves of
+ *                   type T) - 1, straight out of moves.js. Ash and Stone come
+ *                   out fully physical (-1), Memory fully special (+1), the
+ *                   other six sit at +0.33 or -0.33.
+ *   typeLean(S)     mean typeLean over the species' own types.
+ *   learnLean(S)    the same measure over the distinct damaging moves in the
+ *                   species' learnset — a creature that learns mostly special
+ *                   moves should have the stat to use them. Falls back to
+ *                   typeLean for a species whose learnset is all status.
+ *   offenceLean     clamp(0.6*learnLean + 0.4*typeLean, -1, 1). Weighted toward
+ *                   the learnset, because that is what the creature throws.
+ *   defenceLean     typeLean alone. A learnset says how a creature attacks and
+ *                   nothing at all about how it takes a hit.
+ *   spread(stage)   0.22 + 0.06*(stage-1). A line specialises as it evolves,
+ *                   so a third form leans further from its physical stat than
+ *                   the hatchling it grew out of.
+ *
+ *   spAtk = round(atk * (1 + spread * offenceLean))
+ *   spDef = round(def * (1 + spread * defenceLean))
+ *
+ * atk and def are deliberately left alone. The formula fixture pins both, and
+ * the physical damage path has to stay byte-identical to legacy.
+ */
+function deriveSpecialStats(wyldkin, moves, stageOf) {
+  const perType = {};
+  for (const m of Object.values(moves)) {
+    if (m.power <= 0) continue;
+    const t = (perType[m.type] = perType[m.type] || { phys: 0, spec: 0 });
+    if (m.cat === 'spec') t.spec++; else t.phys++;
+  }
+  const typeLean = {};
+  for (const [t, c] of Object.entries(perType)) typeLean[t] = 2 * c.spec / (c.spec + c.phys) - 1;
+
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const out = {};
+  for (const [id, s] of Object.entries(wyldkin)) {
+    const tLean = s.types.reduce((a, t) => a + (typeLean[t] ?? 0), 0) / s.types.length;
+
+    const damaging = [...new Set((s.learnset || []).map((e) => e.move))]
+      .filter((m) => moves[m] && moves[m].power > 0);
+    const lLean = damaging.length
+      ? 2 * damaging.filter((m) => moves[m].cat === 'spec').length / damaging.length - 1
+      : tLean;
+
+    const spread = 0.22 + 0.06 * (stageOf(id) - 1);
+    out[id] = {
+      spAtk: Math.max(1, Math.round(s.base.atk * (1 + spread * clamp(0.6 * lLean + 0.4 * tLean, -1, 1)))),
+      spDef: Math.max(1, Math.round(s.base.def * (1 + spread * tLean))),
+    };
+  }
+  return { special: out, typeLean };
+}
+
+/* The derivation is only trustworthy if the spread it produces is boring: no
+ * species wildly off its physical anchor, and roster means close enough to
+ * today's that the split redistributes damage rather than inflating it. */
+function reportSpecialStats(species, typeLean) {
+  const vals = Object.values(species);
+  const mean = (f) => vals.reduce((a, s) => a + f(s), 0) / vals.length;
+  const mAtk = mean((s) => s.base.atk), mSpAtk = mean((s) => s.base.spAtk);
+  const mDef = mean((s) => s.base.def), mSpDef = mean((s) => s.base.spDef);
+
+  const ratios = vals.flatMap((s) => [s.base.spAtk / s.base.atk, s.base.spDef / s.base.def]);
+  const lo = Math.min(...ratios), hi = Math.max(...ratios);
+
+  console.log('\nspecial stats (derived — see deriveSpecialStats):');
+  console.log('  typeLean: ' + Object.keys(typeLean).sort()
+    .map((t) => `${t} ${typeLean[t] >= 0 ? '+' : ''}${typeLean[t].toFixed(2)}`).join(', '));
+  console.log(`  mean atk ${mAtk.toFixed(1)} -> spAtk ${mSpAtk.toFixed(1)}   ` +
+              `mean def ${mDef.toFixed(1)} -> spDef ${mSpDef.toFixed(1)}`);
+  console.log(`  per-species ratio to its physical anchor: ${lo.toFixed(2)}..${hi.toFixed(2)}`);
+
+  const fail = [];
+  if (lo < 0.6 || hi > 1.4) fail.push(`ratio out of the 0.60..1.40 band (${lo.toFixed(2)}..${hi.toFixed(2)})`);
+  if (Math.abs(mSpAtk - mAtk) / mAtk > 0.1) fail.push('mean spAtk drifted >10% from mean atk');
+  if (Math.abs(mSpDef - mDef) / mDef > 0.1) fail.push('mean spDef drifted >10% from mean def');
+  for (const s of vals)
+    if (s.base.spAtk < 1 || s.base.spDef < 1) fail.push(`${s.id} has a non-positive special stat`);
+
+  if (fail.length) {
+    console.error('\nFAIL: derived special stats are not sane:');
+    for (const f of fail) console.error('  ' + f);
+    process.exit(1);
+  }
+}
+
+function enrichSpecies(wyldkin, moves) {
   const ids = Object.keys(wyldkin);
 
   // Reverse evolution links — the legacy data only stored forward `evo`.
@@ -71,6 +167,8 @@ function enrichSpecies(wyldkin) {
     return len;
   };
 
+  const { special, typeLean } = deriveSpecialStats(wyldkin, moves, stageOf);
+
   const out = {};
   for (const id of ids) {
     const s = wyldkin[id];
@@ -90,7 +188,7 @@ function enrichSpecies(wyldkin) {
       dex: s.dex,
       name: s.name,
       types: s.types,
-      base: s.base,
+      base: { ...s.base, ...special[id] },
       catch: s.catch,
       xpYield: s.xpYield,
       learnset: s.learnset || [],
@@ -106,6 +204,7 @@ function enrichSpecies(wyldkin) {
       // `px` / `pal` intentionally omitted — see header.
     };
   }
+  reportSpecialStats(out, typeLean);
   return out;
 }
 
@@ -539,7 +638,7 @@ function main() {
   console.log('Ashvale data port — legacy-web/js/data -> game/data\n');
   const data = loadLegacy();
 
-  const species = enrichSpecies(data.wyldkin);
+  const species = enrichSpecies(data.wyldkin, data.moves);
 
   portStoryHooks(data.maps);
   portNpcTalk(data.maps);

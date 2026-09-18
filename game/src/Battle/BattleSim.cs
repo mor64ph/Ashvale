@@ -99,26 +99,15 @@ public static class BattleSim
 
         if (move.Category == MoveCategory.Status)
         {
-            Combat.ApplyStatusEffect(user, target, move.Effect);
+            Combat.ApplyStatusEffect(user, target, move, rng);
             return;
         }
 
-        var dmg = Combat.CalcDamage(user, target, moveId, rng).Damage;
+        var dmg = Combat.CalcDamageSplit(user, target, moveId, rng).Damage;
         target.Hp = Math.Max(0, target.Hp - dmg);
 
-        if (move.Ailment is { } ail && !target.IsFainted && target.Ailment == Ailment.None
-            && rng.NextDouble() < move.AilmentChance)
-        {
-            target.Ailment = ail switch
-            {
-                "burn" => Ailment.Burn,
-                "poison" => Ailment.Poison,
-                "paralysis" => Ailment.Paralysis,
-                "sleep" => Ailment.Sleep,
-                _ => Ailment.None,
-            };
-            if (target.Ailment == Ailment.Sleep) target.SleepTurns = rng.Next(1, 4);
-        }
+        if (!target.IsFainted && rng.NextDouble() < move.AilmentChance)
+            Combat.Inflict(target, move.Inflicts, rng);
     }
 
     private static void Residual(Wyldkin w, IRandom rng)

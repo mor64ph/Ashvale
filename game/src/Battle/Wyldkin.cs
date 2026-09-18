@@ -37,6 +37,8 @@ public sealed class Wyldkin
     public int Atk { get; private set; }
     public int Def { get; private set; }
     public int Spd { get; private set; }
+    public int SpAtk { get; private set; }
+    public int SpDef { get; private set; }
 
     public List<MoveSlot> Moves { get; } = new();
     public Ailment Ailment { get; set; } = Ailment.None;
@@ -81,6 +83,13 @@ public sealed class Wyldkin
     public double EffectiveDef => Math.Max(1.0, Def * StageMultiplier(StageDef));
     public double EffectiveSpd => Spd * StageMultiplier(StageSpd);
 
+    // The special halves share the physical stages on purpose. The four status
+    // moves in the data raise atk/def/spd and lower acc; giving the special
+    // stats their own stages would leave a special attacker with nothing that
+    // atkUp does for it, which is a dead move rather than a design.
+    public double EffectiveSpAtk => SpAtk * StageMultiplier(StageAtk);
+    public double EffectiveSpDef => Math.Max(1.0, SpDef * StageMultiplier(StageDef));
+
     /// <summary>XP awarded for defeating this Wyldkin. Legacy xpReward.</summary>
     public int XpReward => Math.Max(1, Species.XpYield * Level / 7);
 
@@ -105,6 +114,8 @@ public sealed class Wyldkin
         Atk = StatAt(b.Atk, Level);
         Def = StatAt(b.Def, Level);
         Spd = StatAt(b.Spd, Level);
+        SpAtk = StatAt(b.SpAtk, Level);
+        SpDef = StatAt(b.SpDef, Level);
         if (Hp > MaxHp) Hp = MaxHp;
     }
 
@@ -126,6 +137,30 @@ public sealed class Wyldkin
             var pp = GameData.GetMove(eligible[i]).Pp;
             Moves.Add(new MoveSlot { MoveId = eligible[i], Pp = pp, MaxPp = pp });
         }
+    }
+
+    /// <summary>
+    /// Learns whatever the learnset grants at exactly this level, pushing out
+    /// the oldest slot when all four are full. Legacy gainXp.
+    ///
+    /// Deliberately not <see cref="LearnMovesUpTo"/>, which rebuilds the whole
+    /// list from the learnset at full PP. Calling that on every level-up threw
+    /// away TM-taught moves — the only build customisation the game has, at
+    /// 180-420 cinders each — and refilled every PP pool, so PP attrition did
+    /// not exist. <see cref="EvolveInto"/> already avoided this; level-up did not.
+    /// </summary>
+    public List<string> LearnMovesAt(int level)
+    {
+        var learned = new List<string>();
+        foreach (var entry in Species.Learnset)
+        {
+            if (entry.Level != level || Moves.Exists(m => m.MoveId == entry.Move)) continue;
+            var pp = GameData.GetMove(entry.Move).Pp;
+            if (Moves.Count >= 4) Moves.RemoveAt(0);
+            Moves.Add(new MoveSlot { MoveId = entry.Move, Pp = pp, MaxPp = pp });
+            learned.Add(entry.Move);
+        }
+        return learned;
     }
 
     public void ResetBattleStages()
@@ -156,7 +191,7 @@ public sealed class Wyldkin
             var beforeMax = MaxHp;
             RecalcStats();
             Hp += MaxHp - beforeMax;   // level-ups raise current HP by the delta
-            LearnMovesUpTo(Level);
+            LearnMovesAt(Level);
         }
         return gained;
     }

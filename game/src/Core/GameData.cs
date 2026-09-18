@@ -168,11 +168,30 @@ public static class GameData
 
             if (sp.Resolution is not (32 or 64 or 128))
                 problems.Add($"species '{id}' has invalid sprite resolution {sp.Resolution}");
+
+            // A species.json from before the split deserialises happily with
+            // both at zero, and a zero SpDef makes every special hit maximal
+            // rather than throwing. Re-run `node tools/port_data.js`.
+            if (sp.Base.SpAtk <= 0 || sp.Base.SpDef <= 0)
+                problems.Add($"species '{id}' is missing derived special stats " +
+                             $"(spAtk {sp.Base.SpAtk}, spDef {sp.Base.SpDef})");
         }
 
         foreach (var (id, mv) in Moves)
+        {
             if (!Types.Colors.ContainsKey(mv.Type))
                 problems.Add($"move '{id}' uses unknown type '{mv.Type}'");
+
+            // An ailment string nothing maps to is a move whose whole secondary
+            // effect silently does nothing — see Move.Inflicts.
+            if (!string.IsNullOrEmpty(mv.Ailment) && mv.Inflicts == Battle.Ailment.None)
+                problems.Add($"move '{id}' inflicts unknown ailment '{mv.Ailment}'");
+            // A status move's ailment always lands; a damaging move's is a
+            // secondary chance, and a zero one means it never happens.
+            if (mv.Inflicts != Battle.Ailment.None && mv.Category != MoveCategory.Status
+                && mv.AilmentChance <= 0.0)
+                problems.Add($"move '{id}' inflicts {mv.Inflicts} with a zero chance");
+        }
 
         foreach (var (id, item) in Items)
         {

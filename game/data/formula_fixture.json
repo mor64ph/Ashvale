@@ -29,14 +29,38 @@
   "75": 421875,
   "100": 1000000
  },
+ "ailments": {
+  "poison": {
+   "label": "PSN",
+   "chip": 0.125,
+   "verb": " was poisoned!"
+  },
+  "burn": {
+   "label": "BRN",
+   "chip": 0.0625,
+   "verb": " was burned!"
+  },
+  "paralyze": {
+   "label": "PAR",
+   "chip": 0,
+   "verb": " was paralyzed!"
+  },
+  "sleep": {
+   "label": "SLP",
+   "chip": 0,
+   "verb": " fell asleep!"
+  }
+ },
  "cases": [
   {
    "attacker": "elari",
    "attackerLevel": 5,
    "attackerStageAtk": -2,
+   "attackerAilment": null,
    "defender": "monolith",
    "defenderLevel": 12,
    "defenderStageDef": 0,
+   "defenderAilment": "poison",
    "move": "tackle",
    "expect": {
     "attackerMaxHp": 20,
@@ -44,21 +68,27 @@
     "defenderDef": 28,
     "defenderMaxHp": 44,
     "damage": 1,
+    "playedDamage": 1,
     "multiplier": 0.5,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.0392156862745098,
     "bondQuarterHpStrongOrb": 0.17647058823529413,
-    "xpReward": 360
+    "xpReward": 360,
+    "residualAttacker": 0,
+    "residualDefender": 5,
+    "battleSpdAttacker": 11
    }
   },
   {
    "attacker": "cindermouse",
    "attackerLevel": 8,
    "attackerStageAtk": -1,
+   "attackerAilment": "burn",
    "defender": "fizzle",
    "defenderLevel": 17,
    "defenderStageDef": 1,
+   "defenderAilment": "paralyze",
    "move": "emberspit",
    "expect": {
     "attackerMaxHp": 24,
@@ -66,21 +96,27 @@
     "defenderDef": 17,
     "defenderMaxHp": 40,
     "damage": 4,
+    "playedDamage": 4,
     "multiplier": 1,
     "stab": 1.5,
     "crit": false,
     "bondFullHp": 0.23529411764705882,
     "bondQuarterHpStrongOrb": 0.96,
-    "xpReward": 126
+    "xpReward": 126,
+    "residualAttacker": 1,
+    "residualDefender": 0,
+    "battleSpdAttacker": 14
    }
   },
   {
    "attacker": "emberat",
    "attackerLevel": 11,
    "attackerStageAtk": 0,
+   "attackerAilment": "poison",
    "defender": "bramblehorn",
    "defenderLevel": 22,
    "defenderStageDef": 2,
+   "defenderAilment": "sleep",
    "move": "emberspit",
    "expect": {
     "attackerMaxHp": 34,
@@ -88,21 +124,27 @@
     "defenderDef": 36,
     "defenderMaxHp": 61,
     "damage": 8,
+    "playedDamage": 8,
     "multiplier": 2,
     "stab": 1.5,
     "crit": false,
     "bondFullHp": 0.09803921568627451,
     "bondQuarterHpStrongOrb": 0.4426229508196721,
-    "xpReward": 396
+    "xpReward": 396,
+    "residualAttacker": 4,
+    "residualDefender": 0,
+    "battleSpdAttacker": 23
    }
   },
   {
    "attacker": "cinderhound",
    "attackerLevel": 14,
    "attackerStageAtk": 1,
+   "attackerAilment": "paralyze",
    "defender": "slaglet",
    "defenderLevel": 27,
    "defenderStageDef": -2,
+   "defenderAilment": null,
    "move": "vinewhip",
    "expect": {
     "attackerMaxHp": 41,
@@ -110,21 +152,27 @@
     "defenderDef": 39,
     "defenderMaxHp": 66,
     "damage": 27,
+    "playedDamage": 27,
     "multiplier": 2,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.2222222222222222,
     "bondQuarterHpStrongOrb": 0.96,
-    "xpReward": 216
+    "xpReward": 216,
+    "residualAttacker": 0,
+    "residualDefender": 0,
+    "battleSpdAttacker": 13
    }
   },
   {
    "attacker": "bogbloom",
    "attackerLevel": 17,
    "attackerStageAtk": 2,
+   "attackerAilment": "sleep",
    "defender": "ampchit",
    "defenderLevel": 32,
    "defenderStageDef": -1,
+   "defenderAilment": "burn",
    "move": "timeskip",
    "expect": {
     "attackerMaxHp": 42,
@@ -132,21 +180,27 @@
     "defenderDef": 49,
     "defenderMaxHp": 82,
     "damage": 0,
+    "playedDamage": 0,
     "multiplier": 1,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.24183006535947713,
     "bondQuarterHpStrongOrb": 0.96,
-    "xpReward": 219
+    "xpReward": 219,
+    "residualAttacker": 0,
+    "residualDefender": 5,
+    "battleSpdAttacker": 17
    }
   },
   {
    "attacker": "marshmaw",
    "attackerLevel": 20,
    "attackerStageAtk": -2,
+   "attackerAilment": null,
    "defender": "pyrechit",
    "defenderLevel": 37,
    "defenderStageDef": 0,
+   "defenderAilment": "poison",
    "move": "rocktoss",
    "expect": {
     "attackerMaxHp": 58,
@@ -154,21 +208,27 @@
     "defenderDef": 49,
     "defenderMaxHp": 95,
     "damage": 9,
+    "playedDamage": 9,
     "multiplier": 2,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.2130718954248366,
     "bondQuarterHpStrongOrb": 0.96,
-    "xpReward": 301
+    "xpReward": 301,
+    "residualAttacker": 0,
+    "residualDefender": 11,
+    "battleSpdAttacker": 22
    }
   },
   {
    "attacker": "puddlepup",
    "attackerLevel": 23,
    "attackerStageAtk": -1,
+   "attackerAilment": "burn",
    "defender": "pinionsnout",
    "defenderLevel": 42,
    "defenderStageDef": 1,
+   "defenderAilment": "paralyze",
    "move": "windcutter",
    "expect": {
     "attackerMaxHp": 55,
@@ -176,21 +236,27 @@
     "defenderDef": 90,
     "defenderMaxHp": 128,
     "damage": 2,
+    "playedDamage": 2,
     "multiplier": 1,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.10065359477124182,
     "bondQuarterHpStrongOrb": 0.45294117647058824,
-    "xpReward": 726
+    "xpReward": 726,
+    "residualAttacker": 3,
+    "residualDefender": 0,
+    "battleSpdAttacker": 31
    }
   },
   {
    "attacker": "gravelkin",
    "attackerLevel": 26,
    "attackerStageAtk": 0,
+   "attackerAilment": "poison",
    "defender": "shaleguard",
    "defenderLevel": 47,
    "defenderStageDef": 2,
+   "defenderAilment": "sleep",
    "move": "mindspike",
    "expect": {
     "attackerMaxHp": 66,
@@ -198,21 +264,27 @@
     "defenderDef": 88,
     "defenderMaxHp": 149,
     "damage": 3,
+    "playedDamage": 3,
     "multiplier": 1,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.11895424836601307,
     "bondQuarterHpStrongOrb": 0.5360126332412161,
-    "xpReward": 940
+    "xpReward": 940,
+    "residualAttacker": 8,
+    "residualDefender": 0,
+    "battleSpdAttacker": 18
    }
   },
   {
    "attacker": "boltvole",
    "attackerLevel": 29,
    "attackerStageAtk": 1,
+   "attackerAilment": "paralyze",
    "defender": "sableguard",
    "defenderLevel": 8,
    "defenderStageDef": -2,
+   "defenderAilment": null,
    "move": "magmaburst",
    "expect": {
     "attackerMaxHp": 63,
@@ -220,21 +292,27 @@
     "defenderDef": 18,
     "defenderMaxHp": 31,
     "damage": 119,
+    "playedDamage": 119,
     "multiplier": 1,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.06928104575163398,
     "bondQuarterHpStrongOrb": 0.3177988614800759,
-    "xpReward": 206
+    "xpReward": 206,
+    "residualAttacker": 0,
+    "residualDefender": 0,
+    "battleSpdAttacker": 23.5
    }
   },
   {
    "attacker": "dustcrow",
    "attackerLevel": 32,
    "attackerStageAtk": 2,
+   "attackerAilment": "sleep",
    "defender": "ashkit",
    "defenderLevel": 13,
    "defenderStageDef": -1,
+   "defenderAilment": "burn",
    "move": "shadowveil",
    "expect": {
     "attackerMaxHp": 71,
@@ -242,21 +320,27 @@
     "defenderDef": 20,
     "defenderMaxHp": 40,
     "damage": 0,
+    "playedDamage": 0,
     "multiplier": 1,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.20522875816993463,
     "bondQuarterHpStrongOrb": 0.923529411764706,
-    "xpReward": 105
+    "xpReward": 105,
+    "residualAttacker": 0,
+    "residualDefender": 2,
+    "battleSpdAttacker": 51
    }
   },
   {
    "attacker": "sootmoth",
    "attackerLevel": 35,
    "attackerStageAtk": -2,
+   "attackerAilment": null,
    "defender": "thornpup",
    "defenderLevel": 18,
    "defenderStageDef": 0,
+   "defenderAilment": "poison",
    "move": "nightfall",
    "expect": {
     "attackerMaxHp": 73,
@@ -264,21 +348,27 @@
     "defenderDef": 20,
     "defenderMaxHp": 46,
     "damage": 21,
+    "playedDamage": 21,
     "multiplier": 1,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.24444444444444444,
     "bondQuarterHpStrongOrb": 0.96,
-    "xpReward": 133
+    "xpReward": 133,
+    "residualAttacker": 0,
+    "residualDefender": 5,
+    "battleSpdAttacker": 49
    }
   },
   {
    "attacker": "glimmermoth",
    "attackerLevel": 38,
    "attackerStageAtk": -1,
+   "attackerAilment": "burn",
    "defender": "surfmane",
    "defenderLevel": 23,
    "defenderStageDef": 1,
+   "defenderAilment": "paralyze",
    "move": "tackle",
    "expect": {
     "attackerMaxHp": 81,
@@ -286,21 +376,27 @@
     "defenderDef": 33,
     "defenderMaxHp": 66,
     "damage": 8,
+    "playedDamage": 4,
     "multiplier": 1,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.1241830065359477,
     "bondQuarterHpStrongOrb": 0.5622103386809268,
-    "xpReward": 371
+    "xpReward": 371,
+    "residualAttacker": 5,
+    "residualDefender": 0,
+    "battleSpdAttacker": 56
    }
   },
   {
    "attacker": "ferrospine",
    "attackerLevel": 41,
    "attackerStageAtk": 0,
+   "attackerAilment": "poison",
    "defender": "pallreign",
    "defenderLevel": 28,
    "defenderStageDef": 2,
+   "defenderAilment": "sleep",
    "move": "emberspit",
    "expect": {
     "attackerMaxHp": 105,
@@ -308,21 +404,27 @@
     "defenderDef": 38,
     "defenderMaxHp": 73,
     "damage": 13,
+    "playedDamage": 13,
     "multiplier": 1,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.16601307189542483,
     "bondQuarterHpStrongOrb": 0.749105560032232,
-    "xpReward": 488
+    "xpReward": 488,
+    "residualAttacker": 13,
+    "residualDefender": 0,
+    "battleSpdAttacker": 37
    }
   },
   {
    "attacker": "monolith",
    "attackerLevel": 44,
    "attackerStageAtk": 1,
+   "attackerAilment": "paralyze",
    "defender": "bogbloom",
    "defenderLevel": 33,
    "defenderStageDef": -2,
+   "defenderAilment": null,
    "move": "emberspit",
    "expect": {
     "attackerMaxHp": 134,
@@ -330,21 +432,27 @@
     "defenderDef": 40,
     "defenderMaxHp": 73,
     "damage": 181,
+    "playedDamage": 181,
     "multiplier": 2,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.2483660130718954,
     "bondQuarterHpStrongOrb": 0.96,
-    "xpReward": 235
+    "xpReward": 235,
+    "residualAttacker": 0,
+    "residualDefender": 0,
+    "battleSpdAttacker": 15.5
    }
   },
   {
    "attacker": "verdania",
    "attackerLevel": 47,
    "attackerStageAtk": 2,
+   "attackerAilment": "sleep",
    "defender": "glimmermoth",
    "defenderLevel": 38,
    "defenderStageDef": -1,
+   "defenderAilment": "burn",
    "move": "timeskip",
    "expect": {
     "attackerMaxHp": 141,
@@ -352,21 +460,27 @@
     "defenderDef": 38,
     "defenderMaxHp": 81,
     "damage": 0,
+    "playedDamage": 0,
     "multiplier": 1,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.2222222222222222,
     "bondQuarterHpStrongOrb": 0.96,
-    "xpReward": 298
+    "xpReward": 298,
+    "residualAttacker": 0,
+    "residualDefender": 5,
+    "battleSpdAttacker": 59
    }
   },
   {
    "attacker": "infernat",
    "attackerLevel": 6,
    "attackerStageAtk": -2,
+   "attackerAilment": null,
    "defender": "sculkfin",
    "defenderLevel": 43,
    "defenderStageDef": 0,
+   "defenderAilment": "poison",
    "move": "waterjet",
    "expect": {
     "attackerMaxHp": 25,
@@ -374,21 +488,27 @@
     "defenderDef": 53,
     "defenderMaxHp": 104,
     "damage": 1,
+    "playedDamage": 1,
     "multiplier": 0.5,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.1045751633986928,
     "bondQuarterHpStrongOrb": 0.47058823529411764,
-    "xpReward": 749
+    "xpReward": 749,
+    "residualAttacker": 0,
+    "residualDefender": 13,
+    "battleSpdAttacker": 17
    }
   },
   {
    "attacker": "quagmire",
    "attackerLevel": 9,
    "attackerStageAtk": -1,
+   "attackerAilment": "burn",
    "defender": "duskwarden",
    "defenderLevel": 48,
    "defenderStageDef": 1,
+   "defenderAilment": "paralyze",
    "move": "voltarc",
    "expect": {
     "attackerMaxHp": 37,
@@ -396,21 +516,27 @@
     "defenderDef": 79,
     "defenderMaxHp": 138,
     "damage": 1,
+    "playedDamage": 1,
     "multiplier": 1,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.0522875816993464,
     "bondQuarterHpStrongOrb": 0.2359761295822677,
-    "xpReward": 1302
+    "xpReward": 1302,
+    "residualAttacker": 2,
+    "residualDefender": 0,
+    "battleSpdAttacker": 14
    }
   },
   {
    "attacker": "brinelet",
    "attackerLevel": 12,
    "attackerStageAtk": 0,
+   "attackerAilment": "poison",
    "defender": "echoling",
    "defenderLevel": 9,
    "defenderStageDef": 2,
+   "defenderAilment": "sleep",
    "move": "galeslash",
    "expect": {
     "attackerMaxHp": 32,
@@ -418,21 +544,27 @@
     "defenderDef": 13,
     "defenderMaxHp": 27,
     "damage": 3,
+    "playedDamage": 3,
     "multiplier": 1,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.0784313725490196,
     "bondQuarterHpStrongOrb": 0.3607843137254902,
-    "xpReward": 90
+    "xpReward": 90,
+    "residualAttacker": 4,
+    "residualDefender": 0,
+    "battleSpdAttacker": 17
    }
   },
   {
    "attacker": "sculkfin",
    "attackerLevel": 15,
    "attackerStageAtk": 1,
+   "attackerAilment": "paralyze",
    "defender": "reveriekit",
    "defenderLevel": 14,
    "defenderStageDef": -2,
+   "defenderAilment": null,
    "move": "memoryflare",
    "expect": {
     "attackerMaxHp": 43,
@@ -440,21 +572,27 @@
     "defenderDef": 17,
     "defenderMaxHp": 36,
     "damage": 18,
+    "playedDamage": 18,
     "multiplier": 0.5,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.19607843137254902,
     "bondQuarterHpStrongOrb": 0.8823529411764706,
-    "xpReward": 102
+    "xpReward": 102,
+    "residualAttacker": 0,
+    "residualDefender": 0,
+    "battleSpdAttacker": 12.5
    }
   },
   {
    "attacker": "maelkin",
    "attackerLevel": 18,
    "attackerStageAtk": 2,
+   "attackerAilment": "sleep",
    "defender": "bogjaw",
    "defenderLevel": 19,
    "defenderStageDef": -1,
+   "defenderAilment": "burn",
    "move": "shadowveil",
    "expect": {
     "attackerMaxHp": 57,
@@ -462,21 +600,27 @@
     "defenderDef": 28,
     "defenderMaxHp": 54,
     "damage": 0,
+    "playedDamage": 0,
     "multiplier": 1,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.09411764705882353,
     "bondQuarterHpStrongOrb": 0.4266666666666666,
-    "xpReward": 342
+    "xpReward": 342,
+    "residualAttacker": 0,
+    "residualDefender": 3,
+    "battleSpdAttacker": 36
    }
   },
   {
    "attacker": "fizzle",
    "attackerLevel": 21,
    "attackerStageAtk": -2,
+   "attackerAilment": null,
    "defender": "gravcrest",
    "defenderLevel": 24,
    "defenderStageDef": 0,
+   "defenderAilment": "poison",
    "move": "bramblewrath",
    "expect": {
     "attackerMaxHp": 47,
@@ -484,21 +628,27 @@
     "defenderDef": 63,
     "defenderMaxHp": 86,
     "damage": 9,
+    "playedDamage": 9,
     "multiplier": 2,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.05359477124183006,
     "bondQuarterHpStrongOrb": 0.2422982216142271,
-    "xpReward": 658
+    "xpReward": 658,
+    "residualAttacker": 0,
+    "residualDefender": 10,
+    "battleSpdAttacker": 29
    }
   },
   {
    "attacker": "arclet",
    "attackerLevel": 24,
    "attackerStageAtk": -1,
+   "attackerAilment": "burn",
    "defender": "ripplehusk",
    "defenderLevel": 29,
    "defenderStageDef": 1,
+   "defenderAilment": "paralyze",
    "move": "hex",
    "expect": {
     "attackerMaxHp": 59,
@@ -506,21 +656,27 @@
     "defenderDef": 36,
     "defenderMaxHp": 74,
     "damage": 5,
+    "playedDamage": 5,
     "multiplier": 1,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.10326797385620914,
     "bondQuarterHpStrongOrb": 0.4672178060413355,
-    "xpReward": 505
+    "xpReward": 505,
+    "residualAttacker": 3,
+    "residualDefender": 0,
+    "battleSpdAttacker": 42
    }
   },
   {
    "attacker": "galvanox",
    "attackerLevel": 27,
    "attackerStageAtk": 0,
+   "attackerAilment": "poison",
    "defender": "ashreign",
    "defenderLevel": 34,
    "defenderStageDef": 2,
+   "defenderAilment": "sleep",
    "move": "tackle",
    "expect": {
     "attackerMaxHp": 76,
@@ -528,21 +684,27 @@
     "defenderDef": 52,
     "defenderMaxHp": 98,
     "damage": 5,
+    "playedDamage": 5,
     "multiplier": 1,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.06666666666666667,
     "bondQuarterHpStrongOrb": 0.30122448979591837,
-    "xpReward": 898
+    "xpReward": 898,
+    "residualAttacker": 9,
+    "residualDefender": 0,
+    "battleSpdAttacker": 57
    }
   },
   {
    "attacker": "gloamkit",
    "attackerLevel": 30,
    "attackerStageAtk": 1,
+   "attackerAilment": "paralyze",
    "defender": "cirroclaw",
    "defenderLevel": 39,
    "defenderStageDef": -2,
+   "defenderAilment": null,
    "move": "scratch",
    "expect": {
     "attackerMaxHp": 67,
@@ -550,21 +712,27 @@
     "defenderDef": 86,
     "defenderMaxHp": 121,
     "damage": 14,
+    "playedDamage": 14,
     "multiplier": 1,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.10065359477124182,
     "bondQuarterHpStrongOrb": 0.4536898395721925,
-    "xpReward": 690
+    "xpReward": 690,
+    "residualAttacker": 0,
+    "residualDefender": 0,
+    "battleSpdAttacker": 19
    }
   },
   {
    "attacker": "umbrafang",
    "attackerLevel": 33,
    "attackerStageAtk": 2,
+   "attackerAilment": "sleep",
    "defender": "grimclaw",
    "defenderLevel": 44,
    "defenderStageDef": -1,
+   "defenderAilment": "burn",
    "move": "glare",
    "expect": {
     "attackerMaxHp": 83,
@@ -572,21 +740,27 @@
     "defenderDef": 63,
     "defenderMaxHp": 120,
     "damage": 0,
+    "playedDamage": 0,
     "multiplier": 1,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.0915032679738562,
     "bondQuarterHpStrongOrb": 0.4117647058823529,
-    "xpReward": 766
+    "xpReward": 766,
+    "residualAttacker": 0,
+    "residualDefender": 7,
+    "battleSpdAttacker": 52
    }
   },
   {
    "attacker": "duskwarden",
    "attackerLevel": 36,
    "attackerStageAtk": -2,
+   "attackerAilment": null,
    "defender": "rubblemite",
    "defenderLevel": 5,
    "defenderStageDef": 0,
+   "defenderAilment": "poison",
    "move": "emberspit",
    "expect": {
     "attackerMaxHp": 106,
@@ -594,21 +768,27 @@
     "defenderDef": 9,
     "defenderMaxHp": 19,
     "damage": 27,
+    "playedDamage": 27,
     "multiplier": 0.5,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.2222222222222222,
     "bondQuarterHpStrongOrb": 0.96,
-    "xpReward": 40
+    "xpReward": 40,
+    "residualAttacker": 0,
+    "residualDefender": 2,
+    "battleSpdAttacker": 65
    }
   },
   {
    "attacker": "thornbud",
    "attackerLevel": 39,
    "attackerStageAtk": -1,
+   "attackerAilment": "burn",
    "defender": "kindlecrag",
    "defenderLevel": 10,
    "defenderStageDef": 1,
+   "defenderAilment": "paralyze",
    "move": "thornburst",
    "expect": {
     "attackerMaxHp": 88,
@@ -616,21 +796,27 @@
     "defenderDef": 16,
     "defenderMaxHp": 32,
     "damage": 17,
+    "playedDamage": 17,
     "multiplier": 0.5,
     "stab": 1.5,
     "crit": false,
     "bondFullHp": 0.10980392156862745,
     "bondQuarterHpStrongOrb": 0.4941176470588236,
-    "xpReward": 181
+    "xpReward": 181,
+    "residualAttacker": 5,
+    "residualDefender": 0,
+    "battleSpdAttacker": 34
    }
   },
   {
    "attacker": "bramblehorn",
    "attackerLevel": 42,
    "attackerStageAtk": 0,
+   "attackerAilment": "poison",
    "defender": "emberat",
    "defenderLevel": 15,
    "defenderStageDef": 2,
+   "defenderAilment": "sleep",
    "move": "sparkbite",
    "expect": {
     "attackerMaxHp": 109,
@@ -638,21 +824,27 @@
     "defenderDef": 22,
     "defenderMaxHp": 43,
     "damage": 22,
+    "playedDamage": 22,
     "multiplier": 1,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.11764705882352941,
     "bondQuarterHpStrongOrb": 0.5367989056087551,
-    "xpReward": 274
+    "xpReward": 274,
+    "residualAttacker": 13,
+    "residualDefender": 0,
+    "battleSpdAttacker": 43
    }
   },
   {
    "attacker": "verdethorn",
    "attackerLevel": 45,
    "attackerStageAtk": 1,
+   "attackerAilment": "paralyze",
    "defender": "dustcrow",
    "defenderLevel": 20,
    "defenderStageDef": -2,
+   "defenderAilment": null,
    "move": "boulderslam",
    "expect": {
     "attackerMaxHp": 136,
@@ -660,21 +852,27 @@
     "defenderDef": 22,
     "defenderMaxHp": 48,
     "damage": 680,
+    "playedDamage": 680,
     "multiplier": 2,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.2091503267973856,
     "bondQuarterHpStrongOrb": 0.9411764705882353,
-    "xpReward": 160
+    "xpReward": 160,
+    "residualAttacker": 0,
+    "residualDefender": 0,
+    "battleSpdAttacker": 25.5
    }
   },
   {
    "attacker": "driftling",
    "attackerLevel": 48,
    "attackerStageAtk": 2,
+   "attackerAilment": "sleep",
    "defender": "quagmire",
    "defenderLevel": 25,
    "defenderStageDef": -1,
+   "defenderAilment": "burn",
    "move": "timeskip",
    "expect": {
     "attackerMaxHp": 98,
@@ -682,21 +880,27 @@
     "defenderDef": 51,
     "defenderMaxHp": 85,
     "damage": 0,
+    "playedDamage": 0,
     "multiplier": 1,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.0392156862745098,
     "bondQuarterHpStrongOrb": 0.17688581314878893,
-    "xpReward": 714
+    "xpReward": 714,
+    "residualAttacker": 0,
+    "residualDefender": 5,
+    "battleSpdAttacker": 62
    }
   },
   {
    "attacker": "kitehawk",
    "attackerLevel": 7,
    "attackerStageAtk": -2,
+   "attackerAilment": null,
    "defender": "gloamkit",
    "defenderLevel": 30,
    "defenderStageDef": 0,
+   "defenderAilment": "poison",
    "move": "mindspike",
    "expect": {
     "attackerMaxHp": 24,
@@ -704,21 +908,27 @@
     "defenderDef": 31,
     "defenderMaxHp": 67,
     "damage": 3,
+    "playedDamage": 3,
     "multiplier": 2,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.19607843137254902,
     "bondQuarterHpStrongOrb": 0.890254609306409,
-    "xpReward": 240
+    "xpReward": 240,
+    "residualAttacker": 0,
+    "residualDefender": 8,
+    "battleSpdAttacker": 16
    }
   },
   {
    "attacker": "stormcrest",
    "attackerLevel": 10,
    "attackerStageAtk": -1,
+   "attackerAilment": "burn",
    "defender": "kitehawk",
    "defenderLevel": 35,
    "defenderStageDef": 1,
+   "defenderAilment": "paralyze",
    "move": "undertow",
    "expect": {
     "attackerMaxHp": 35,
@@ -726,21 +936,27 @@
     "defenderDef": 41,
     "defenderMaxHp": 84,
     "damage": 3,
+    "playedDamage": 1,
     "multiplier": 1,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.1045751633986928,
     "bondQuarterHpStrongOrb": 0.47058823529411764,
-    "xpReward": 610
+    "xpReward": 610,
+    "residualAttacker": 2,
+    "residualDefender": 0,
+    "battleSpdAttacker": 25
    }
   },
   {
    "attacker": "echoling",
    "attackerLevel": 13,
    "attackerStageAtk": 0,
+   "attackerAilment": "poison",
    "defender": "magmalith",
    "defenderLevel": 40,
    "defenderStageDef": 2,
+   "defenderAilment": "sleep",
    "move": "cyclone",
    "expect": {
     "attackerMaxHp": 35,
@@ -748,21 +964,27 @@
     "defenderDef": 72,
     "defenderMaxHp": 115,
     "damage": 1,
+    "playedDamage": 1,
     "multiplier": 0.5,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.0522875816993464,
     "bondQuarterHpStrongOrb": 0.23652173913043478,
-    "xpReward": 1017
+    "xpReward": 1017,
+    "residualAttacker": 4,
+    "residualDefender": 0,
+    "battleSpdAttacker": 20
    }
   },
   {
    "attacker": "mnemoth",
    "attackerLevel": 16,
    "attackerStageAtk": 1,
+   "attackerAilment": "paralyze",
    "defender": "shadearch",
    "defenderLevel": 45,
    "defenderStageDef": -2,
+   "defenderAilment": null,
    "move": "tackle",
    "expect": {
     "attackerMaxHp": 49,
@@ -770,21 +992,27 @@
     "defenderDef": 86,
     "defenderMaxHp": 144,
     "damage": 7,
+    "playedDamage": 7,
     "multiplier": 1,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.1477124183006536,
     "bondQuarterHpStrongOrb": 0.6647058823529411,
-    "xpReward": 822
+    "xpReward": 822,
+    "residualAttacker": 0,
+    "residualDefender": 0,
+    "battleSpdAttacker": 16
    }
   },
   {
    "attacker": "slaglet",
    "attackerLevel": 19,
    "attackerStageAtk": 2,
+   "attackerAilment": "sleep",
    "defender": "quartzmite",
    "defenderLevel": 6,
    "defenderStageDef": -1,
+   "defenderAilment": "burn",
    "move": "ashcloud",
    "expect": {
     "attackerMaxHp": 49,
@@ -792,21 +1020,27 @@
     "defenderDef": 13,
     "defenderMaxHp": 23,
     "damage": 0,
+    "playedDamage": 0,
     "multiplier": 1,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.20522875816993463,
     "bondQuarterHpStrongOrb": 0.9476214833759592,
-    "xpReward": 45
+    "xpReward": 45,
+    "residualAttacker": 0,
+    "residualDefender": 1,
+    "battleSpdAttacker": 16
    }
   },
   {
    "attacker": "basaltus",
    "attackerLevel": 22,
    "attackerStageAtk": -2,
+   "attackerAilment": null,
    "defender": "frondtitan",
    "defenderLevel": 11,
    "defenderStageDef": 0,
+   "defenderAilment": "poison",
    "move": "emberspit",
    "expect": {
     "attackerMaxHp": 67,
@@ -814,21 +1048,27 @@
     "defenderDef": 18,
     "defenderMaxHp": 35,
     "damage": 22,
+    "playedDamage": 22,
     "multiplier": 2,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.06143790849673202,
     "bondQuarterHpStrongOrb": 0.28121008403361347,
-    "xpReward": 308
+    "xpReward": 308,
+    "residualAttacker": 0,
+    "residualDefender": 4,
+    "battleSpdAttacker": 20
    }
   },
   {
    "attacker": "cinderkin",
    "attackerLevel": 25,
    "attackerStageAtk": -1,
+   "attackerAilment": "burn",
    "defender": "solacecolossus",
    "defenderLevel": 16,
    "defenderStageDef": 1,
+   "defenderAilment": "paralyze",
    "move": "emberspit",
    "expect": {
     "attackerMaxHp": 60,
@@ -836,21 +1076,27 @@
     "defenderDef": 33,
     "defenderMaxHp": 55,
     "damage": 8,
+    "playedDamage": 8,
     "multiplier": 1,
     "stab": 1.5,
     "crit": false,
     "bondFullHp": 0.06405228758169934,
     "bondQuarterHpStrongOrb": 0.291379679144385,
-    "xpReward": 434
+    "xpReward": 434,
+    "residualAttacker": 3,
+    "residualDefender": 0,
+    "battleSpdAttacker": 27
    }
   },
   {
    "attacker": "magmalith",
    "attackerLevel": 28,
    "attackerStageAtk": 0,
+   "attackerAilment": "poison",
    "defender": "ampcrest",
    "defenderLevel": 21,
    "defenderStageDef": 2,
+   "defenderAilment": "sleep",
    "move": "vinewhip",
    "expect": {
     "attackerMaxHp": 83,
@@ -858,21 +1104,27 @@
     "defenderDef": 32,
     "defenderMaxHp": 61,
     "damage": 10,
+    "playedDamage": 10,
     "multiplier": 1,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.05620915032679738,
     "bondQuarterHpStrongOrb": 0.2537704918032787,
-    "xpReward": 588
+    "xpReward": 588,
+    "residualAttacker": 10,
+    "residualDefender": 0,
+    "battleSpdAttacker": 27
    }
   },
   {
    "attacker": "corium",
    "attackerLevel": 31,
    "attackerStageAtk": 1,
+   "attackerAilment": "paralyze",
    "defender": "reveriewarden",
    "defenderLevel": 26,
    "defenderStageDef": -2,
+   "defenderAilment": null,
    "move": "tidalcrash",
    "expect": {
     "attackerMaxHp": 227,
@@ -880,21 +1132,27 @@
     "defenderDef": 59,
     "defenderMaxHp": 84,
     "damage": 120,
+    "playedDamage": 120,
     "multiplier": 1,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.134640522875817,
     "bondQuarterHpStrongOrb": 0.6058823529411764,
-    "xpReward": 494
+    "xpReward": 494,
+    "residualAttacker": 0,
+    "residualDefender": 0,
+    "battleSpdAttacker": 33.5
    }
   },
   {
    "attacker": "reveriekit",
    "attackerLevel": 34,
    "attackerStageAtk": 2,
+   "attackerAilment": "sleep",
    "defender": "arcwisp",
    "defenderLevel": 31,
    "defenderStageDef": -1,
+   "defenderAilment": "burn",
    "move": "timeskip",
    "expect": {
     "attackerMaxHp": 75,
@@ -902,21 +1160,27 @@
     "defenderDef": 29,
     "defenderMaxHp": 68,
     "damage": 0,
+    "playedDamage": 0,
     "multiplier": 1,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.2130718954248366,
     "bondQuarterHpStrongOrb": 0.9588235294117649,
-    "xpReward": 256
+    "xpReward": 256,
+    "residualAttacker": 0,
+    "residualDefender": 4,
+    "battleSpdAttacker": 47
    }
   },
   {
    "attacker": "orasovran",
    "attackerLevel": 37,
    "attackerStageAtk": -2,
+   "attackerAilment": null,
    "defender": "gustarch",
    "defenderLevel": 36,
    "defenderStageDef": 0,
+   "defenderAilment": "poison",
    "move": "windcutter",
    "expect": {
     "attackerMaxHp": 101,
@@ -924,21 +1188,27 @@
     "defenderDef": 69,
     "defenderMaxHp": 111,
     "damage": 12,
+    "playedDamage": 12,
     "multiplier": 1,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.0522875816993464,
     "bondQuarterHpStrongOrb": 0.23656597774244834,
-    "xpReward": 930
+    "xpReward": 930,
+    "residualAttacker": 0,
+    "residualDefender": 13,
+    "battleSpdAttacker": 79
    }
   },
   {
    "attacker": "ampchit",
    "attackerLevel": 40,
    "attackerStageAtk": -1,
+   "attackerAilment": "burn",
    "defender": "elari",
    "defenderLevel": 41,
    "defenderStageDef": 1,
+   "defenderAilment": "paralyze",
    "move": "mindspike",
    "expect": {
     "attackerMaxHp": 100,
@@ -946,21 +1216,27 @@
     "defenderDef": 46,
     "defenderMaxHp": 93,
     "damage": 4,
+    "playedDamage": 4,
     "multiplier": 0.5,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0,
     "bondQuarterHpStrongOrb": 0,
-    "xpReward": 351
+    "xpReward": 351,
+    "residualAttacker": 6,
+    "residualDefender": 0,
+    "battleSpdAttacker": 29
    }
   },
   {
    "attacker": "sparkcrest",
    "attackerLevel": 43,
    "attackerStageAtk": 0,
+   "attackerAilment": "poison",
    "defender": "gravelkin",
    "defenderLevel": 46,
    "defenderStageDef": 2,
+   "defenderAilment": "sleep",
    "move": "magmaburst",
    "expect": {
     "attackerMaxHp": 142,
@@ -968,21 +1244,27 @@
     "defenderDef": 78,
     "defenderMaxHp": 109,
     "damage": 6,
+    "playedDamage": 6,
     "multiplier": 0.5,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.19607843137254902,
     "bondQuarterHpStrongOrb": 0.8839719373988127,
-    "xpReward": 381
+    "xpReward": 381,
+    "residualAttacker": 17,
+    "residualDefender": 0,
+    "battleSpdAttacker": 47
    }
   },
   {
    "attacker": "rootwarden",
    "attackerLevel": 46,
    "attackerStageAtk": 1,
+   "attackerAilment": "paralyze",
    "defender": "verdania",
    "defenderLevel": 7,
    "defenderStageDef": -2,
+   "defenderAilment": null,
    "move": "thunderclap",
    "expect": {
     "attackerMaxHp": 115,
@@ -990,21 +1272,27 @@
     "defenderDef": 16,
     "defenderMaxHp": 29,
     "damage": 484,
+    "playedDamage": 484,
     "multiplier": 1,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.0392156862745098,
     "bondQuarterHpStrongOrb": 0.17768762677484787,
-    "xpReward": 240
+    "xpReward": 240,
+    "residualAttacker": 0,
+    "residualDefender": 0,
+    "battleSpdAttacker": 43
    }
   },
   {
    "attacker": "shadearch",
    "attackerLevel": 5,
    "attackerStageAtk": 2,
+   "attackerAilment": "sleep",
    "defender": "arclet",
    "defenderLevel": 12,
    "defenderStageDef": -1,
+   "defenderAilment": "burn",
    "move": "shadowveil",
    "expect": {
     "attackerMaxHp": 24,
@@ -1012,21 +1300,27 @@
     "defenderDef": 17,
     "defenderMaxHp": 34,
     "damage": 0,
+    "playedDamage": 0,
     "multiplier": 1,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.1045751633986928,
     "bondQuarterHpStrongOrb": 0.4761245674740484,
-    "xpReward": 209
+    "xpReward": 209,
+    "residualAttacker": 0,
+    "residualDefender": 2,
+    "battleSpdAttacker": 10
    }
   },
   {
    "attacker": "bognib",
    "attackerLevel": 8,
    "attackerStageAtk": -2,
+   "attackerAilment": null,
    "defender": "verdethorn",
    "defenderLevel": 17,
    "defenderStageDef": 0,
+   "defenderAilment": "poison",
    "move": "tackle",
    "expect": {
     "attackerMaxHp": 24,
@@ -1034,21 +1328,27 @@
     "defenderDef": 35,
     "defenderMaxHp": 57,
     "damage": 1,
+    "playedDamage": 1,
     "multiplier": 1,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.0522875816993464,
     "bondQuarterHpStrongOrb": 0.23611971104231166,
-    "xpReward": 456
+    "xpReward": 456,
+    "residualAttacker": 0,
+    "residualDefender": 7,
+    "battleSpdAttacker": 14
    }
   },
   {
    "attacker": "bogjaw",
    "attackerLevel": 11,
    "attackerStageAtk": -1,
+   "attackerAilment": "burn",
    "defender": "basaltus",
    "defenderLevel": 22,
    "defenderStageDef": 1,
+   "defenderAilment": "paralyze",
    "move": "emberspit",
    "expect": {
     "attackerMaxHp": 35,
@@ -1056,21 +1356,27 @@
     "defenderDef": 48,
     "defenderMaxHp": 67,
     "damage": 1,
+    "playedDamage": 1,
     "multiplier": 0.5,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.058823529411764705,
     "bondQuarterHpStrongOrb": 0.26707638279192275,
-    "xpReward": 540
+    "xpReward": 540,
+    "residualAttacker": 2,
+    "residualDefender": 0,
+    "battleSpdAttacker": 25
    }
   },
   {
    "attacker": "reefreign",
    "attackerLevel": 14,
    "attackerStageAtk": 0,
+   "attackerAilment": "poison",
    "defender": "sparkcrest",
    "defenderLevel": 27,
    "defenderStageDef": 2,
+   "defenderAilment": "sleep",
    "move": "emberspit",
    "expect": {
     "attackerMaxHp": 45,
@@ -1078,21 +1384,27 @@
     "defenderDef": 67,
     "defenderMaxHp": 93,
     "damage": 1,
+    "playedDamage": 1,
     "multiplier": 0.5,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.058823529411764705,
     "bondQuarterHpStrongOrb": 0.2652751423149905,
-    "xpReward": 732
+    "xpReward": 732,
+    "residualAttacker": 5,
+    "residualDefender": 0,
+    "battleSpdAttacker": 34
    }
   },
   {
    "attacker": "pyrechit",
    "attackerLevel": 17,
    "attackerStageAtk": 1,
+   "attackerAilment": "paralyze",
    "defender": "ashfang",
    "defenderLevel": 32,
    "defenderStageDef": -2,
+   "defenderAilment": null,
    "move": "cinderlash",
    "expect": {
     "attackerMaxHp": 49,
@@ -1100,21 +1412,27 @@
     "defenderDef": 63,
     "defenderMaxHp": 106,
     "damage": 7,
+    "playedDamage": 7,
     "multiplier": 0.5,
     "stab": 1.5,
     "crit": false,
     "bondFullHp": 0.1045751633986928,
     "bondQuarterHpStrongOrb": 0.47236403995560494,
-    "xpReward": 576
+    "xpReward": 576,
+    "residualAttacker": 0,
+    "residualDefender": 0,
+    "battleSpdAttacker": 8.5
    }
   },
   {
    "attacker": "ashfang",
    "attackerLevel": 20,
    "attackerStageAtk": 2,
+   "attackerAilment": "sleep",
    "defender": "stratuscolossus",
    "defenderLevel": 37,
    "defenderStageDef": -1,
+   "defenderAilment": "burn",
    "move": "timeskip",
    "expect": {
     "attackerMaxHp": 70,
@@ -1122,21 +1440,27 @@
     "defenderDef": 93,
     "defenderMaxHp": 125,
     "damage": 0,
+    "playedDamage": 0,
     "multiplier": 1,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.0718954248366013,
     "bondQuarterHpStrongOrb": 0.3240470588235294,
-    "xpReward": 993
+    "xpReward": 993,
+    "residualAttacker": 0,
+    "residualDefender": 7,
+    "battleSpdAttacker": 26
    }
   },
   {
    "attacker": "ashguard",
    "attackerLevel": 23,
    "attackerStageAtk": -2,
+   "attackerAilment": null,
    "defender": "wistnib",
    "defenderLevel": 42,
    "defenderStageDef": 0,
+   "defenderAilment": "poison",
    "move": "voltarc",
    "expect": {
     "attackerMaxHp": 85,
@@ -1144,21 +1468,27 @@
     "defenderDef": 46,
     "defenderMaxHp": 93,
     "damage": 6,
+    "playedDamage": 6,
     "multiplier": 1,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.2457516339869281,
     "bondQuarterHpStrongOrb": 0.96,
-    "xpReward": 300
+    "xpReward": 300,
+    "residualAttacker": 0,
+    "residualDefender": 11,
+    "battleSpdAttacker": 33
    }
   },
   {
    "attacker": "quartzmite",
    "attackerLevel": 26,
    "attackerStageAtk": -1,
+   "attackerAilment": "burn",
    "defender": "arcling",
    "defenderLevel": 47,
    "defenderStageDef": 1,
+   "defenderAilment": "paralyze",
    "move": "galeslash",
    "expect": {
     "attackerMaxHp": 68,
@@ -1166,21 +1496,27 @@
     "defenderDef": 38,
     "defenderMaxHp": 94,
     "damage": 2,
+    "playedDamage": 1,
     "multiplier": 0.5,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.2483660130718954,
     "bondQuarterHpStrongOrb": 0.96,
-    "xpReward": 362
+    "xpReward": 362,
+    "residualAttacker": 4,
+    "residualDefender": 0,
+    "battleSpdAttacker": 20
    }
   },
   {
    "attacker": "flintcrag",
    "attackerLevel": 29,
    "attackerStageAtk": 0,
+   "attackerAilment": "poison",
    "defender": "smoulderhide",
    "defenderLevel": 8,
    "defenderStageDef": 2,
+   "defenderAilment": "sleep",
    "move": "memoryflare",
    "expect": {
     "attackerMaxHp": 91,
@@ -1188,21 +1524,27 @@
     "defenderDef": 19,
     "defenderMaxHp": 33,
     "damage": 17,
+    "playedDamage": 17,
     "multiplier": 1,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.11241830065359476,
     "bondQuarterHpStrongOrb": 0.5089483065953654,
-    "xpReward": 150
+    "xpReward": 150,
+    "residualAttacker": 11,
+    "residualDefender": 0,
+    "battleSpdAttacker": 29
    }
   },
   {
    "attacker": "gravcrest",
    "attackerLevel": 32,
    "attackerStageAtk": 1,
+   "attackerAilment": "paralyze",
    "defender": "bloomsnout",
    "defenderLevel": 13,
    "defenderStageDef": -2,
+   "defenderAilment": null,
    "move": "oblivion",
    "expect": {
     "attackerMaxHp": 111,
@@ -1210,21 +1552,27 @@
     "defenderDef": 22,
     "defenderMaxHp": 42,
     "damage": 154,
+    "playedDamage": 154,
     "multiplier": 1,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.09673202614379084,
     "bondQuarterHpStrongOrb": 0.4394397759103642,
-    "xpReward": 230
+    "xpReward": 230,
+    "residualAttacker": 0,
+    "residualDefender": 0,
+    "battleSpdAttacker": 19
    }
   },
   {
    "attacker": "vanepip",
    "attackerLevel": 35,
    "attackerStageAtk": 2,
+   "attackerAilment": "sleep",
    "defender": "zephpip",
    "defenderLevel": 18,
    "defenderStageDef": -1,
+   "defenderAilment": "burn",
    "move": "shadowveil",
    "expect": {
     "attackerMaxHp": 87,
@@ -1232,21 +1580,27 @@
     "defenderDef": 22,
     "defenderMaxHp": 45,
     "damage": 0,
+    "playedDamage": 0,
     "multiplier": 1,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.19869281045751633,
     "bondQuarterHpStrongOrb": 0.8980915032679739,
-    "xpReward": 138
+    "xpReward": 138,
+    "residualAttacker": 0,
+    "residualDefender": 2,
+    "battleSpdAttacker": 25
    }
   },
   {
    "attacker": "pinionsnout",
    "attackerLevel": 38,
    "attackerStageAtk": -2,
+   "attackerAilment": null,
    "defender": "flintchit",
    "defenderLevel": 23,
    "defenderStageDef": 0,
+   "defenderAilment": "poison",
    "move": "hex",
    "expect": {
     "attackerMaxHp": 117,
@@ -1254,21 +1608,27 @@
     "defenderDef": 26,
     "defenderMaxHp": 57,
     "damage": 15,
+    "playedDamage": 15,
     "multiplier": 1,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.21437908496732025,
     "bondQuarterHpStrongOrb": 0.96,
-    "xpReward": 187
+    "xpReward": 187,
+    "residualAttacker": 0,
+    "residualDefender": 7,
+    "battleSpdAttacker": 37
    }
   },
   {
    "attacker": "stratuscolossus",
    "attackerLevel": 41,
    "attackerStageAtk": -1,
+   "attackerAilment": "burn",
    "defender": "marshmaw",
    "defenderLevel": 28,
    "defenderStageDef": 1,
+   "defenderAilment": "paralyze",
    "move": "tackle",
    "expect": {
     "attackerMaxHp": 137,
@@ -1276,21 +1636,27 @@
     "defenderDef": 46,
     "defenderMaxHp": 78,
     "damage": 9,
+    "playedDamage": 4,
     "multiplier": 1,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.0915032679738562,
     "bondQuarterHpStrongOrb": 0.41387631975867273,
-    "xpReward": 528
+    "xpReward": 528,
+    "residualAttacker": 8,
+    "residualDefender": 0,
+    "battleSpdAttacker": 46
    }
   },
   {
    "attacker": "brinib",
    "attackerLevel": 44,
    "attackerStageAtk": 0,
+   "attackerAilment": "poison",
    "defender": "ferrospine",
    "defenderLevel": 33,
    "defenderStageDef": 2,
+   "defenderAilment": "sleep",
    "move": "scratch",
    "expect": {
     "attackerMaxHp": 93,
@@ -1298,21 +1664,27 @@
     "defenderDef": 51,
     "defenderMaxHp": 86,
     "damage": 5,
+    "playedDamage": 5,
     "multiplier": 0.5,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.1111111111111111,
     "bondQuarterHpStrongOrb": 0.5023255813953489,
-    "xpReward": 575
+    "xpReward": 575,
+    "residualAttacker": 11,
+    "residualDefender": 0,
+    "battleSpdAttacker": 64
    }
   },
   {
    "attacker": "frondtitan",
    "attackerLevel": 47,
    "attackerStageAtk": 1,
+   "attackerAilment": "paralyze",
    "defender": "maelkin",
    "defenderLevel": 38,
    "defenderStageDef": -2,
+   "defenderAilment": null,
    "move": "emberspit",
    "expect": {
     "attackerMaxHp": 119,
@@ -1320,21 +1692,27 @@
     "defenderDef": 61,
     "defenderMaxHp": 110,
     "damage": 43,
+    "playedDamage": 43,
     "multiplier": 0.5,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.058823529411764705,
     "bondQuarterHpStrongOrb": 0.2656684491978609,
-    "xpReward": 998
+    "xpReward": 998,
+    "residualAttacker": 0,
+    "residualDefender": 0,
+    "battleSpdAttacker": 50
    }
   },
   {
    "attacker": "marshsprout",
    "attackerLevel": 6,
    "attackerStageAtk": 2,
+   "attackerAilment": "sleep",
    "defender": "thornbud",
    "defenderLevel": 43,
    "defenderStageDef": -1,
+   "defenderAilment": "burn",
    "move": "timeskip",
    "expect": {
     "attackerMaxHp": 20,
@@ -1342,21 +1720,27 @@
     "defenderDef": 49,
     "defenderMaxHp": 96,
     "damage": 0,
+    "playedDamage": 0,
     "multiplier": 1,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.2222222222222222,
     "bondQuarterHpStrongOrb": 0.96,
-    "xpReward": 331
+    "xpReward": 331,
+    "residualAttacker": 0,
+    "residualDefender": 6,
+    "battleSpdAttacker": 12
    }
   },
   {
    "attacker": "ripplehusk",
    "attackerLevel": 9,
    "attackerStageAtk": -2,
+   "attackerAilment": null,
    "defender": "mnemoth",
    "defenderLevel": 48,
    "defenderStageDef": 0,
+   "defenderAilment": "poison",
    "move": "thornburst",
    "expect": {
     "attackerMaxHp": 29,
@@ -1364,21 +1748,27 @@
     "defenderDef": 70,
     "defenderMaxHp": 129,
     "damage": 1,
+    "playedDamage": 1,
     "multiplier": 1,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.0392156862745098,
     "bondQuarterHpStrongOrb": 0.17674418604651163,
-    "xpReward": 1371
+    "xpReward": 1371,
+    "residualAttacker": 0,
+    "residualDefender": 16,
+    "battleSpdAttacker": 21
    }
   },
   {
    "attacker": "kelpmane",
    "attackerLevel": 12,
    "attackerStageAtk": -1,
+   "attackerAilment": "burn",
    "defender": "orasovran",
    "defenderLevel": 9,
    "defenderStageDef": 1,
+   "defenderAilment": "paralyze",
    "move": "sparkbite",
    "expect": {
     "attackerMaxHp": 39,
@@ -1386,21 +1776,27 @@
     "defenderDef": 17,
     "defenderMaxHp": 32,
     "damage": 5,
+    "playedDamage": 2,
     "multiplier": 1,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.06928104575163398,
     "bondQuarterHpStrongOrb": 0.311764705882353,
-    "xpReward": 257
+    "xpReward": 257,
+    "residualAttacker": 2,
+    "residualDefender": 0,
+    "battleSpdAttacker": 30
    }
   },
   {
    "attacker": "shaleguard",
    "attackerLevel": 15,
    "attackerStageAtk": 0,
+   "attackerAilment": "poison",
    "defender": "reefreign",
    "defenderLevel": 14,
    "defenderStageDef": 2,
+   "defenderAilment": "sleep",
    "move": "boulderslam",
    "expect": {
     "attackerMaxHp": 54,
@@ -1408,21 +1804,27 @@
     "defenderDef": 24,
     "defenderMaxHp": 45,
     "damage": 5,
+    "playedDamage": 5,
     "multiplier": 0.5,
     "stab": 1.5,
     "crit": false,
     "bondFullHp": 0.06143790849673202,
     "bondQuarterHpStrongOrb": 0.27769934640522875,
-    "xpReward": 370
+    "xpReward": 370,
+    "residualAttacker": 6,
+    "residualDefender": 0,
+    "battleSpdAttacker": 20
    }
   },
   {
    "attacker": "wistnib",
    "attackerLevel": 18,
    "attackerStageAtk": 1,
+   "attackerAilment": "paralyze",
    "defender": "vanepip",
    "defenderLevel": 19,
    "defenderStageDef": -2,
+   "defenderAilment": null,
    "move": "umbralbite",
    "expect": {
     "attackerMaxHp": 45,
@@ -1430,21 +1832,27 @@
     "defenderDef": 30,
     "defenderMaxHp": 51,
     "damage": 42,
+    "playedDamage": 42,
     "multiplier": 2,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.2235294117647059,
     "bondQuarterHpStrongOrb": 0.96,
-    "xpReward": 157
+    "xpReward": 157,
+    "residualAttacker": 0,
+    "residualDefender": 0,
+    "battleSpdAttacker": 10.5
    }
   },
   {
    "attacker": "mnemomaw",
    "attackerLevel": 21,
    "attackerStageAtk": 2,
+   "attackerAilment": "sleep",
    "defender": "kelpmane",
    "defenderLevel": 24,
    "defenderStageDef": -1,
+   "defenderAilment": "burn",
    "move": "shadowveil",
    "expect": {
     "attackerMaxHp": 63,
@@ -1452,21 +1860,27 @@
     "defenderDef": 35,
     "defenderMaxHp": 68,
     "damage": 0,
+    "playedDamage": 0,
     "multiplier": 1,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.07058823529411765,
     "bondQuarterHpStrongOrb": 0.3176470588235294,
-    "xpReward": 641
+    "xpReward": 641,
+    "residualAttacker": 0,
+    "residualDefender": 4,
+    "battleSpdAttacker": 35
    }
   },
   {
    "attacker": "solacecolossus",
    "attackerLevel": 24,
    "attackerStageAtk": -2,
+   "attackerAilment": null,
    "defender": "umbrafry",
    "defenderLevel": 29,
    "defenderStageDef": 0,
+   "defenderAilment": "poison",
    "move": "undertow",
    "expect": {
     "attackerMaxHp": 77,
@@ -1474,21 +1888,27 @@
     "defenderDef": 36,
     "defenderMaxHp": 70,
     "damage": 12,
+    "playedDamage": 12,
     "multiplier": 1,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.24183006535947713,
     "bondQuarterHpStrongOrb": 0.96,
-    "xpReward": 198
+    "xpReward": 198,
+    "residualAttacker": 0,
+    "residualDefender": 8,
+    "battleSpdAttacker": 45
    }
   },
   {
    "attacker": "blazesprout",
    "attackerLevel": 27,
    "attackerStageAtk": -1,
+   "attackerAilment": "burn",
    "defender": "driftmaw",
    "defenderLevel": 34,
    "defenderStageDef": 1,
+   "defenderAilment": "paralyze",
    "move": "cyclone",
    "expect": {
     "attackerMaxHp": 65,
@@ -1496,21 +1916,27 @@
     "defenderDef": 87,
     "defenderMaxHp": 118,
     "damage": 5,
+    "playedDamage": 5,
     "multiplier": 1,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.0718954248366013,
     "bondQuarterHpStrongOrb": 0.3246261216350947,
-    "xpReward": 971
+    "xpReward": 971,
+    "residualAttacker": 4,
+    "residualDefender": 0,
+    "battleSpdAttacker": 29
    }
   },
   {
    "attacker": "ashreign",
    "attackerLevel": 30,
    "attackerStageAtk": 0,
+   "attackerAilment": "poison",
    "defender": "duskmaw",
    "defenderLevel": 39,
    "defenderStageDef": 2,
+   "defenderAilment": "sleep",
    "move": "tackle",
    "expect": {
     "attackerMaxHp": 88,
@@ -1518,21 +1944,27 @@
     "defenderDef": 65,
     "defenderMaxHp": 118,
     "damage": 7,
+    "playedDamage": 7,
     "multiplier": 1,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.054901960784313725,
     "bondQuarterHpStrongOrb": 0.2478963110667996,
-    "xpReward": 1103
+    "xpReward": 1103,
+    "residualAttacker": 11,
+    "residualDefender": 0,
+    "battleSpdAttacker": 45
    }
   },
   {
    "attacker": "umbrafry",
    "attackerLevel": 33,
    "attackerStageAtk": 1,
+   "attackerAilment": "paralyze",
    "defender": "ferrotitan",
    "defenderLevel": 44,
    "defenderStageDef": -2,
+   "defenderAilment": null,
    "move": "tackle",
    "expect": {
     "attackerMaxHp": 79,
@@ -1540,21 +1972,27 @@
     "defenderDef": 64,
     "defenderMaxHp": 118,
     "damage": 11,
+    "playedDamage": 11,
     "multiplier": 0.5,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.06405228758169934,
     "bondQuarterHpStrongOrb": 0.28921236291126623,
-    "xpReward": 1213
+    "xpReward": 1213,
+    "residualAttacker": 0,
+    "residualDefender": 0,
+    "battleSpdAttacker": 19.5
    }
   },
   {
    "attacker": "sableguard",
    "attackerLevel": 36,
    "attackerStageAtk": 2,
+   "attackerAilment": "sleep",
    "defender": "scaldtitan",
    "defenderLevel": 5,
    "defenderStageDef": -1,
+   "defenderAilment": "burn",
    "move": "howl",
    "expect": {
     "attackerMaxHp": 108,
@@ -1562,21 +2000,27 @@
     "defenderDef": 11,
     "defenderMaxHp": 22,
     "damage": 0,
+    "playedDamage": 0,
     "multiplier": 1,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.06274509803921569,
     "bondQuarterHpStrongOrb": 0.28748663101604277,
-    "xpReward": 140
+    "xpReward": 140,
+    "residualAttacker": 0,
+    "residualDefender": 1,
+    "battleSpdAttacker": 64
    }
   },
   {
    "attacker": "arcling",
    "attackerLevel": 39,
    "attackerStageAtk": -2,
+   "attackerAilment": null,
    "defender": "cinderhound",
    "defenderLevel": 10,
    "defenderStageDef": 0,
+   "defenderAilment": "poison",
    "move": "emberspit",
    "expect": {
     "attackerMaxHp": 80,
@@ -1584,21 +2028,27 @@
     "defenderDef": 16,
     "defenderMaxHp": 32,
     "damage": 12,
+    "playedDamage": 12,
     "multiplier": 0.5,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.1045751633986928,
     "bondQuarterHpStrongOrb": 0.47058823529411764,
-    "xpReward": 171
+    "xpReward": 171,
+    "residualAttacker": 0,
+    "residualDefender": 4,
+    "battleSpdAttacker": 53
    }
   },
   {
    "attacker": "fluxcrag",
    "attackerLevel": 42,
    "attackerStageAtk": -1,
+   "attackerAilment": "burn",
    "defender": "sootmoth",
    "defenderLevel": 15,
    "defenderStageDef": 1,
+   "defenderAilment": "paralyze",
    "move": "vinewhip",
    "expect": {
     "attackerMaxHp": 102,
@@ -1606,21 +2056,27 @@
     "defenderDef": 17,
     "defenderMaxHp": 37,
     "damage": 17,
+    "playedDamage": 8,
     "multiplier": 0.5,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.2483660130718954,
     "bondQuarterHpStrongOrb": 0.96,
-    "xpReward": 98
+    "xpReward": 98,
+    "residualAttacker": 6,
+    "residualDefender": 0,
+    "battleSpdAttacker": 82
    }
   },
   {
    "attacker": "ampcrest",
    "attackerLevel": 45,
    "attackerStageAtk": 0,
+   "attackerAilment": "poison",
    "defender": "brinelet",
    "defenderLevel": 20,
    "defenderStageDef": 2,
+   "defenderAilment": "sleep",
    "move": "tidalcrash",
    "expect": {
     "attackerMaxHp": 119,
@@ -1628,21 +2084,27 @@
     "defenderDef": 21,
     "defenderMaxHp": 47,
     "damage": 33,
+    "playedDamage": 33,
     "multiplier": 0.5,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.23529411764705882,
     "bondQuarterHpStrongOrb": 0.96,
-    "xpReward": 148
+    "xpReward": 148,
+    "residualAttacker": 14,
+    "residualDefender": 0,
+    "battleSpdAttacker": 104
    }
   },
   {
    "attacker": "loftpip",
    "attackerLevel": 48,
    "attackerStageAtk": 1,
+   "attackerAilment": "paralyze",
    "defender": "umbrafang",
    "defenderLevel": 25,
    "defenderStageDef": -2,
+   "defenderAilment": null,
    "move": "rocktoss",
    "expect": {
     "attackerMaxHp": 118,
@@ -1650,21 +2112,27 @@
     "defenderDef": 34,
     "defenderMaxHp": 66,
     "damage": 80,
+    "playedDamage": 80,
     "multiplier": 1,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.0915032679738562,
     "bondQuarterHpStrongOrb": 0.4142602495543672,
-    "xpReward": 457
+    "xpReward": 457,
+    "residualAttacker": 0,
+    "residualDefender": 0,
+    "battleSpdAttacker": 16.5
    }
   },
   {
    "attacker": "cirroclaw",
    "attackerLevel": 7,
    "attackerStageAtk": 2,
+   "attackerAilment": "sleep",
    "defender": "stormcrest",
    "defenderLevel": 30,
    "defenderStageDef": -1,
+   "defenderAilment": "burn",
    "move": "timeskip",
    "expect": {
     "attackerMaxHp": 30,
@@ -1672,21 +2140,27 @@
     "defenderDef": 44,
     "defenderMaxHp": 85,
     "damage": 0,
+    "playedDamage": 0,
     "multiplier": 1,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.058823529411764705,
     "bondQuarterHpStrongOrb": 0.2653287197231834,
-    "xpReward": 788
+    "xpReward": 788,
+    "residualAttacker": 0,
+    "residualDefender": 5,
+    "battleSpdAttacker": 11
    }
   },
   {
    "attacker": "driftmaw",
    "attackerLevel": 10,
    "attackerStageAtk": -2,
+   "attackerAilment": null,
    "defender": "corium",
    "defenderLevel": 35,
    "defenderStageDef": 0,
+   "defenderAilment": "poison",
    "move": "mindspike",
    "expect": {
     "attackerMaxHp": 41,
@@ -1694,21 +2168,27 @@
     "defenderDef": 145,
     "defenderMaxHp": 255,
     "damage": 1,
+    "playedDamage": 1,
     "multiplier": 1,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0,
     "bondQuarterHpStrongOrb": 0,
-    "xpReward": 1
+    "xpReward": 1,
+    "residualAttacker": 0,
+    "residualDefender": 31,
+    "battleSpdAttacker": 15
    }
   },
   {
    "attacker": "ashkit",
    "attackerLevel": 13,
    "attackerStageAtk": -1,
+   "attackerAilment": "burn",
    "defender": "bognib",
    "defenderLevel": 40,
    "defenderStageDef": 1,
+   "defenderAilment": "paralyze",
    "move": "magmaburst",
    "expect": {
     "attackerMaxHp": 40,
@@ -1716,21 +2196,27 @@
     "defenderDef": 35,
     "defenderMaxHp": 82,
     "damage": 2,
+    "playedDamage": 2,
     "multiplier": 0.5,
     "stab": 1.5,
     "crit": false,
     "bondFullHp": 0.19738562091503267,
     "bondQuarterHpStrongOrb": 0.892568149210904,
-    "xpReward": 314
+    "xpReward": 314,
+    "residualAttacker": 2,
+    "residualDefender": 0,
+    "battleSpdAttacker": 14
    }
   },
   {
    "attacker": "smoulderhide",
    "attackerLevel": 16,
    "attackerStageAtk": 0,
+   "attackerAilment": "poison",
    "defender": "flintcrag",
    "defenderLevel": 45,
    "defenderStageDef": 2,
+   "defenderAilment": "sleep",
    "move": "thunderclap",
    "expect": {
     "attackerMaxHp": 57,
@@ -1738,21 +2224,27 @@
     "defenderDef": 96,
     "defenderMaxHp": 136,
     "damage": 1,
+    "playedDamage": 1,
     "multiplier": 0.5,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.10849673202614378,
     "bondQuarterHpStrongOrb": 0.4882352941176471,
-    "xpReward": 835
+    "xpReward": 835,
+    "residualAttacker": 7,
+    "residualDefender": 0,
+    "battleSpdAttacker": 21
    }
   },
   {
    "attacker": "ashsovran",
    "attackerLevel": 19,
    "attackerStageAtk": 1,
+   "attackerAilment": "paralyze",
    "defender": "marshsprout",
    "defenderLevel": 6,
    "defenderStageDef": -2,
+   "defenderAilment": null,
    "move": "nightfall",
    "expect": {
     "attackerMaxHp": 73,
@@ -1760,21 +2252,27 @@
     "defenderDef": 9,
     "defenderMaxHp": 20,
     "damage": 135,
+    "playedDamage": 135,
     "multiplier": 1,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.21437908496732025,
     "bondQuarterHpStrongOrb": 0.96,
-    "xpReward": 44
+    "xpReward": 44,
+    "residualAttacker": 0,
+    "residualDefender": 0,
+    "battleSpdAttacker": 14
    }
   },
   {
    "attacker": "reveriewarden",
    "attackerLevel": 22,
    "attackerStageAtk": 2,
+   "attackerAilment": "sleep",
    "defender": "blazesprout",
    "defenderLevel": 11,
    "defenderStageDef": -1,
+   "defenderAilment": "burn",
    "move": "toxin",
    "expect": {
     "attackerMaxHp": 72,
@@ -1782,21 +2280,27 @@
     "defenderDef": 15,
     "defenderMaxHp": 32,
     "damage": 0,
+    "playedDamage": 0,
     "multiplier": 1,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.2222222222222222,
     "bondQuarterHpStrongOrb": 0.96,
-    "xpReward": 78
+    "xpReward": 78,
+    "residualAttacker": 0,
+    "residualDefender": 2,
+    "battleSpdAttacker": 24
    }
   },
   {
    "attacker": "pallpup",
    "attackerLevel": 25,
    "attackerStageAtk": -2,
+   "attackerAilment": null,
    "defender": "loftpip",
    "defenderLevel": 16,
    "defenderStageDef": 0,
+   "defenderAilment": "poison",
    "move": "emberspit",
    "expect": {
     "attackerMaxHp": 59,
@@ -1804,21 +2308,27 @@
     "defenderDef": 27,
     "defenderMaxHp": 46,
     "damage": 8,
+    "playedDamage": 8,
     "multiplier": 1,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.19607843137254902,
     "bondQuarterHpStrongOrb": 0.8900255754475703,
-    "xpReward": 130
+    "xpReward": 130,
+    "residualAttacker": 0,
+    "residualDefender": 5,
+    "battleSpdAttacker": 25
    }
   },
   {
    "attacker": "grimclaw",
    "attackerLevel": 28,
    "attackerStageAtk": -1,
+   "attackerAilment": "burn",
    "defender": "pallpup",
    "defenderLevel": 21,
    "defenderStageDef": 1,
+   "defenderAilment": "paralyze",
    "move": "emberspit",
    "expect": {
     "attackerMaxHp": 80,
@@ -1826,21 +2336,27 @@
     "defenderDef": 23,
     "defenderMaxHp": 51,
     "damage": 14,
+    "playedDamage": 14,
     "multiplier": 1,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.22091503267973855,
     "bondQuarterHpStrongOrb": 0.96,
-    "xpReward": 153
+    "xpReward": 153,
+    "residualAttacker": 5,
+    "residualDefender": 0,
+    "battleSpdAttacker": 40
    }
   },
   {
    "attacker": "duskmaw",
    "attackerLevel": 31,
    "attackerStageAtk": 0,
+   "attackerAilment": "poison",
    "defender": "ionreign",
    "defenderLevel": 26,
    "defenderStageDef": 2,
+   "defenderAilment": "sleep",
    "move": "cinderlash",
    "expect": {
     "attackerMaxHp": 96,
@@ -1848,21 +2364,27 @@
     "defenderDef": 36,
     "defenderMaxHp": 70,
     "damage": 20,
+    "playedDamage": 20,
     "multiplier": 1,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.06928104575163398,
     "bondQuarterHpStrongOrb": 0.31354621848739495,
-    "xpReward": 676
+    "xpReward": 676,
+    "residualAttacker": 12,
+    "residualDefender": 0,
+    "battleSpdAttacker": 50
    }
   },
   {
    "attacker": "thornpup",
    "attackerLevel": 34,
    "attackerStageAtk": 1,
+   "attackerAilment": "paralyze",
    "defender": "magmalet",
    "defenderLevel": 31,
    "defenderStageDef": -2,
+   "defenderAilment": null,
    "move": "waterjet",
    "expect": {
     "attackerMaxHp": 78,
@@ -1870,21 +2392,27 @@
     "defenderDef": 27,
     "defenderMaxHp": 66,
     "damage": 144,
+    "playedDamage": 144,
     "multiplier": 2,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.23660130718954248,
     "bondQuarterHpStrongOrb": 0.96,
-    "xpReward": 243
+    "xpReward": 243,
+    "residualAttacker": 0,
+    "residualDefender": 0,
+    "battleSpdAttacker": 16.5
    }
   },
   {
    "attacker": "bloomsnout",
    "attackerLevel": 37,
    "attackerStageAtk": 2,
+   "attackerAilment": "sleep",
    "defender": "cindermouse",
    "defenderLevel": 36,
    "defenderStageDef": -1,
+   "defenderAilment": "burn",
    "move": "timeskip",
    "expect": {
     "attackerMaxHp": 103,
@@ -1892,21 +2420,27 @@
     "defenderDef": 33,
     "defenderMaxHp": 74,
     "damage": 0,
+    "playedDamage": 0,
     "multiplier": 1,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.2483660130718954,
     "bondQuarterHpStrongOrb": 0.96,
-    "xpReward": 246
+    "xpReward": 246,
+    "residualAttacker": 0,
+    "residualDefender": 4,
+    "battleSpdAttacker": 52
    }
   },
   {
    "attacker": "frondarch",
    "attackerLevel": 40,
    "attackerStageAtk": -2,
+   "attackerAilment": null,
    "defender": "boltvole",
    "defenderLevel": 41,
    "defenderStageDef": 0,
+   "defenderAilment": "poison",
    "move": "galeslash",
    "expect": {
     "attackerMaxHp": 119,
@@ -1914,21 +2448,27 @@
     "defenderDef": 39,
     "defenderMaxHp": 85,
     "damage": 10,
+    "playedDamage": 10,
     "multiplier": 0.5,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.2222222222222222,
     "bondQuarterHpStrongOrb": 0.96,
-    "xpReward": 316
+    "xpReward": 316,
+    "residualAttacker": 0,
+    "residualDefender": 10,
+    "battleSpdAttacker": 63
    }
   },
   {
    "attacker": "arcwisp",
    "attackerLevel": 43,
    "attackerStageAtk": -1,
+   "attackerAilment": "burn",
    "defender": "infernat",
    "defenderLevel": 46,
    "defenderStageDef": 1,
+   "defenderAilment": "paralyze",
    "move": "memoryflare",
    "expect": {
     "attackerMaxHp": 90,
@@ -1936,21 +2476,27 @@
     "defenderDef": 74,
     "defenderMaxHp": 129,
     "damage": 10,
+    "playedDamage": 10,
     "multiplier": 1,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.0392156862745098,
     "bondQuarterHpStrongOrb": 0.17674418604651163,
-    "xpReward": 1314
+    "xpReward": 1314,
+    "residualAttacker": 5,
+    "residualDefender": 0,
+    "battleSpdAttacker": 63
    }
   },
   {
    "attacker": "ionreign",
    "attackerLevel": 46,
    "attackerStageAtk": 0,
+   "attackerAilment": "poison",
    "defender": "galvanox",
    "defenderLevel": 7,
    "defenderStageDef": 2,
+   "defenderAilment": "sleep",
    "move": "oblivion",
    "expect": {
     "attackerMaxHp": 117,
@@ -1958,21 +2504,27 @@
     "defenderDef": 13,
     "defenderMaxHp": 27,
     "damage": 120,
+    "playedDamage": 120,
     "multiplier": 1,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.058823529411764705,
     "bondQuarterHpStrongOrb": 0.27058823529411763,
-    "xpReward": 184
+    "xpReward": 184,
+    "residualAttacker": 14,
+    "residualDefender": 0,
+    "battleSpdAttacker": 98
    }
   },
   {
    "attacker": "rubblemite",
    "attackerLevel": 5,
    "attackerStageAtk": 1,
+   "attackerAilment": "paralyze",
    "defender": "driftling",
    "defenderLevel": 12,
    "defenderStageDef": -2,
+   "defenderAilment": null,
    "move": "bramblewrath",
    "expect": {
     "attackerMaxHp": 19,
@@ -1980,21 +2532,27 @@
     "defenderDef": 14,
     "defenderMaxHp": 32,
     "damage": 7,
+    "playedDamage": 7,
     "multiplier": 0.5,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.23529411764705882,
     "bondQuarterHpStrongOrb": 0.96,
-    "xpReward": 89
+    "xpReward": 89,
+    "residualAttacker": 0,
+    "residualDefender": 0,
+    "battleSpdAttacker": 5.5
    }
   },
   {
    "attacker": "ferrotitan",
    "attackerLevel": 8,
    "attackerStageAtk": 2,
+   "attackerAilment": "sleep",
    "defender": "cinderkin",
    "defenderLevel": 17,
    "defenderStageDef": -1,
+   "defenderAilment": "burn",
    "move": "shadowveil",
    "expect": {
     "attackerMaxHp": 29,
@@ -2002,21 +2560,27 @@
     "defenderDef": 22,
     "defenderMaxHp": 44,
     "damage": 0,
+    "playedDamage": 0,
     "multiplier": 1,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.2091503267973856,
     "bondQuarterHpStrongOrb": 0.9411764705882353,
-    "xpReward": 136
+    "xpReward": 136,
+    "residualAttacker": 0,
+    "residualDefender": 2,
+    "battleSpdAttacker": 21
    }
   },
   {
    "attacker": "surfmane",
    "attackerLevel": 11,
    "attackerStageAtk": -2,
+   "attackerAilment": null,
    "defender": "rootwarden",
    "defenderLevel": 22,
    "defenderStageDef": 0,
+   "defenderAilment": "poison",
    "move": "tackle",
    "expect": {
     "attackerMaxHp": 36,
@@ -2024,21 +2588,27 @@
     "defenderDef": 31,
     "defenderMaxHp": 60,
     "damage": 3,
+    "playedDamage": 3,
     "multiplier": 1,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.11764705882352941,
     "bondQuarterHpStrongOrb": 0.5294117647058824,
-    "xpReward": 440
+    "xpReward": 440,
+    "residualAttacker": 0,
+    "residualDefender": 7,
+    "battleSpdAttacker": 18
    }
   },
   {
    "attacker": "zephpip",
    "attackerLevel": 14,
    "attackerStageAtk": -1,
+   "attackerAilment": "burn",
    "defender": "ashguard",
    "defenderLevel": 27,
    "defenderStageDef": 1,
+   "defenderAilment": "paralyze",
    "move": "scratch",
    "expect": {
     "attackerMaxHp": 37,
@@ -2046,21 +2616,27 @@
     "defenderDef": 61,
     "defenderMaxHp": 98,
     "damage": 1,
+    "playedDamage": 1,
     "multiplier": 1,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.065359477124183,
     "bondQuarterHpStrongOrb": 0.29531812725090034,
-    "xpReward": 767
+    "xpReward": 767,
+    "residualAttacker": 2,
+    "residualDefender": 0,
+    "battleSpdAttacker": 17
    }
   },
   {
    "attacker": "kitejaw",
    "attackerLevel": 17,
    "attackerStageAtk": 0,
+   "attackerAilment": "poison",
    "defender": "brinib",
    "defenderLevel": 32,
    "defenderStageDef": 2,
+   "defenderAilment": "sleep",
    "move": "emberspit",
    "expect": {
     "attackerMaxHp": 54,
@@ -2068,21 +2644,27 @@
     "defenderDef": 30,
     "defenderMaxHp": 70,
     "damage": 9,
+    "playedDamage": 9,
     "multiplier": 2,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.23267973856209148,
     "bondQuarterHpStrongOrb": 0.96,
-    "xpReward": 256
+    "xpReward": 256,
+    "residualAttacker": 6,
+    "residualDefender": 0,
+    "battleSpdAttacker": 30
    }
   },
   {
    "attacker": "gustarch",
    "attackerLevel": 20,
    "attackerStageAtk": 1,
+   "attackerAilment": "paralyze",
    "defender": "mnemomaw",
    "defenderLevel": 37,
    "defenderStageDef": -2,
+   "defenderAilment": null,
    "move": "emberspit",
    "expect": {
     "attackerMaxHp": 66,
@@ -2090,21 +2672,27 @@
     "defenderDef": 61,
     "defenderMaxHp": 104,
     "damage": 18,
+    "playedDamage": 18,
     "multiplier": 1,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.11764705882352941,
     "bondQuarterHpStrongOrb": 0.5294117647058824,
-    "xpReward": 655
+    "xpReward": 655,
+    "residualAttacker": 0,
+    "residualDefender": 0,
+    "battleSpdAttacker": 19.5
    }
   },
   {
    "attacker": "magmalet",
    "attackerLevel": 23,
    "attackerStageAtk": 2,
+   "attackerAilment": "sleep",
    "defender": "fluxcrag",
    "defenderLevel": 42,
    "defenderStageDef": -1,
+   "defenderAilment": "burn",
    "move": "timeskip",
    "expect": {
     "attackerMaxHp": 51,
@@ -2112,21 +2700,27 @@
     "defenderDef": 50,
     "defenderMaxHp": 102,
     "damage": 0,
+    "playedDamage": 0,
     "multiplier": 1,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.1045751633986928,
     "bondQuarterHpStrongOrb": 0.4724336793540946,
-    "xpReward": 720
+    "xpReward": 720,
+    "residualAttacker": 0,
+    "residualDefender": 6,
+    "battleSpdAttacker": 33
    }
   },
   {
    "attacker": "kindlecrag",
    "attackerLevel": 26,
    "attackerStageAtk": -2,
+   "attackerAilment": null,
    "defender": "ashsovran",
    "defenderLevel": 47,
    "defenderStageDef": 0,
+   "defenderAilment": "poison",
    "move": "sparkbite",
    "expect": {
     "attackerMaxHp": 68,
@@ -2134,21 +2728,27 @@
     "defenderDef": 103,
     "defenderMaxHp": 166,
     "damage": 3,
+    "playedDamage": 3,
     "multiplier": 1,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.05751633986928104,
     "bondQuarterHpStrongOrb": 0.25944720056697373,
-    "xpReward": 1275
+    "xpReward": 1275,
+    "residualAttacker": 0,
+    "residualDefender": 20,
+    "battleSpdAttacker": 53
    }
   },
   {
    "attacker": "scaldtitan",
    "attackerLevel": 29,
    "attackerStageAtk": -1,
+   "attackerAilment": "burn",
    "defender": "frondarch",
    "defenderLevel": 8,
    "defenderStageDef": 1,
+   "defenderAilment": "paralyze",
    "move": "boulderslam",
    "expect": {
     "attackerMaxHp": 80,
@@ -2156,21 +2756,27 @@
     "defenderDef": 17,
     "defenderMaxHp": 31,
     "damage": 18,
+    "playedDamage": 9,
     "multiplier": 0.5,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.06143790849673202,
     "bondQuarterHpStrongOrb": 0.2818216318785579,
-    "xpReward": 221
+    "xpReward": 221,
+    "residualAttacker": 5,
+    "residualDefender": 0,
+    "battleSpdAttacker": 68
    }
   },
   {
    "attacker": "pallreign",
    "attackerLevel": 32,
    "attackerStageAtk": 0,
+   "attackerAilment": "poison",
    "defender": "kitejaw",
    "defenderLevel": 13,
    "defenderStageDef": 2,
+   "defenderAilment": "sleep",
    "move": "umbralbite",
    "expect": {
     "attackerMaxHp": 82,
@@ -2178,21 +2784,27 @@
     "defenderDef": 25,
     "defenderMaxHp": 43,
     "damage": 55,
+    "playedDamage": 55,
     "multiplier": 2,
     "stab": 1.5,
     "crit": false,
     "bondFullHp": 0.10849673202614378,
     "bondQuarterHpStrongOrb": 0.49504787961696306,
-    "xpReward": 232
+    "xpReward": 232,
+    "residualAttacker": 10,
+    "residualDefender": 0,
+    "battleSpdAttacker": 60
    }
   },
   {
    "attacker": "flintchit",
    "attackerLevel": 35,
    "attackerStageAtk": 1,
+   "attackerAilment": "paralyze",
    "defender": "screemane",
    "defenderLevel": 18,
    "defenderStageDef": -2,
+   "defenderAilment": null,
    "move": "mindspike",
    "expect": {
     "attackerMaxHp": 82,
@@ -2200,21 +2812,27 @@
     "defenderDef": 31,
     "defenderMaxHp": 57,
     "damage": 89,
+    "playedDamage": 89,
     "multiplier": 1,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.054901960784313725,
     "bondQuarterHpStrongOrb": 0.2479256965944273,
-    "xpReward": 462
+    "xpReward": 462,
+    "residualAttacker": 0,
+    "residualDefender": 0,
+    "battleSpdAttacker": 17.5
    }
   },
   {
    "attacker": "screemane",
    "attackerLevel": 38,
    "attackerStageAtk": 2,
+   "attackerAilment": "sleep",
    "defender": "puddlepup",
    "defenderLevel": 23,
    "defenderStageDef": -1,
+   "defenderAilment": "burn",
    "move": "shadowveil",
    "expect": {
     "attackerMaxHp": 111,
@@ -2222,12 +2840,16 @@
     "defenderDef": 26,
     "defenderMaxHp": 55,
     "damage": 0,
+    "playedDamage": 0,
     "multiplier": 1,
     "stab": 1,
     "crit": false,
     "bondFullHp": 0.23529411764705882,
     "bondQuarterHpStrongOrb": 0.96,
-    "xpReward": 170
+    "xpReward": 170,
+    "residualAttacker": 0,
+    "residualDefender": 3,
+    "battleSpdAttacker": 57
    }
   }
  ]

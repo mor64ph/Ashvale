@@ -71,7 +71,12 @@ public sealed partial class SummaryScreen : MenuScreen
 
         // --- stats -------------------------------------------------------
         y += 16;
-        var stats = new (string, int)[] { ("ATK", Subject.Atk), ("DEF", Subject.Def), ("SPD", Subject.Spd) };
+        var stats = new (string, int)[]
+        {
+            ("ATK", Subject.Atk), ("DEF", Subject.Def),
+            ("SP.A", Subject.SpAtk), ("SP.D", Subject.SpDef),
+            ("SPD", Subject.Spd),
+        };
         foreach (var (name, value) in stats)
         {
             ci.DrawString(font, new Vector2(col, y + 7), name, HorizontalAlignment.Left, -1, 8, Ui.Dim);
@@ -79,7 +84,7 @@ public sealed partial class SummaryScreen : MenuScreen
                           HorizontalAlignment.Right, 22, 8, Ui.Ink);
             // Base stat as a faint reference, so growth is legible.
             Ui.DrawBar(ci, new Rect2(col + 58, y + 1, 60, 5), value / 140.0, Ui.PanelEdge * 1.6f);
-            y += 11;
+            y += 9;
         }
 
         if (Ui.AilmentTag(Subject.Ailment) is { Length: > 0 } tag)

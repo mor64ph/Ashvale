@@ -126,6 +126,7 @@ public partial class GameRoot : Node
         {
             Foes = battle.Foes,
             IsWild = false,
+            IsDouble = battle.Double,
             TrainerName = battle.TrainerName,
             Reward = battle.Reward,
         });

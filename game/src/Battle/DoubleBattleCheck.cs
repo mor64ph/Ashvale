@@ -1,0 +1,175 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using Ashvale.Core;
+
+namespace Ashvale.Battle;
+
+/// <summary>
+/// Plays whole battles through the real <see cref="BattleScene"/>, headlessly.
+///
+/// BattleSim proves the rules terminate, but it owns its own turn loop, so it
+/// cannot see the scene's state machine at all — command collection, targeting,
+/// speed ordering across four combatants, replacement, XP splitting. A second
+/// simulation of doubles would have the same blind spot, and this project's
+/// recurring defect is exactly that: working code nobody calls.
+///
+/// So the check drives the scene with confirm presses and asserts what a
+/// simulation cannot: that a double battle really fields two a side, that a
+/// single battle still fields exactly one, that both end, and that the party
+/// comes out of it in a sane state.
+/// </summary>
+public static class DoubleBattleCheck
+{
+    /// <summary>Well above any battle these parties can produce.</summary>
+    private const int PressCap = 4000;
+
+    private readonly record struct Report(string Outcome, int Presses, int MaxAllies, int MaxFoes, int Earners);
+
+    public static bool RunAndReport(Node host, int battles = 120)
+    {
+        var ids = GameData.Species.Values
+            .Where(s => s.Dex != 99)                       // Corium's 800 BST is a story outlier
+            .Select(s => s.Id).OrderBy(s => s).ToList();
+
+        var failures = new List<string>();
+        var outcomes = new Dictionary<string, int>();
+        var presses = new Dictionary<bool, int>();
+        var played = new Dictionary<bool, int>();
+        var doublesSeen = 0;
+        var shared = 0;
+
+        for (var i = 0; i < battles && failures.Count < 6; i++)
+        {
+            var isDouble = i % 2 == 0;
+            var level = 12 + i % 18;
+            var party = Pick(ids, i * 7, 3, level);
+            var team = Pick(ids, i * 13 + 5, 3, level);
+
+            Report r;
+            try
+            {
+                r = Play(host, party, team, isDouble, seed: i);
+            }
+            catch (Exception ex)
+            {
+                failures.Add($"seed {i}: {ex.Message}");
+                continue;
+            }
+
+            presses[isDouble] = presses.GetValueOrDefault(isDouble) + r.Presses;
+            played[isDouble] = played.GetValueOrDefault(isDouble) + 1;
+
+            var kind = isDouble ? "double" : "single";
+            outcomes[$"{kind} {r.Outcome}"] = outcomes.GetValueOrDefault($"{kind} {r.Outcome}") + 1;
+
+            var want = isDouble ? 2 : 1;
+            if (r.MaxAllies != want || r.MaxFoes != want)
+                failures.Add($"seed {i}: {kind} battle fielded {r.MaxAllies}v{r.MaxFoes}, expected {want}v{want}");
+
+            if (r.Outcome == "won" && r.Earners < 1)
+                failures.Add($"seed {i}: {kind} win paid XP to nobody");
+            if (isDouble && r.Earners > 1) shared++;
+
+            if (isDouble) doublesSeen++;
+        }
+
+        if (doublesSeen == 0) failures.Add("no double battles were played");
+
+        // A single double battle can legitimately pay one creature — the other
+        // may have fallen before the first foe did. Across the sweep, though,
+        // some fight must have split, or XP is not being shared at all.
+        if (shared == 0) failures.Add("no double battle ever split XP between two of the party");
+
+        if (failures.Count > 0)
+        {
+            GD.PushError($"Double battle check: {failures.Count} failure(s):");
+            foreach (var f in failures) GD.PushError("  " + f);
+            return false;
+        }
+
+        var spread = outcomes.Select(kv => $"{kv.Key} {kv.Value}").OrderBy(s => s);
+        GD.Print($"Double battles: {battles} played through BattleScene, " +
+                 $"{Avg(presses, played, true):F0} inputs per 2v2 vs {Avg(presses, played, false):F0} per 1v1, " +
+                 $"{shared} split XP two ways, outcomes {string.Join(", ", spread)}");
+        return true;
+    }
+
+    private static double Avg(Dictionary<bool, int> total, Dictionary<bool, int> count, bool key) =>
+        count.GetValueOrDefault(key) > 0 ? total.GetValueOrDefault(key) / (double)count[key] : 0;
+
+    private static List<Wyldkin> Pick(List<string> ids, int offset, int count, int level)
+    {
+        var picked = new List<Wyldkin>();
+        for (var k = 0; k < count; k++)
+            picked.Add(Wyldkin.Create(ids[(offset + k * 11) % ids.Count], Math.Max(2, level - k)));
+        return picked;
+    }
+
+    private static Report Play(Node host, List<Wyldkin> party, List<Wyldkin> team, bool isDouble, int seed)
+    {
+        var state = GameState.NewGame();
+        foreach (var w in party) state.AddWyldkin(w);
+
+        var scene = new BattleScene
+        {
+            State = state,
+            Rng = new SystemRandom(seed),
+            Setup = new BattleSetup
+            {
+                Foes = team, IsWild = false, IsDouble = isDouble,
+                TrainerName = "Testing Warden",
+            },
+        };
+        var xpBefore = state.LiveParty.ToDictionary(w => w, w => w.XpSnapshot);
+        host.AddChild(scene);
+
+        var maxAllies = 0;
+        var maxFoes = 0;
+        var pressed = 0;
+        try
+        {
+            while (scene.CurrentPhase != BattleScene.Phase.Over && pressed < PressCap)
+            {
+                maxAllies = Math.Max(maxAllies, scene.AlliesOut);
+                maxFoes = Math.Max(maxFoes, scene.FoesOut);
+
+                // Vary which move gets picked, so the sweep is not 120 runs of
+                // "always the first slot" — that would never exercise a status
+                // move, a miss, or a move running dry.
+                if (scene.CurrentPhase == BattleScene.Phase.ChooseMove)
+                    for (var k = 0; k < (seed + pressed) % 4; k++) scene.Move(1);
+
+                foreach (var w in scene.OnFieldNow) Assert(w, seed);
+                scene.OnConfirm();
+                pressed++;
+            }
+
+            if (scene.CurrentPhase != BattleScene.Phase.Over)
+                throw new InvalidOperationException(
+                    $"battle did not finish within {PressCap} inputs (phase {scene.CurrentPhase})");
+            if (scene.Outcome is not ("won" or "lost"))
+                throw new InvalidOperationException($"trainer battle ended '{scene.Outcome}'");
+
+            foreach (var w in state.LiveParty) Assert(w, seed);
+            foreach (var w in team) Assert(w, seed);
+
+            var earners = state.LiveParty.Count(w => w.XpSnapshot > xpBefore.GetValueOrDefault(w));
+            return new Report(scene.Outcome, pressed, maxAllies, maxFoes, earners);
+        }
+        finally
+        {
+            host.RemoveChild(scene);
+            scene.QueueFree();
+        }
+    }
+
+    private static void Assert(Wyldkin w, int seed)
+    {
+        if (w.Hp < 0 || w.Hp > w.MaxHp)
+            throw new InvalidOperationException($"seed {seed}: {w.SpeciesId} HP {w.Hp}/{w.MaxHp}");
+        if (w.Ailment != Ailment.Sleep && w.SleepTurns > 0)
+            throw new InvalidOperationException($"seed {seed}: {w.SpeciesId} has sleep turns but is not asleep");
+    }
+}

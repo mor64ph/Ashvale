@@ -3,14 +3,26 @@ using System.Text.Json.Serialization;
 
 namespace Ashvale.Core;
 
-/// <summary>Base stat block. Mirrors the legacy hp/atk/def/spd spread.</summary>
+/// <summary>
+/// Base stat block. hp/atk/def/spd are the legacy spread, verbatim.
+///
+/// SpAtk and SpDef do not exist in the legacy data: it had one Atk and one Def
+/// and threw every move at them. Both are derived from the species' types,
+/// evolution stage and learnset by tools/port_data.js — see deriveSpecialStats
+/// there for the rule. Atk and Def are deliberately untouched by that
+/// derivation, because the formula fixture pins them.
+/// </summary>
 public sealed class BaseStats
 {
     [JsonPropertyName("hp")] public int Hp { get; set; }
     [JsonPropertyName("atk")] public int Atk { get; set; }
     [JsonPropertyName("def")] public int Def { get; set; }
     [JsonPropertyName("spd")] public int Spd { get; set; }
+    [JsonPropertyName("spAtk")] public int SpAtk { get; set; }
+    [JsonPropertyName("spDef")] public int SpDef { get; set; }
 
+    /// <summary>The legacy four-stat total, which is what every balance note
+    /// in design/ is written against.</summary>
     [JsonIgnore] public int Total => Hp + Atk + Def + Spd;
 }
 
@@ -78,7 +90,7 @@ public sealed class Move
     /// <summary>Status-move effect: atkUp / defUp / spdUp / accDown.</summary>
     [JsonPropertyName("effect")] public string? Effect { get; set; }
 
-    /// <summary>Inflicted condition: burn / poison / paralysis / sleep.</summary>
+    /// <summary>Raw legacy value: "burn" | "poison" | "paralyze" | "sleep".</summary>
     [JsonPropertyName("ailment")] public string? Ailment { get; set; }
 
     [JsonPropertyName("ailChance")] public double AilmentChance { get; set; }
@@ -90,6 +102,25 @@ public sealed class Move
         "spec" => MoveCategory.Spec,
         "status" => MoveCategory.Status,
         _ => MoveCategory.Phys,
+    };
+
+    /// <summary>
+    /// The condition this move inflicts.
+    ///
+    /// The legacy key is "paralyze", not "paralysis". Both battle loops used to
+    /// spell it the enum's way in their own inline switch, so every Spark move
+    /// mapped to None and paralysis could not be inflicted at all — which also
+    /// made the 25% skip chance and the turn-order speed halving unreachable.
+    /// One mapper here, checked by Boot.VerifyAilments.
+    /// </summary>
+    [JsonIgnore]
+    public Battle.Ailment Inflicts => Ailment switch
+    {
+        "burn" => Battle.Ailment.Burn,
+        "poison" => Battle.Ailment.Poison,
+        "paralyze" => Battle.Ailment.Paralysis,
+        "sleep" => Battle.Ailment.Sleep,
+        _ => Battle.Ailment.None,
     };
 }
 
