@@ -113,6 +113,8 @@ python -m tools.audio.build     # regenerate all procedural audio
 | World art | 28 animated tile kinds, 8 prop sprites, per-NPC character art, Y-sorted actors, walk cycle — all ported from legacy-web |
 | Lighting | `ambience.gdshader` post-process (per-map ambient wash, day/night cycle, weather, vignette) plus an additive light pass for lamps, embers and machinery |
 | Day/night + weather | 24 real minutes per in-game day, saved in `GameState.ClockSeconds`; clear/rain/ashfall on a seeded schedule. See the README's Lighting section |
+| Lighting | `ambience.gdshader` post-process (per-map ambient wash, vignette, ash) plus an additive light pass for lamps, embers and machinery |
+| Creature emissive | 43 of 100 species carry a generated glow map, drawn additively in battle and over overworld set-pieces |
 | Settings | volume, text speed, battle anims, difficulty, key rebinds → `user://settings.json` |
 | Creature art | all 100 species authored and validated |
 | Review tooling | `--shot-menu <screen\|battle>` renders any screen; the shot harness takes `--map`, `--at=x,y`, `--time` and `--weather` |
@@ -237,12 +239,27 @@ These all fail **silently**, which is why `tools/godot.sh` exists:
    build or in the legacy one. Left alone here because fixing it changes every
    tile in the game and breaks the parity the port claims; `Sky.Roll` uses its
    own unsigned version rather than inheriting the bug.
+   a row. Every light value in `TileArt.Emissive` is set for the cluster, and
+   the creature glow budgets its strength against how much of the body is lit
+   for the same reason.
+12. **Blend mode is per CanvasItem, not per draw call.** Anything additive has
+   to go on its own node — `Ui.GlowLayer` — and cannot simply be drawn into
+   the layer that drew the sprite. That is why `BattleScene` records where it
+   put each combatant instead of drawing their glow in place.
 
 ### Assets and data that exist and are never used
 
 The recurring defect in this project is not broken code — it is **working code
 nobody calls, and authored data nobody reads.** Every check so far proves a
 thing *can* load, never that anything loads it. Six instances so far:
+
+- **The creature emissive masks.** 43 `<id>_emissive.png` files were
+  generated, committed with their `.import` sidecars and perfectly loadable
+  for as long as `grep -rn emissive game/src/` matched nothing at all. The
+  status table in this file called them "not started", because from inside the
+  game they were indistinguishable from absent. Now read by
+  `Ui.DrawCreatureGlow`, and `Boot.VerifyCreatureGlow` counts real draws from
+  a real battle and a real map rather than asserting the textures load.
 
 - `npc.talk` on 29 NPCs, dropped by `JSON.stringify` (below) — the worst one.
 - **`worldmap.json`**: ported with the first data pass and never loaded, so the
@@ -301,10 +318,6 @@ Roughly in order of value per unit effort:
   work; what is missing is written content. Maps and NPCs are plain JSON in
   `game/data/`, so this is authoring, not engineering. Note the PRD puts Act 2
   deliberately out of scope — check before starting.
-- **Emissive masks on creatures.** The post-process pass exists now, but the
-  *per-sprite* half of the lighting argument does not: a fire creature has no
-  glowing region. This needs an emissive map per species, so it is an art
-  pipeline job, not a shader job.
 - **More music.** Six tracks now, but map themes are still just
   wilderness-vs-settlement. `MapData.OpenSky` is now the interior flag that
   was missing — derived from the tiles rather than a hand-kept list of map

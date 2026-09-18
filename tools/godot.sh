@@ -86,6 +86,10 @@ case "$MODE" in
         Android)           OUT="$ROOT/dist/android/Ashvale.apk" ;;
         *) echo "error: unknown preset '$PRESET'" >&2; exit 1 ;;
       esac
+      # Godot will not create the output directory, and dist/ is gitignored:
+      # on a fresh clone every export dies on "the given export path doesn't
+      # exist" long before it reaches the template.
+      mkdir -p "$(dirname "$OUT")"
       rm -f "$OUT"
       echo "=== exporting $PRESET ==="
       timeout 600 "$GODOT" --headless --path "$GAME" \

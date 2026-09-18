@@ -43,6 +43,8 @@ it, where every thread stands, and the traps that fail silently.
 | World tile + character art | **complete** — 28 animated tile kinds, 8 props, per-NPC character art |
 | Lighting and post-processing | **complete** — per-map ambient wash, day/night cycle, weather, vignette, additive light sources |
 | Emissive masks on sprites | not started — needs a per-species emissive map, an art job |
+| Lighting and post-processing | **complete** — per-map ambient wash, vignette, drifting ash, additive light sources |
+| Emissive masks on sprites | **complete** — 43 of 100 species glow, generated from type + material, drawn in battle and the overworld |
 | Settings: volume, text speed, difficulty, key rebinds | **complete** |
 | Packaged builds | **Windows + Linux + Android**; Web is impossible, see [Packaging](#packaging) |
 | APK on real hardware | **not tested** — it builds, nobody has played it |
@@ -55,8 +57,8 @@ it, where every thread stands, and the traps that fail silently.
 The legacy build works, but three things capped it:
 
 1. **Canvas 2D** — no shaders, so no lighting, emissive masks or post-processing.
-   Largely redeemed: post-processing and additive light sources exist now
-   (see [Lighting](#lighting)); per-sprite emissive masks do not.
+   Redeemed: post-processing, additive light sources and per-sprite emissive
+   masks all exist now — see [Lighting](#lighting).
 2. **Mobile controls were tap-a-quadrant** — there was no on-screen d-pad at all.
 3. **The art pipeline forced templated creatures.** Authoring a sprite meant
    hand-typing a 16×16 character array in a JS file. That was slow enough that
@@ -123,6 +125,9 @@ It is not just "does it start". In ~7s it verifies:
 - the day/night cycle changes observable output, leaves roofed maps alone, and
   never takes the night below a playable exposure; both weathers are reachable
   and only on the half of the basin they belong to
+- the creature emissive maps import **and are drawn** — a real battle and a
+  real map are instantiated and their glow draws counted, because every mask
+  loaded perfectly for as long as nothing rendered them
 - the battle animations setting changes observable output in **both**
   directions, because it once shipped changing nothing at all
 
@@ -162,6 +167,7 @@ anything loads it. Six instances so far, none of which failed a single test:
 |---|---|
 | `npc.talk` on 29 NPCs | dropped silently by `JSON.stringify`; **the game could not be finished** |
 | `worldmap.json` | ported, committed, never loaded — the string "worldmap" appeared nowhere in `game/src/`. A whole menu tab and **all fast travel** were missing across 32 maps and 94 warps |
+| Creature emissive masks | 43 generated, committed, imported and asserted loadable — and `grep -rn emissive game/src/` matched nothing, so no creature ever glowed |
 | `MapData.Ambient` | 31 of 32 maps carry a distinct authored colour, ported and never read — every map lit identically |
 | `battle.wav` | generated, committed, asserted loadable on boot; `PlayMusic("battle")` appeared nowhere, so fights used the field theme |
 | The whole tileset | 28 animated tile kinds, 8 prop sprites and a character renderer sat in `legacy-web/` while the Godot build drew one flat rectangle per tile, looking worse than the build it replaced |
@@ -170,7 +176,11 @@ anything loads it. Six instances so far, none of which failed a single test:
 
 So: when adding an asset or a data field, grep for a **reader**, not just a
 definition. When adding a setting, assert that flipping it changes observable
-output — `Boot.VerifyBattleFx` is the pattern.
+output — `Boot.VerifyBattleFx` is the pattern. For an asset, the stronger
+pattern is `Boot.VerifyCreatureGlow`: it runs the scenes that are supposed to
+draw the thing and counts what they actually drew. Deleting either call site
+fails the smoke test, which is the only kind of proof this failure mode
+respects.
 
 ### The one hand-authored data file
 
@@ -240,6 +250,17 @@ tools/godot.sh --shot-menu battle --time=21 --weather=rain
 lamp cluster is the case every additive value has to be judged against. The
 weather is reached by searching for a seed that produces it rather than
 through an override, so the image is proof of something the game can reach.
+
+Creatures carry their own light. `tools/sprite/build.py` writes an
+`<id>_emissive.png` beside each sprite: the same lit forms the artist marked,
+graded into a glow whose **colour** is the species' palette accent and whose
+**strength** comes from its material and type — slag and banked coal show
+light from within, quarry shale and bone do not; Ember and Spark produce it,
+Verdant and Stone are merely lit by it. 43 of 100 species glow, peaking from
+15% (Verdant) to 100% (Ember finals on slag). The map carries its own bloom,
+so drawing it is one additive blit over the sprite and the engine needs no
+per-species table. Same dense-case rule: strength is budgeted against how much
+of the body is lit, or a creature that is half light clips to white.
 
 One trap worth knowing: under `canvas_items` stretch the viewport's visible
 rect is the **window**, not the 384×216 design resolution. A screen-space

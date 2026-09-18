@@ -28,7 +28,7 @@ public partial class GameRoot : Node
     /// <summary>Set while a trainer battle is running, for reward handling.</summary>
     private NpcData? _trainerNpc;
 
-    public override void _Ready()
+    public override async void _Ready()
     {
         // Release export templates refuse a scene-path override, so the Boot
         // harness cannot be pointed at from outside a shipped build. This flag
@@ -36,7 +36,7 @@ public partial class GameRoot : Node
         // ships, packed data and all. Invoked as: Ashvale.exe -- --self-check
         if (OS.GetCmdlineUserArgs().Contains("--self-check"))
         {
-            var problems = Boot.RunChecks();
+            var problems = await Boot.RunChecksAsync(this);
             GD.Print($"Self-check complete — exit {(problems.Count == 0 ? 0 : 1)}");
             GetTree().Quit(problems.Count == 0 ? 0 : 1);
             return;

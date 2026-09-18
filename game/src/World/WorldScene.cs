@@ -987,6 +987,13 @@ public partial class WorldScene : Node2D
 
         foreach (var npc in VisibleNpcs())
         {
+            if (npc.Kind is "creature" or "wild")
+            {
+                var breath = 0.82f + 0.18f * Mathf.Sin(_time * 2f + npc.X + npc.Y);
+                UI.Ui.DrawCreatureGlow(_lightLayer, npc.SpeciesId ?? "", CreatureCentre(npc), breath);
+                continue;
+            }
+
             if (npc.Kind != "object" || npc.Sprite != "terminal") continue;
             var centre = new Vector2(npc.X * TileSize + TileSize / 2f, npc.Y * TileSize + 7);
             var pulse = 0.6f + 0.4f * Mathf.Sin(_time * 4f);
@@ -1081,11 +1088,10 @@ public partial class WorldScene : Node2D
             // their actual sprite instead of the legacy procedural stand-in.
             if (UI.Ui.SpriteFor(npc.SpeciesId ?? "") is { } tex)
             {
-                var bob = Mathf.Sin(_time * 3f);
                 var size = tex.GetSize();
                 TileArt.Shadow(_entityLayer, corner + new Vector2(8, 15), 6, 2, 0.24f);
                 _entityLayer.DrawTextureRect(
-                    tex, new Rect2(corner + new Vector2(8, 8 + bob) - size / 2f, size), false);
+                    tex, new Rect2(CreatureCentre(npc) - size / 2f, size), false);
             }
             return;
         }
@@ -1111,6 +1117,11 @@ public partial class WorldScene : Node2D
             _entityLayer.DrawRect(new Rect2(corner + new Vector2(6.5f, -4), new Vector2(3, 3)),
                                   new Color("#ffb24a"));
     }
+
+    /// <summary>A creature NPC's sprite centre, bob included. Shared with the
+    /// light pass so its glow rides the bob instead of sitting under it.</summary>
+    private Vector2 CreatureCentre(NpcData npc) =>
+        new(npc.X * TileSize + 8, npc.Y * TileSize + 8 + Mathf.Sin(_time * 3f));
 
     private void DrawPlayer()
     {

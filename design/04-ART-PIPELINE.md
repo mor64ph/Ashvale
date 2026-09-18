@@ -45,6 +45,16 @@ Colour comes from type + material (`palette.py`), so colour is *shared* and
 **form** is what distinguishes creatures — the inverse of the legacy approach,
 where form was shared and colour was the only difference.
 
+The same two fields decide how hard a creature glows. Forms flagged
+`emissive` say *where*; `palette.emissive_gain()` says *how much*, from the
+material (design/00 §6 — slag and banked coal show light from within, shale
+and bone do not) times the type (§8 — Ember and Spark produce light, Verdant
+and Stone are only lit by it) times the stage. The written map is RGBA: the
+palette accent, with alpha carrying both the strength and a diffused bloom
+that spills past the silhouette, so the engine draws it with one additive blit
+and holds no per-species table. 43 of 100 species come out lit, peaking
+between 15% and 100%.
+
 ## The part that matters most: it is checked
 
 `tools/sprite/validate.py` turns the art direction into build failures:

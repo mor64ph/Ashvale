@@ -76,4 +76,42 @@ public static class Ui
         var path = $"res://assets/creatures/{speciesId}.png";
         return ResourceLoader.Exists(path) ? GD.Load<Texture2D>(path) : null;
     }
+
+    /// <summary>The emissive map for a species, or null where nothing on it
+    /// glows. Generated per species by tools/sprite/build.py — the colour and
+    /// the falloff are baked in, so nothing here needs a per-species table.</summary>
+    public static Texture2D? GlowFor(string speciesId)
+    {
+        var path = $"res://assets/creatures/{speciesId}_emissive.png";
+        return ResourceLoader.Exists(path) ? GD.Load<Texture2D>(path) : null;
+    }
+
+    /// <summary>
+    /// Lays a species' emissive map over its sprite, aligned to the same
+    /// centre. The target must be an additively blended CanvasItem, or this
+    /// paints flat colour instead of light — the same rule as TileArt.Glow.
+    /// </summary>
+    public static void DrawCreatureGlow(CanvasItem ci, string speciesId, Vector2 centre, float strength = 1f)
+    {
+        if (GlowFor(speciesId) is not { } tex) return;
+        var size = tex.GetSize();
+        ci.DrawTextureRect(tex, new Rect2(centre - size / 2f, size), false, new Color(1, 1, 1, strength));
+        GlowsDrawn++;
+    }
+
+    /// <summary>How many creature glows have been drawn since launch.
+    ///
+    /// Read by <c>Boot.VerifyCreatureGlow</c>. An emissive map that imports
+    /// cleanly and that no scene ever draws is this project's signature
+    /// defect, and only counting real draws distinguishes the two.</summary>
+    public static int GlowsDrawn { get; private set; }
+
+    /// <summary>An additive layer above the actors, for glow to spill across
+    /// whatever is standing under it.</summary>
+    public static Node2D GlowLayer(string name, int zIndex) => new()
+    {
+        Name = name,
+        ZIndex = zIndex,
+        Material = new CanvasItemMaterial { BlendMode = CanvasItemMaterial.BlendModeEnum.Add },
+    };
 }

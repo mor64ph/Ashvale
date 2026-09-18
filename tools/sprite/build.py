@@ -7,7 +7,8 @@ Usage (from the repo root):
 
 Outputs, per creature, into game/assets/creatures/:
     <id>.png            albedo (indexed-feel RGBA)
-    <id>_emissive.png   emissive mask, for the bloom pass (design/00 s7.1)
+    <id>_emissive.png   emissive map, drawn additively over the albedo by
+                        Ui.DrawCreatureGlow (design/00 s7.1)
 
 Exit code is non-zero if any design rule fails, so this is CI-able.
 """
@@ -23,7 +24,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-from . import validate
+from . import canvas, palette as pal, validate
 from .creature import REGISTRY
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -62,6 +63,7 @@ def main() -> int:
 
     rendered: dict[str, tuple[np.ndarray, np.ndarray]] = {}
     masks: dict[str, np.ndarray] = {}
+    glow: dict[str, np.ndarray] = {}
     eyes: dict[str, str] = {}
     findings: list[validate.Finding] = []
 
@@ -84,23 +86,30 @@ def main() -> int:
                 f"{expected}px (stage {sp['stage']}, isFinal={sp['isFinal']})",
             ))
 
-        rgba, emissive = art.render()
-        rendered[sid] = (rgba, emissive)
+        rgba, hot = art.render()
         masks[sid] = art.sprite.silhouette()
         eyes[sid] = art.eye_type
+
+        gain = pal.emissive_gain(sp["types"], art.palette.material, sp["stage"])
+        emissive = canvas.emissive_map(hot > 0, masks[sid], art.palette, gain)
+        rendered[sid] = (rgba, emissive)
+        glow[sid] = emissive
 
         findings += validate.check_asymmetry(sid, sp["stage"], masks[sid])
 
         asym = validate.asymmetry(masks[sid])
-        emis_px = int((emissive > 0).sum())
+        emis_px = int((hot > 0).sum())
         fill = int(masks[sid].sum())
         print(f"  {sid:<18} {art.sprite.res:>3}px  fill {fill:>5}px  "
-              f"asym {asym:>5.2f}  emissive {emis_px:>4}px  eyes {art.eye_type}")
+              f"asym {asym:>5.2f}  lit {emis_px:>4}px  "
+              f"glow {validate.peak_glow(emissive):>4.0%}  eyes {art.eye_type}")
 
     # --- roster-wide rules ------------------------------------------------
     print()
     findings += validate.check_roster_uniqueness(masks)
     findings += validate.check_eye_distribution(eyes)
+    findings += validate.check_emissive_spread(glow)
+    print_glow_spread(glow, species)
 
     # Evolution lines, but only where every member of the line is authored.
     lines: dict[str, list[str]] = {}
@@ -136,8 +145,8 @@ def main() -> int:
         OUT_DIR.mkdir(parents=True, exist_ok=True)
         for sid, (rgba, emissive) in rendered.items():
             Image.fromarray(rgba, "RGBA").save(OUT_DIR / f"{sid}.png")
-            if (emissive > 0).any():
-                Image.fromarray(emissive, "L").save(OUT_DIR / f"{sid}_emissive.png")
+            if emissive[:, :, 3].any():
+                Image.fromarray(emissive, "RGBA").save(OUT_DIR / f"{sid}_emissive.png")
         print(f"\n  wrote {len(rendered)} sprite(s) to {OUT_DIR.relative_to(ROOT)}")
 
         if args.sheet:
@@ -146,6 +155,24 @@ def main() -> int:
         print("\n  nothing written — fix the errors above first")
 
     return 1 if errors else 0
+
+
+def print_glow_spread(glow: dict[str, np.ndarray], species: dict) -> None:
+    """Who glows and how hard, by type. The distribution is the design claim:
+    if every species came out the same brightness the masks say nothing."""
+    by_type: dict[str, list[float]] = {}
+    for sid, emissive in glow.items():
+        by_type.setdefault(species[sid]["types"][0], []).append(validate.peak_glow(emissive))
+
+    lit = sum(1 for v in glow.values() if validate.peak_glow(v) > 0)
+    print(f"  emissive: {lit} of {len(glow)} species carry a glow")
+    for t, peaks in sorted(by_type.items(), key=lambda kv: -max(kv[1])):
+        on = [p for p in peaks if p > 0]
+        if not on:
+            print(f"      {t:<8} none of {len(peaks)}")
+            continue
+        print(f"      {t:<8} {len(on)}/{len(peaks)} lit, "
+              f"peak {min(on):.0%}-{max(on):.0%}")
 
 
 def write_sheet(rendered: dict[str, tuple[np.ndarray, np.ndarray]]) -> None:
