@@ -217,6 +217,17 @@ public static class GameData
                                  $"'{destCh}' at ({warp.Tx},{warp.Ty})");
             }
 
+            // onEnter and trigger.run name beats too, and were the one route
+            // into StoryBeats nothing checked: a typo there is a story stall
+            // that only reports itself when a player walks onto the tile.
+            if (map.OnEnter is { } enter && !World.StoryBeats.KnownBeats.Contains(enter))
+                problems.Add($"map '{mapId}' runs unimplemented onEnter beat '{enter}'");
+
+            foreach (var trigger in map.Triggers)
+                if (trigger.Run is { } run && !World.StoryBeats.KnownBeats.Contains(run))
+                    problems.Add($"map '{mapId}' trigger at ({trigger.X},{trigger.Y}) " +
+                                 $"runs unimplemented beat '{run}'");
+
             // Talk actions reference beats, quests and shops by name. An
             // unresolvable one is an inert NPC, which is exactly the failure
             // that left Maren — and all three Act 1 progression gates — dead.

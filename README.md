@@ -277,6 +277,7 @@ game feel and content.
 | [01-THREE-STAGE-LINES.md](design/01-THREE-STAGE-LINES.md) | 20 lines / 60 creatures, incl. all 20 final forms at 64×64 |
 | [02-TWO-STAGE-LINES.md](design/02-TWO-STAGE-LINES.md) | 11 lines / 22 creatures |
 | [03-STANDALONES.md](design/03-STANDALONES.md) | 18 creatures, incl. Elari, the two Elder aces, and Corium at 128×128 |
+| [05-STORY-BIBLE.md](design/05-STORY-BIBLE.md) | World, factions, cast, Act 1 as implemented, the rival, the Act 2 nouns the PRD never defines, and the open questions |
 
 The governing idea: creature design moves from `animal + element` — the genre's
 default formula, and the reason rosters read as knockoffs — to

@@ -275,7 +275,7 @@
         "ty": 1,
         "facing": "down",
         "requireFlag": "leaveEmberreach",
-        "lockedMsg": "Kael: There's nothing for me south of here. Not yet."
+        "lockedMsg": "You stop at the gate. Whatever is south of here, you are not walking to it without seeing Maren first."
       },
       {
         "x": 11,
@@ -285,7 +285,7 @@
         "ty": 1,
         "facing": "down",
         "requireFlag": "leaveEmberreach",
-        "lockedMsg": "Kael: There's nothing for me south of here. Not yet."
+        "lockedMsg": "You stop at the gate. Whatever is south of here, you are not walking to it without seeing Maren first."
       }
     ]
   },
@@ -584,6 +584,23 @@
         },
         "text": "Something glints under a broken slab of concrete.",
         "emptyText": "Just rubble now."
+      },
+      {
+        "id": "vesna_road",
+        "x": 11,
+        "y": 7,
+        "facing": "right",
+        "kind": "human",
+        "name": "Vesna",
+        "colors": {
+          "hair": "#2a2430",
+          "body": "#3f4a48",
+          "skin": "#d0a882"
+        },
+        "talkAction": {
+          "kind": "beat",
+          "beat": "vesnaRoad"
+        }
       }
     ],
     "warps": [
@@ -619,7 +636,8 @@
         "ty": 1,
         "facing": "down"
       }
-    ]
+    ],
+    "onEnter": "route1Enter"
   },
   "circle_stone": {
     "name": "Circle of Stone",
@@ -840,6 +858,31 @@
         },
         "text": "A merchant's crate, forgotten in the lee of a house.",
         "emptyText": "Empty — you took what was inside."
+      },
+      {
+        "id": "vesna_stone",
+        "x": 3,
+        "y": 5,
+        "facing": "up",
+        "visibleIf": {
+          "allOf": [
+            {
+              "flag": "metVesna",
+              "negate": false
+            }
+          ]
+        },
+        "kind": "human",
+        "name": "Vesna",
+        "colors": {
+          "hair": "#2a2430",
+          "body": "#3f4a48",
+          "skin": "#d0a882"
+        },
+        "talkAction": {
+          "kind": "beat",
+          "beat": "vesnaStone"
+        }
       }
     ],
     "warps": [
@@ -891,7 +934,7 @@
         "ty": 1,
         "facing": "down",
         "requireFlag": "sigil1",
-        "lockedMsg": "Kael: I should earn the Circle's Sigil before I move on."
+        "lockedMsg": "A Circle warden stands in the south road and does not move. The Sigil of Stone opens it. Nothing a stranger can say does."
       },
       {
         "x": 11,
@@ -901,7 +944,7 @@
         "ty": 1,
         "facing": "down",
         "requireFlag": "sigil1",
-        "lockedMsg": "Kael: I should earn the Circle's Sigil before I move on."
+        "lockedMsg": "A Circle warden stands in the south road and does not move. The Sigil of Stone opens it. Nothing a stranger can say does."
       }
     ]
   },
@@ -998,6 +1041,18 @@
         "y": 7,
         "once": "metCeris",
         "run": "ceris"
+      },
+      {
+        "x": 9,
+        "y": 9,
+        "once": "metVesnaVerge",
+        "run": "vesnaVerge"
+      },
+      {
+        "x": 10,
+        "y": 9,
+        "once": "metVesnaVerge",
+        "run": "vesnaVerge"
       }
     ],
     "npcs": [
@@ -1047,6 +1102,31 @@
         },
         "text": "A Legion supply drop, half-buried. They won't miss one.",
         "emptyText": "Emptied already."
+      },
+      {
+        "id": "vesna_verge",
+        "x": 11,
+        "y": 9,
+        "facing": "left",
+        "visibleIf": {
+          "allOf": [
+            {
+              "flag": "metVesna",
+              "negate": false
+            }
+          ]
+        },
+        "kind": "human",
+        "name": "Vesna",
+        "colors": {
+          "hair": "#2a2430",
+          "body": "#3f4a48",
+          "skin": "#d0a882"
+        },
+        "talkAction": {
+          "kind": "beat",
+          "beat": "vesnaVerge"
+        }
       }
     ],
     "warps": [
@@ -1274,6 +1354,31 @@
           "kind": "beat",
           "beat": "trialMaster"
         }
+      },
+      {
+        "id": "vesna_weft",
+        "x": 14,
+        "y": 6,
+        "facing": "right",
+        "visibleIf": {
+          "allOf": [
+            {
+              "flag": "metVesna",
+              "negate": false
+            }
+          ]
+        },
+        "kind": "human",
+        "name": "Vesna",
+        "colors": {
+          "hair": "#2a2430",
+          "body": "#3f4a48",
+          "skin": "#d0a882"
+        },
+        "talkAction": {
+          "kind": "beat",
+          "beat": "vesnaWeft"
+        }
       }
     ],
     "warps": [
@@ -1325,7 +1430,7 @@
         "ty": 12,
         "facing": "down",
         "requireFlag": "sigil2",
-        "lockedMsg": "Kael: The path beyond the Weft can wait until I've earned Sable's Sigil."
+        "lockedMsg": "A grower straightens up in the gate path and shakes her head. The ridge road opens for Sable’s Sigil, and for no one who has not earned it."
       },
       {
         "x": 11,
@@ -1335,7 +1440,7 @@
         "ty": 12,
         "facing": "down",
         "requireFlag": "sigil2",
-        "lockedMsg": "Kael: The path beyond the Weft can wait until I've earned Sable's Sigil."
+        "lockedMsg": "A grower straightens up in the gate path and shakes her head. The ridge road opens for Sable’s Sigil, and for no one who has not earned it."
       }
     ]
   },
@@ -2615,6 +2720,31 @@
         },
         "text": "An offering niche, its keeper long gone.",
         "emptyText": "The niche is bare."
+      },
+      {
+        "id": "vesna_hollow",
+        "x": 8,
+        "y": 7,
+        "facing": "up",
+        "visibleIf": {
+          "allOf": [
+            {
+              "flag": "metVesna",
+              "negate": false
+            }
+          ]
+        },
+        "kind": "human",
+        "name": "Vesna",
+        "colors": {
+          "hair": "#2a2430",
+          "body": "#3f4a48",
+          "skin": "#d0a882"
+        },
+        "talkAction": {
+          "kind": "beat",
+          "beat": "vesnaHollow"
+        }
       }
     ],
     "signs": [

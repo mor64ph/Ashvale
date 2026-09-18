@@ -19,6 +19,10 @@ namespace Ashvale.World;
 /// Dialogue is transcribed from legacy js/scenes/story.js. Side effects (party
 /// grants, items, battles, map loads) are reproduced in order, because several
 /// beats hand the player the thing the next beat assumes they have.
+///
+/// Kael never speaks. The legacy script gave him ten lines; they are rewritten
+/// as narration or handed to whoever he is standing in front of. See
+/// design/05-STORY-BIBLE.md §3.
 /// </summary>
 public sealed class StoryBeats
 {
@@ -42,18 +46,23 @@ public sealed class StoryBeats
         "wokeEmberreach", "accusationDone", "metElari", "leaveEmberreach",
         "metDoran", "beatDoran1", "sigil1", "beatDoran2", "sigil2",
         "cerisTalkedOnce", "coriumVisible", "act1done", "championBeaten",
+        // The rival. metVesna is the gate every later Vesna scene checks.
+        "metVesna", "vesnaRoadDone", "vesnaStoneMet", "beatVesna1",
+        "vesnaVergeDone", "vesnaHollowDone", "vesnaWeftMet", "beatVesna2",
+        "vesnaLedger",
     };
 
     /// <summary>Every beat name the map data may reference.</summary>
     public static readonly string[] KnownBeats =
     {
         "prologueEnd", "emberreachEnter", "elariGlade", "ceris",
-        "coriumSighting", "circleStoneEnter", "havenEnter",
+        "coriumSighting", "circleStoneEnter", "havenEnter", "route1Enter",
         // Reached from npc.talk rather than a trigger. These were dropped by
         // the porter until portNpcTalk existed, which left all three Act 1
         // progression gates unreachable.
         "maren", "villager", "accuser", "shopkeeper", "doranStone", "tovak",
         "doranHaven", "sable", "trialMaster",
+        "vesnaRoad", "vesnaStone", "vesnaVerge", "vesnaHollow", "vesnaWeft",
     };
 
     /// <summary>
@@ -72,6 +81,12 @@ public sealed class StoryBeats
             case "coriumSighting": CoriumSighting(); break;
             case "circleStoneEnter": CircleStoneEnter(); break;
             case "havenEnter": HavenEnter(firstVisit); break;
+            case "route1Enter": Route1Enter(); break;
+            case "vesnaRoad": VesnaRoad(); break;
+            case "vesnaStone": VesnaStone(); break;
+            case "vesnaVerge": VesnaVerge(); break;
+            case "vesnaHollow": VesnaHollow(); break;
+            case "vesnaWeft": VesnaWeft(); break;
             case "maren": Maren(); break;
             case "villager": Villager(arg); break;
             case "accuser": Accuser(); break;
@@ -114,7 +129,7 @@ public sealed class StoryBeats
     {
         "You wake in your cot, tangled in a blanket that smells of iron and cold ash.",
         "Maren: Kael. You were at the lake again last night. Barefoot, in the dark. You don't remember, do you.",
-        "Kael: ...No. I never do.",
+        "(You shake your head. You never do.)",
         "Maren: One day that forest is going to keep you. Come see me at the forge before you wander off — I mean it.",
         "(Arrow keys / WASD to move. Z to talk or confirm. C opens your menu.)",
         "(Talk to the villagers if you like — then find Maren, and follow the pull north to the lake-forest.)",
@@ -124,8 +139,8 @@ public sealed class StoryBeats
     {
         "The moment you step back into Emberreach with the strange moth-light drifting at your shoulder, the square goes quiet.",
         "Villager: There. THERE. The Voss boy, and — what IS that thing? Storehouse was ransacked last night and here he comes with a demon on a leash!",
-        "Kael: I didn't touch your storehouse. I wasn't even—",
-        "Villager: You never are. You're never anywhere, and things go wrong anyway. That's what you are.",
+        "You don't answer. There has never once been an answer that worked.",
+        "Villager: Nothing to say. There's never anything to say. You're never anywhere, and things go wrong anyway. That's what you are.",
         "Elari: (The light at your shoulder pulses once, warm and steady. It does not leave.)",
         "Maren: ENOUGH. Nobody robbed anybody — a bracket gave way and the shelves came down. I checked at dawn. Leave the boy be.",
         "Maren: Kael — the forge. Now. There's something I should have given you years ago.",
@@ -138,10 +153,10 @@ public sealed class StoryBeats
         "The light you've chased since childhood finally goes still.",
         "It folds into a pair of pale wings — a moth that shouldn't still be alive out here.",
         "???: You came back. You always come back. And I keep meeting you for the first time.",
-        "Kael: You can talk. And I — I know you. Why do I know you?",
+        "You have never heard it speak before. You are entirely certain you have heard it speak before.",
         "???: We've done this before. We'll do it again. Call me Elari. I remember things that haven't happened yet.",
         "Elari: I can't explain what I am — not safely, not yet. But I can travel with you. Will you let me?",
-        "Kael: ...Yeah. Whatever you are. Yeah.",
+        "You hold out a hand. It isn't steady, and you don't take it back.",
     }, onDone: GrantElari);
 
     private void GrantElari()
@@ -174,8 +189,9 @@ public sealed class StoryBeats
             "Ceris: Easy. I'm not here for a fight — Wardens always brace for one. Sit, if you like. Name's Ceris.",
             "Ceris: That collar-mark? Ashborn Legion. Before you spit, hear it: I watched my whole family cough themselves hollow over nine years. Nine. The ash doesn't kill you, Warden. It takes its time.",
             "Ceris: We don't hate the world. We love it too much to watch it rot by inches. If there were a way to end all of it — clean, at once, no more nine-year deaths — wouldn't that be a mercy?",
-            "Kael: That's not mercy. That's giving up wearing mercy's face.",
-            "Ceris: Maybe. The one who leads us said almost the same thing, once — before the ash took what it took from her. You'd have things to say to each other, I think.",
+            "You don't answer. Your face does it for you.",
+            "Ceris: Mm. \"That's not mercy, that's giving up wearing mercy's face.\" Near enough?",
+            "Ceris: The one who leads us said almost that, once — before the ash took what it took from her. She'd have a great deal to say to you. And you'd let her say all of it, wouldn't you.",
             "Ceris: Go on to the Weft. Watch them plant seeds in poison and call it hope. Then decide who's really pretending. I'll be seeing you.",
         });
     }
@@ -194,7 +210,7 @@ public sealed class StoryBeats
             "Elari: (Elari goes utterly still. The air tastes of the moment before lightning.)",
             "Elari: ...There. That's the one everything turns around. I'm not allowed to say the name. Even here it's trying to make me forget I ever knew it.",
             "It does not see you. Light bleeds off it in slow, breathing pulses — fusion, fission, a heartbeat that could end a coastline.",
-            "Kael: It's beautiful. Why is it so beautiful? It shouldn't be allowed to be beautiful.",
+            "It is beautiful. You have no word for why that should be allowed, and no way at all to ask.",
             "Elari: Because it's the most alive thing left in Ashvale. And the most alone. Ashborn wants to end it. Others want to wake it. Both are the same mistake.",
             "Your Kinlog flickers and spits static, then logs a single entry: ??? — data corrupted.",
             "You watch until the light sinks below the glass, and the valley goes dark, and the cold comes back.",
@@ -210,13 +226,21 @@ public sealed class StoryBeats
         {
             "Tucked in the lee of the overlook cairn is a research fragment, rain-swollen and half legible.",
             "\"...CINDER-0 remains stable within the Deepvault. Containment holds. It is not a weapon and it was never a weapon. Whoever finds this: it is a CHILD. — A. Voss\"",
-            "Kael: ...Dad.",
-            "Elari: The Deepvault. That is where this goes next. You know that already, I think.",
-            "You could turn back for Emberreach. The forge would still be warm.",
-            "Kael: No. South. Whatever he found, I want to see it before the Legion does.",
-            "— End of Act 1: \"Roots in Ash\" —",
-        }, onDone: () => _world.ShowCredits());
+            "You read the last two words again. Then the name. Then the name again.",
+            "Elari: The Deepvault. That is where this goes next. You knew that before you finished reading.",
+        }, onDone: () =>
+        {
+            if (_state.Flag("metVesna")) VesnaLedger();
+            else Act1Leave();
+        });
     }
+
+    private void Act1Leave() => _dialogue.Say(new[]
+    {
+        "You could turn back for Emberreach. The forge would still be warm.",
+        "You don't turn back. You don't decide not to, either — you simply find that you have not.",
+        "— End of Act 1: \"Roots in Ash\" —",
+    }, onDone: () => _world.ShowCredits());
 
     // ===== BEAT 5 / 7: circle entries ====================================
 
@@ -276,7 +300,7 @@ public sealed class StoryBeats
             "Maren: There you are. Careful with that arm, the tongs are still hot.",
             "Maren: This village decided what you were the day they took you in and blamed the first frost on you. That's their smallness, not your fault.",
             "Maren: But that forest, Kael — the way it calls you. That's real, and it isn't small. If you're set on answering it, answer it in daylight and come straight back.",
-            "Kael: It feels like it's trying to tell me something. Like I've been there before I was born.",
+            "You look north, past her shoulder, at nothing she can see.",
             "Maren: Then go and listen. Just... come back to me. The path north, past the dead orchard.",
         });
     }
@@ -293,7 +317,7 @@ public sealed class StoryBeats
         {
             "Maren pressed a pouch of Salves, Bond Orbs, and 300 Cinders into your hands.",
             "Maren: The Tribal Circles are south of here. If you want answers about Alder, that's where the roads lead. The gate's open. Go.",
-            "Kael: ...Thank you, Maren. For everything.",
+            "You don't have the words. Maren has never once needed you to have them.",
             "(The south gate of Emberreach is now open.)",
         });
     }
@@ -504,6 +528,263 @@ public sealed class StoryBeats
                     : new[] { "Elder Sable: No shame in it. Rest your friends and return when you're ready to grow." });
             },
         });
+    }
+
+    // ===== Vesna — the rival =============================================
+    //
+    // Six appearances across Act 1, two of them battles. She is never a
+    // progression gate: nothing she does opens a warp, so a player who walks
+    // past her every time still finishes the Act. See design/05-STORY-BIBLE.md.
+    //
+    // Kael never speaks, so she does the talking for both of them — every
+    // scene she files a one-line classification of him, and every one of them
+    // is wrong until the last.
+
+    /// <summary>
+    /// The first sighting. On route1's onEnter rather than a trigger because
+    /// route1 is the only road out of Emberreach: this way the rival cannot be
+    /// walked around, which is what lets the Act 1 close assume her.
+    /// </summary>
+    private void Route1Enter()
+    {
+        if (!_state.SetFlag("metVesna")) return;
+        _dialogue.Say(new[]
+        {
+            "The Ashen Road runs south between dead trees, and it is not empty.",
+            "Partway down it someone is kneeling at the wreck of a cart with a stub of charcoal and an enormous book, copying something off the axle.",
+            "She has heard you. She keeps writing.",
+        });
+    }
+
+    private void VesnaRoad()
+    {
+        if (!_state.SetFlag("vesnaRoadDone"))
+        {
+            _dialogue.Say("Vesna: Two hundred and nine plates on this road and I'm at forty. You're still standing there. I've written that down as well.");
+            return;
+        }
+
+        _dialogue.Say(new[]
+        {
+            "She finishes the line before she looks up. Whatever she is copying matters more than you do.",
+            "Vesna: Serial plate. Eleven digits, nine still legible. Everything the old world built has a number stamped on it, and most of the numbers are still lying out here in the grass.",
+            "Vesna: That's the whole trick of my trade. People burn. Paper burns. Stamped steel doesn't.",
+            "She stands. She looks at you, then at the moth-light at your shoulder, and her expression does not shift by one degree.",
+            "Vesna: Vesna. Runner for the Hollow Archive. I write down what's left.",
+            "Vesna: And you won't tell me what that is.",
+            "(You don't.)",
+            "Vesna: Fine. Then I'll guess, and you'll have to live inside my guess. That's the arrangement when you don't talk.",
+            "She writes. Upside down you can read the shape of it — a place, an age, and a long blank where a person should be.",
+            "Vesna: Emberreach. Seventeen. Won't speak. Category: nothing yet.",
+            "Vesna: Don't take it hard. Most people are nothing yet. I'm nothing yet. The difference is which of us is holding the book.",
+            "Vesna: South is the Circle of Stone. Tovak will make you bleed before he makes you welcome. I'd hurry — I mean to be through there before you.",
+        });
+    }
+
+    private void VesnaStone()
+    {
+        if (_state.Flag("beatVesna1"))
+        {
+            _dialogue.Say(new[]
+            {
+                "Vesna: I don't fight the same person twice in one town. It skews the entry.",
+                "Vesna: Go and get hit by Tovak until he likes you. That's the whole ritual — thirty years he's been running it and he's never once noticed it's a ritual.",
+                "Vesna: Then south. I'll be ahead of you.",
+            });
+            return;
+        }
+
+        if (!_state.SetFlag("vesnaStoneMet"))
+        {
+            _dialogue.Say("Vesna: Still here. Still not talking. Come on, then.", onDone: VesnaStoneBattle);
+            return;
+        }
+
+        _dialogue.Say(new[]
+        {
+            "She is at the memorial, copying names. Four pages filled, and she is not a third of the way down the stone.",
+            "Vesna: Your friend with the loud team came over to be friendly at me. Doran. Asked what my favourite Wyldkin was. I told him I don't keep favourites, I keep entries, and he laughed like I'd made a joke.",
+            "Vesna: You, though. You're a problem, and I don't care for problems left out in the open where anyone might pick one up.",
+            "Vesna: I looked Emberreach up in the Hollow's rolls. Births, deaths, intake. Seventeen years back there's you — 'boy, unnamed, found' — and after that nothing. No parents. No line. A blank where the ink goes.",
+            "Vesna: So I'm going to do the one honest thing available to me, and take a measurement.",
+            "Something uncoils from the shadow at her heel. It has been there for the whole conversation.",
+            "Vesna: A gloamkit eats memory and it eats wind. Your moth is both. Let's see what's under it when it can't help you.",
+        }, onDone: VesnaStoneBattle);
+    }
+
+    private void VesnaStoneBattle()
+    {
+        var ace = Math.Max(11, PartyAverageLevel() + 1);
+        _world.StartStoryBattle(new WorldScene.StoryBattle
+        {
+            Foes = new List<Wyldkin>
+            {
+                Wyldkin.Create("dustcrow", ace - 2),
+                Wyldkin.Create("gloamkit", ace),
+            },
+            TrainerName = "Vesna",
+            Reward = 220,
+            OnWin = () => _state.SetFlag("beatVesna1"),
+            OnEnd = () => _dialogue.Say(_state.Flag("beatVesna1")
+                ? new[]
+                {
+                    "Vesna: Hm.",
+                    "She writes for longer than the fight lasted.",
+                    "Vesna: Amend. Not nothing. Stubborn — and not the loud kind. You don't get louder when you're losing, you get slower and more careful. That's rarer. That's worse for me.",
+                    "Vesna: Tovak's at the south end. Go and be endured at.",
+                }
+                : new[]
+                {
+                    "Vesna: That's the measurement. Take it badly if you like. It's still the measurement.",
+                    "Vesna: Come back when it's wrong.",
+                }),
+        });
+    }
+
+    private void VesnaVerge()
+    {
+        if (!_state.SetFlag("vesnaVergeDone"))
+        {
+            _dialogue.Say("Vesna: South. Go and look at the gardens. Then come back and tell me they aren't a very beautiful way of not looking at the problem.");
+            return;
+        }
+
+        // Route 2 can also be entered from the west, so the Legion scene the
+        // rest of this beat reacts to may not have happened yet.
+        if (!_state.Flag("cerisTalkedOnce"))
+        {
+            _dialogue.Say(new[]
+            {
+                "Vesna is sitting on a guardrail with the book open on her knee, and she is not writing in it.",
+                "Vesna: There's an Ashborn recruiter further up this road. Charred collar worn openly, sharing her lunch with a Dustcrow.",
+                "Vesna: Go and let her talk at you. People who are wrong politely are the only ones worth the ink.",
+            });
+            return;
+        }
+
+        _dialogue.Say(new[]
+        {
+            "Vesna is sitting on the guardrail Ceris was sitting on. In the exact spot, as though checking whether it was still warm.",
+            "Vesna: I heard all of it. Four rows of ash away and she never once looked.",
+            "Vesna: Nine years, she said. Her family. Mine's eight and counting — my father, in a back room in Cael Hollow, bringing up the inside of himself one careful piece at a time.",
+            "Vesna: Same arithmetic. She got 'burn all of it.' I got 'find out who.' One of us is wrong and it isn't me, and I think about that more than I would like to.",
+            "Vesna: She wants an ending. I want an accounting. From far enough off those look identical.",
+            "She glances at you, then at the moth-light, and something in her face pulls tight.",
+            "Vesna: You're supposed to argue. Everyone argues. You stand there and make me listen to myself.",
+            "(You say nothing. You have not said anything yet.)",
+            "Vesna: That is a filthy trick, and I don't believe you know you're doing it.",
+            "Vesna: Amend: he thinks he's picked a side. He hasn't. There are no sides. There's a list, and every last person is on it.",
+        });
+    }
+
+    private void VesnaHollow()
+    {
+        if (!_state.SetFlag("vesnaHollowDone"))
+        {
+            _dialogue.Say("Vesna: Still morning. Still here. Go away kindly.");
+            return;
+        }
+
+        _dialogue.Say(new[]
+        {
+            "You find her at the Remembering Stone with the book shut on her knee. It is the first time you have seen it shut.",
+            "Vesna: You came all this way out. Don't make it mean anything.",
+            "Vesna: That building is the Hollow Archive. Everything anyone troubled to write down since the Cinderfall is behind that door, and the great majority of it is laundry inventories.",
+            "Vesna: Third room along there's a man who used to be able to lift me over his head. Now he measures the day by how many times he has to stop talking.",
+            "Vesna: I don't go in before noon. He can hear me not knowing what to say, and it costs him breath to be kind about it.",
+            "A long pause. She doesn't fill it, which for her is remarkable.",
+            "Vesna: You're good at this. The nothing. I had it down as a defect.",
+            "Vesna: Go on. There's a vault at the far end of town that nobody will open and everybody prays at. You'll like it. It's exactly your kind of conversation.",
+        });
+    }
+
+    private void VesnaWeft()
+    {
+        if (_state.Flag("beatVesna2"))
+        {
+            _dialogue.Say(new[]
+            {
+                "Vesna: Sable's at the south end, past the rows. After her, the ridge.",
+                "Vesna: Don't go up in the dark. The dose-markers on that road aren't decorative, whatever the growers tell you.",
+            });
+            return;
+        }
+
+        if (!_state.SetFlag("vesnaWeftMet"))
+        {
+            _dialogue.Say("Vesna: Again. And don't hold anything back this time — it wastes the entry.", onDone: VesnaWeftBattle);
+            return;
+        }
+
+        _dialogue.Say(new[]
+        {
+            "Vesna is at the edge of the water-channel with her boots off, which is the least composed you have ever seen her.",
+            "Vesna: It runs clean. Three beds of reed and a bank of char, and it comes out clean enough to drink.",
+            "Vesna: In the Hollow we boil it twice and it still tastes like the end of the world.",
+            "She puts her boots back on. Composure shuts like a door.",
+            "Vesna: Right. You've been doing well. I've had to watch you do well, which is a good deal worse than losing to you.",
+            "Vesna: The gloamkit isn't a gloamkit any more. It found whatever it wanted in the dark somewhere past Crossreed and it hasn't looked at me the same way since.",
+            "Vesna: Show me the part of you that isn't the moth.",
+        }, onDone: VesnaWeftBattle);
+    }
+
+    private void VesnaWeftBattle()
+    {
+        var ace = Math.Max(18, PartyAverageLevel() + 2);
+        _world.StartStoryBattle(new WorldScene.StoryBattle
+        {
+            Foes = new List<Wyldkin>
+            {
+                Wyldkin.Create("echoling", ace - 3),
+                Wyldkin.Create("dustcrow", ace - 2),
+                Wyldkin.Create("umbrafang", ace),
+            },
+            TrainerName = "Vesna",
+            Reward = 460,
+            OnWin = () => _state.SetFlag("beatVesna2"),
+            OnEnd = () => _dialogue.Say(_state.Flag("beatVesna2")
+                ? new[]
+                {
+                    "Vesna: Hm.",
+                    "Vesna: Amend: he is better than I am. I've put that down in ink, because I know I won't want it there later.",
+                    "Vesna: The echoling hums the same note your moth does. You noticed. Mine is a copy of something, and I've known that since the day I bonded it.",
+                    "Vesna: I don't know what to do with you. You don't want the Sigils — you pick them up the way a man picks things up on his way to somewhere else. So what is the somewhere else?",
+                    "(You say nothing.)",
+                    "Vesna: One day you are going to answer me, and I am going to be furious about how long it took.",
+                }
+                : new[]
+                {
+                    "Vesna: There. That's the shape of it.",
+                    "Vesna: Mend them and come back. I don't want it like this — it's a bad entry.",
+                }),
+        });
+    }
+
+    /// <summary>
+    /// The rival's Act 1 close, between the research fragment and the credits.
+    /// Guarded on metVesna: every other Vesna scene can be walked past, and
+    /// this one must never be the introduction.
+    /// </summary>
+    private void VesnaLedger()
+    {
+        _state.SetFlag("vesnaLedger");
+        _dialogue.Say(new[]
+        {
+            "Boots on glass, behind you. She has been climbing since the light went.",
+            "Vesna: I saw it from the switchback. I won't pretend I understood what I was looking at.",
+            "She sees the fragment before you can close your hand on it. She doesn't ask. She reads it the way she reads everything — fast, and once.",
+            "Vesna: A. Voss.",
+            "She opens the book. She doesn't hunt for the page. She already knows the page.",
+            "Vesna: Alder Voss. Containment lead, second shift. Page four hundred and six, column one. I have carried that name since I was eleven years old.",
+            "Vesna: Column one is the one I keep for the people who did it.",
+            "She looks at you for a long time. Long enough that the cold gets into both of you.",
+            "Vesna: ...There it is. That's the face. You didn't know.",
+            "(You say nothing. There is nothing left in you to say it with.)",
+            "Vesna: My book has two columns, Voss. Guilty, and dead. I have never once needed a third.",
+            "She shuts it. The sound is very small and it carries a very long way.",
+            "Vesna: Find the Deepvault before I do. I mean that as a warning and I mean it as a favour, and I could not tell you which is on top.",
+            "She goes back down the ridge without looking round, which is not the same thing as not wanting to.",
+        }, onDone: Act1Leave);
     }
 
     // ===== The Warden's Trial ============================================
