@@ -50,6 +50,9 @@ public partial class WorldScene : Node2D
     private float _time;
     private string _facing = "down";
 
+    private SkyState _sky;
+    private string _clockLabel = "";
+
     private bool _stepping;
     private double _stepElapsed;
     private Vector2 _stepFrom, _stepTo;
@@ -105,6 +108,13 @@ public partial class WorldScene : Node2D
 
         BuildHud();
 
+        // A CanvasLayer is not a CanvasItem, so it is unaffected by a parent
+        // Node2D's visibility: with the world hidden for a battle the HUD kept
+        // drawing the overworld's map name and party bar across the fight, and
+        // the ambience pass kept grading it with the map's wash on top of
+        // whatever the battle draws for itself.
+        VisibilityChanged += SyncLayers;
+
         if (Dialogue is null)
         {
             Dialogue = new DialogueBox { Name = "Dialogue" };
@@ -152,6 +162,7 @@ public partial class WorldScene : Node2D
 
         PlayMapMusic();
         _ambience.Apply(_map);
+        RefreshSky();
 
         var firstVisit = _visitedMaps.Add(mapId);
         if (_map.OnEnter is { } beat) _story.Run(beat, firstVisit);
@@ -181,15 +192,40 @@ public partial class WorldScene : Node2D
         else { var h = (int)((view.Y - mapH) / 2f); _camera.LimitTop = -h; _camera.LimitBottom = mapH + h; }
     }
 
+    private void SyncLayers()
+    {
+        _ambience.Visible = Visible;
+        UpdateHud();
+    }
+
     private void UpdateHud()
     {
-        var showHud = _map.Hud ?? true;
+        var showHud = Visible && (_map.Hud ?? true);
         _hud.Visible = showHud;
         if (!showHud) return;
 
         var lead = State.Lead;
         var party = lead is null ? "no party" : $"{lead.DisplayName} Lv{lead.Level} {lead.Hp}/{lead.MaxHp}";
-        _hudLabel.Text = $"{_map.Name}   {party}   {State.Cinders}c   {State.Bonded.Count}/100";
+        var when = _sky.Weather == Weather.Clear
+            ? _clockLabel
+            : $"{_clockLabel} {_sky.Weather.ToString().ToLowerInvariant()}";
+        _hudLabel.Text = $"{_map.Name}   {when}   {party}   {State.Cinders}c   {State.Bonded.Count}/100";
+    }
+
+    /// <summary>
+    /// Re-reads the clock. Unlike the map wash this moves while the player
+    /// stands still, so it runs every frame rather than on a map change; the
+    /// HUD only redraws on the in-game minute, which is once a real second.
+    /// </summary>
+    private void RefreshSky()
+    {
+        _sky = Sky.Read(_map, State.ClockSeconds, State.WeatherSeed);
+        _ambience.Show(_sky);
+
+        var label = Sky.Label(State.ClockSeconds);
+        if (label == _clockLabel) return;
+        _clockLabel = label;
+        UpdateHud();
     }
 
     private static Vector2 CellToWorld(Vector2I cell) =>
@@ -239,6 +275,8 @@ public partial class WorldScene : Node2D
     public override void _Process(double delta)
     {
         State.PlaytimeSeconds += delta;
+        State.ClockSeconds += delta * Sky.Rate;
+        RefreshSky();
 
         // Both layers redraw every frame because the world is never static:
         // grass sways, water moves, lamps and machinery pulse. This runs
@@ -739,16 +777,22 @@ public partial class WorldScene : Node2D
             Math.Min(_map.Height - 1, (int)Math.Ceiling((centre.Y + view.Y) / TileSize) + 1));
     }
 
+    /// <summary>
+    /// Every light value in <see cref="TileArt.Emissive"/> is tuned for the
+    /// dense daylight case, so night is bought by scaling all of them together
+    /// rather than by giving the night its own set to keep in step.
+    /// </summary>
     private void DrawLights()
     {
         var (x0, y0, x1, y1) = VisibleTiles();
+        var boost = _sky.LightBoost;
 
         for (var y = y0; y <= y1; y++)
         for (var x = x0; x <= x1; x++)
         {
             if (TileArt.Emissive(_map.TileAt(x, y), x, y, _time) is not { } light) continue;
             var centre = new Vector2(x * TileSize + TileSize / 2f, y * TileSize + TileSize / 2f);
-            TileArt.Glow(_lightLayer, centre, light.Colour, light.Radius);
+            TileArt.Glow(_lightLayer, centre, new Color(light.Colour, light.Colour.A * boost), light.Radius);
         }
 
         foreach (var npc in VisibleNpcs())
@@ -756,7 +800,7 @@ public partial class WorldScene : Node2D
             if (npc.Kind != "object" || npc.Sprite != "terminal") continue;
             var centre = new Vector2(npc.X * TileSize + TileSize / 2f, npc.Y * TileSize + 7);
             var pulse = 0.6f + 0.4f * Mathf.Sin(_time * 4f);
-            TileArt.Glow(_lightLayer, centre, new Color(0.30f, 0.88f, 0.54f, 0.10f * pulse), 13f);
+            TileArt.Glow(_lightLayer, centre, new Color(0.30f, 0.88f, 0.54f, 0.10f * pulse * boost), 13f);
         }
     }
 

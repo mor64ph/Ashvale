@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using Godot;
 using Ashvale.Battle;
@@ -13,6 +14,10 @@ namespace Ashvale.Core;
 /// Args come after `--` so Godot treats them as user args:
 ///     godot --path game res://scenes/Shot.tscn -- --scene=res://scenes/World.tscn --out=world.png
 ///     tools/godot.sh --shot res://scenes/World.tscn world.png
+///
+/// --map, --time and --weather together are how the lighting is reviewed:
+/// there is otherwise no way to see dusk in Lake-Forest without walking there
+/// and waiting.
 /// </summary>
 public partial class ShotHarness : Node
 {
@@ -23,6 +28,10 @@ public partial class ShotHarness : Node
         var settleFrames = 6;
         string? menuName = null;
         string? mapId = null;
+        double? hour = null;
+        string? weather = null;
+        string[]? at = null;
+        World.WorldScene? world = null;
 
         foreach (var arg in OS.GetCmdlineUserArgs())
         {
@@ -30,12 +39,15 @@ public partial class ShotHarness : Node
             else if (arg.StartsWith("--out=")) outName = arg["--out=".Length..];
             else if (arg.StartsWith("--menu=")) menuName = arg["--menu=".Length..];
             else if (arg.StartsWith("--map=")) mapId = arg["--map=".Length..];
+            else if (arg.StartsWith("--at=")) at = arg["--at=".Length..].Split(',');
+            else if (arg.StartsWith("--weather=")) weather = arg["--weather=".Length..];
+            else if (arg.StartsWith("--time=") && double.TryParse(arg["--time=".Length..], out var h)) hour = h;
             else if (arg.StartsWith("--frames=")) int.TryParse(arg["--frames=".Length..], out settleFrames);
         }
 
         if (menuName is not null)
         {
-            if (BuildScreen(menuName) is not { } menu)
+            if (BuildScreen(menuName, hour, weather) is not { } menu)
             {
                 GD.PushError($"shot: unknown menu '{menuName}'");
                 GetTree().Quit(1);
@@ -58,13 +70,14 @@ public partial class ShotHarness : Node
 
             AddChild(instance);
             GD.Print($"shot: instantiated {scenePath}");
+            world = instance as World.WorldScene;
 
             // Reloading after _Ready rather than setting StartMapId before it:
             // the saved state's own map wins over StartMapId, and LoadMap with
             // no coordinates uses the target map's spawn instead of carrying
             // the previous map's ones into a wall. Without this every world
             // shot is of the prologue, which is deliberately almost black.
-            if (mapId is not null && instance is World.WorldScene world)
+            if (mapId is not null && world is not null)
             {
                 if (!GameData.Maps.ContainsKey(mapId))
                 {
@@ -72,7 +85,13 @@ public partial class ShotHarness : Node
                     GetTree().Quit(1);
                     return;
                 }
-                world.LoadMap(mapId);
+                // --at exists for the lighting: a map's spawn is rarely where
+                // its lamps are, and the lamp cluster is the case every
+                // additive light value has to be judged against.
+                if (at is { Length: 2 } && int.TryParse(at[0], out var ax) && int.TryParse(at[1], out var ay))
+                    world.LoadMap(mapId, ax, ay);
+                else
+                    world.LoadMap(mapId);
                 GD.Print($"shot: moved to map {mapId}");
             }
         }
@@ -82,6 +101,16 @@ public partial class ShotHarness : Node
         // catches the scene mid-settle.
         for (var i = 0; i < settleFrames; i++)
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+
+        // After the settle, not before: the clock runs in WorldScene._Process,
+        // so a time set up front is carried one in-game minute per settle frame
+        // and a 40-frame shot lands well past the hour that was asked for.
+        if (world is not null && (hour is not null || weather is not null))
+        {
+            SetSky(world.State, hour, weather);
+            for (var i = 0; i < 2; i++)
+                await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+        }
 
         var img = GetViewport().GetTexture().GetImage();
         var target = $"user://{outName}";
@@ -94,15 +123,58 @@ public partial class ShotHarness : Node
     }
 
     /// <summary>
+    /// Puts the world at a requested hour and weather.
+    ///
+    /// The weather is asked for by searching for a seed that produces it
+    /// rather than through an override on <see cref="World.Sky"/>: a back door
+    /// used only by the harness would mean the reviewed image is not proof of
+    /// anything the game can reach on its own.
+    /// </summary>
+    private static void SetSky(GameState state, double? hour, string? weather)
+    {
+        var map = GameData.GetMap(state.MapId);
+
+        if (hour is { } h)
+            state.ClockSeconds = Mathf.Floor(state.ClockSeconds / World.Sky.DaySeconds)
+                                 * World.Sky.DaySeconds + h * 3600.0;
+
+        if (weather is not null)
+        {
+            if (!Enum.TryParse<World.Weather>(weather, true, out var want))
+            {
+                GD.PushError($"shot: unknown weather '{weather}'");
+                return;
+            }
+            var found = false;
+            for (var seed = 0; seed < 8192 && !found; seed++)
+                if (World.Sky.WeatherAt(map, state.ClockSeconds, seed) == want)
+                {
+                    state.WeatherSeed = seed;
+                    found = true;
+                }
+            if (!found) GD.PushError($"shot: {state.MapId} never has {want}");
+        }
+
+        var sky = World.Sky.Read(map, state.ClockSeconds, state.WeatherSeed);
+        GD.Print($"shot: {World.Sky.Label(state.ClockSeconds)} {sky.Phase}, {sky.Weather} " +
+                 $"(exposure {sky.Exposure:F2}, light x{sky.LightBoost:F2})");
+    }
+
+    /// <summary>
     /// A menu screen over a representative save, so the panels can be reviewed
     /// as images. Deliberately mid-game state — a fresh save has one Wyldkin at
     /// full health and an empty Kinlog, which is the one case where every one of
     /// these screens looks fine no matter what is wrong with it.
     /// </summary>
-    private static Node? BuildScreen(string name)
+    private static Node? BuildScreen(string name, double? hour, string? weather)
     {
         GameData.Load();
         var state = GameState.NewGame();
+
+        // Not the prologue NewGame leaves behind: it authors no ambient colour,
+        // so the battle backdrop would be reviewed against the one fallback
+        // wash in the game rather than against a map's own.
+        state.MapId = "lakeforest";
 
         foreach (var (speciesId, level) in new[]
                  { ("elari", 12), ("cinderhound", 14), ("verdethorn", 11), ("basaltus", 9) })
@@ -120,6 +192,7 @@ public partial class ShotHarness : Node
         state.GiveItem("tm_thunder", 1);
         state.Cinders = 1450;
         state.PlaytimeSeconds = 4 * 3600 + 22 * 60;
+        SetSky(state, hour, weather);
 
         // A partly filled Kinlog, and something in reserve.
         foreach (var sp in GameData.Species.Values.OrderBy(s => s.Dex).Take(22))

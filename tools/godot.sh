@@ -104,11 +104,15 @@ case "$MODE" in
     # reviewed as images. Needs a real window: --headless cannot render a
     # viewport to capture.
     WHICH="${1:-menu}"
+    shift || true
     "$DOTNET_DIR/dotnet" build "$(cygpath -w "$ROOT/game/Ashvale.csproj")" \
       -v quiet --nologo > /tmp/ashvale-build.log 2>&1 || {
         echo "error: C# build failed" >&2; tail -20 /tmp/ashvale-build.log >&2; exit 1; }
+    # Trailing args go straight through, which is how the battle backdrop is
+    # reviewed at an hour other than the one the sample save happens to sit at:
+    #   tools/godot.sh --shot-menu battle --time=21 --weather=rain
     "$GODOT" --path "$GAME" --resolution 1152x648 res://scenes/Shot.tscn \
-      -- "--menu=$WHICH" "--out=menu_$WHICH.png" 2>&1 \
+      -- "--menu=$WHICH" "--out=menu_$WHICH.png" "$@" 2>&1 \
       | grep -v "RID allocations\|PagedAllocator\|Thread object\|wait_to_finish\|at: ~"
     echo "wrote: $(cygpath -u "$APPDATA")/Godot/app_userdata/Ashvale/menu_$WHICH.png"
     exit 0

@@ -11,6 +11,9 @@ public sealed class TileDef
 
     /// <summary>Standing here may roll a wild encounter.</summary>
     [JsonPropertyName("encounter")] public bool Encounter { get; set; }
+
+    /// <summary>Ground that only ever occurs under a roof. See <see cref="MapData.OpenSky"/>.</summary>
+    [JsonPropertyName("indoor")] public bool Indoor { get; set; }
 }
 
 public sealed class SpawnPoint
@@ -258,6 +261,37 @@ public sealed class MapData
     [JsonPropertyName("hud")] public bool? Hud { get; set; }
 
     [JsonIgnore] public int Height => Tiles.Count;
+
+    private bool? _openSky;
+
+    /// <summary>
+    /// Whether the sky reaches this map, which is what the day/night cycle
+    /// and the weather key off.
+    ///
+    /// Derived from the tiles, not listed: a map is roofed when every walkable
+    /// tile on it is indoor ground. The encounter table — the signal the music
+    /// and the old always-on ash use — answers "can a wild Wyldkin be met
+    /// here", and by it Emberreach, Cinderhearth, Voltspire, Tidereach and six
+    /// other open-air settlements are interiors. Right for music, wrong for a
+    /// sky.
+    ///
+    /// A map that authors its own <c>dark</c> tint opts out: the prologue's
+    /// night forest is art direction, not a time of day, and putting it on the
+    /// clock would light it at noon.
+    /// </summary>
+    [JsonIgnore]
+    public bool OpenSky => _openSky ??= !Dark && HasOpenGround();
+
+    private bool HasOpenGround()
+    {
+        foreach (var row in Tiles)
+            foreach (var ch in row)
+            {
+                var def = Core.GameData.TileDefFor(ch);
+                if (!def.Solid && !def.Indoor) return true;
+            }
+        return false;
+    }
 
     [JsonIgnore]
     public int Width
