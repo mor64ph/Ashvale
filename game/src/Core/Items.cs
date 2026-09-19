@@ -117,7 +117,18 @@ public static class ItemUse
     /// Applies a targeted consumable, consuming it from the bag on success.
     /// <paramref name="moveIndex"/> selects the move for single-move PP items.
     /// </summary>
-    public static ItemOutcome UseOn(GameState state, string itemId, Wyldkin target, int moveIndex = -1)
+    /// <summary>
+    /// Whether <see cref="UseOn"/> would do anything, without doing it.
+    ///
+    /// A battle has to ask before it spends the player's turn: refusing at the
+    /// bag costs a keypress, refusing after the turn is committed costs the
+    /// turn. Same rules, same refusal text, one source.
+    /// </summary>
+    public static ItemOutcome Preview(GameState state, string itemId, Wyldkin target, int moveIndex = -1) =>
+        UseOn(state, itemId, target, moveIndex, dryRun: true);
+
+    public static ItemOutcome UseOn(GameState state, string itemId, Wyldkin target, int moveIndex = -1,
+                                    bool dryRun = false)
     {
         var item = GameData.GetItem(itemId);
         var who = target.DisplayName;
@@ -131,6 +142,7 @@ public static class ItemUse
                 if (target.Hp >= target.MaxHp && !cured)
                     return new(false, $"{who} is already at full health.");
 
+                if (dryRun) return new(true, "");
                 var healed = Math.Min((int)item.Power, target.MaxHp - target.Hp);
                 target.Hp += healed;
                 if (cured) { target.Ailment = Ailment.None; target.SleepTurns = 0; }
@@ -145,6 +157,7 @@ public static class ItemUse
                 if (target.Ailment == Ailment.None) return new(false, $"{who} has nothing to shake off.");
                 if (!ItemRules.Covers(item, target.Ailment))
                     return new(false, $"{item.Name} does nothing for that.");
+                if (dryRun) return new(true, "");
                 target.Ailment = Ailment.None;
                 target.SleepTurns = 0;
                 state.TakeItem(itemId);
@@ -154,6 +167,7 @@ public static class ItemUse
             case "revive":
             {
                 if (!target.IsFainted) return new(false, $"{who} has not fainted.");
+                if (dryRun) return new(true, "");
                 target.Hp = Math.Clamp((int)(target.MaxHp * item.Power), 1, target.MaxHp);
                 target.Ailment = Ailment.None;
                 target.SleepTurns = 0;
@@ -175,6 +189,7 @@ public static class ItemUse
                         ? $"{who} has every move at full."
                         : $"{slots[0].Def.Name} is already at full.");
 
+                if (dryRun) return new(true, "");
                 foreach (var slot in slots)
                     slot.Pp = item.Power <= 0
                         ? slot.MaxPp
@@ -191,6 +206,7 @@ public static class ItemUse
                 if (target.IsFainted) return new(false, $"{who} cannot take it.");
                 var before = StageOf(target, item.Stat);
                 if (before >= 4) return new(false, $"{who} cannot go any higher.");
+                if (dryRun) return new(true, "");
                 AddStage(target, item.Stat, item.Stages);
                 state.TakeItem(itemId);
                 return new(true, $"{who}'s {StatLabel(item.Stat)} rose.");

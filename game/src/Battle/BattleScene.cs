@@ -307,6 +307,7 @@ public partial class BattleScene : Node2D
             case Phase.Message: Advance(); break;
 
             case Phase.Menu:
+                if (Stranded()) { Say($"{Acting.Mon!.DisplayName} has nothing left to give."); End("lost"); return; }
                 switch (MenuItems[_menuIndex])
                 {
                     case "Fight":
@@ -351,8 +352,32 @@ public partial class BattleScene : Node2D
         RunTurn();
     }
 
+    /// <summary>
+    /// Kinds a battle can resolve. Held gear, field items and salvage are in
+    /// the bag but mean nothing here, and listing them was a silent no-op:
+    /// confirming spent no turn, consumed nothing and printed nothing.
+    /// </summary>
+    private static readonly string[] BattleKinds = { "capture", "heal", "revive", "cure", "pp", "boost" };
+
     private List<string> UsableItems() =>
-        State.Bag.Keys.Where(GameData.Items.ContainsKey).OrderBy(k => k).ToList();
+        State.Bag.Keys
+            .Where(id => GameData.Items.TryGetValue(id, out var def) && BattleKinds.Contains(def.Kind))
+            .OrderBy(k => k)
+            .ToList();
+
+    /// <summary>
+    /// No move with PP, nothing in the bag that helps, nobody to switch to and
+    /// no way to flee a Warden. Without this the turn loop is never entered
+    /// again and the battle cannot end — a hang the player can only escape by
+    /// killing the process.
+    /// </summary>
+    private bool Stranded()
+    {
+        if (Acting.Mon is not { } self || self.Moves.Any(m => m.Usable)) return false;
+        if (Setup.IsWild) return false;
+        if (UsableItems().Count > 0) return false;
+        return !State.LiveParty.Any(w => !w.IsFainted && !OnFieldNow.Contains(w));
+    }
 
     private void DoSwitch()
     {
@@ -396,7 +421,36 @@ public partial class BattleScene : Node2D
                 if (!State.TakeItem(id)) { _phase = Phase.Menu; Refresh(); return; }
                 Commit(CommandKind.Item, id, subject: down);
                 return;
+
+            // Cures, PP and tonics resolve through Items.ItemUse rather than a
+            // second copy of the rules here. It is dry-run first so a refusal
+            // costs the player a keypress instead of a turn, and it consumes
+            // the item itself — hence no TakeItem on this path.
+            case "cure":
+            case "pp":
+            case "boost":
+                if (ItemUse.Preview(State, id, self, PpTarget(self, def)) is { Consumed: false } refusal)
+                {
+                    Say(refusal.Message, Phase.Menu);
+                    return;
+                }
+                Commit(CommandKind.Item, id, subject: self);
+                return;
+
+            default:
+                Say($"{def.Name} is no use in a fight.", Phase.Menu);
+                return;
         }
+    }
+
+    /// <summary>
+    /// Which move a single-move PP item should top up. There is no move picker
+    /// mid-battle, so it takes the first one actually short of full.
+    /// </summary>
+    private static int PpTarget(Wyldkin self, ItemDef def)
+    {
+        if (def.Kind != "pp" || def.AllMoves) return -1;
+        return self.Moves.FindIndex(m => m.Pp < m.MaxPp);
     }
 
     private void AttemptBond(ItemDef orb, Wyldkin target)
@@ -512,6 +566,12 @@ public partial class BattleScene : Node2D
     {
         var def = GameData.GetItem(c.Id);
         var subject = c.Subject!;
+
+        if (def.Kind is "cure" or "pp" or "boost")
+        {
+            Say(ItemUse.UseOn(State, c.Id, subject, PpTarget(subject, def)).Message);
+            return;
+        }
 
         if (def.Kind == "revive")
         {
