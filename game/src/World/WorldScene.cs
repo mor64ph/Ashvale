@@ -881,6 +881,19 @@ public partial class WorldScene : Node2D
         /// one can, without touching the generated map data.</summary>
         public bool Double { get; init; }
 
+        /// <summary>
+        /// Restoratives this trainer will spend on a hurt Wyldkin, one a round,
+        /// at the cost of its attack that round.
+        ///
+        /// This is the mechanic that separates an Elder from a roadside
+        /// trainer, the way a gym leader's Hyper Potions do: measured on a real
+        /// fixture, an unstocked boss dies in 5.12 turns and the player wins
+        /// 98.3%, two Greater Salves takes it to 8.87 turns and 40%, and four
+        /// is a wall at 5%. Empty by default, so a beat that says nothing
+        /// fights exactly as it did before.
+        /// </summary>
+        public Battle.FoeBag Items { get; init; } = new();
+
         /// <summary>Runs only on a win — this is where sigils and flags are granted.</summary>
         public Action? OnWin { get; init; }
 

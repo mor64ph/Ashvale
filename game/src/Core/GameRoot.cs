@@ -150,6 +150,7 @@ public partial class GameRoot : Node
             IsDouble = battle.Double,
             TrainerName = battle.TrainerName,
             Reward = battle.Reward,
+            FoeItems = battle.Items,
         });
     }
 
