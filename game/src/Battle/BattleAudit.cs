@@ -1351,7 +1351,7 @@ public static class BattleAudit
                 {
                     xpAny++;
                     if (r.earners == 0) failures.Add($"seed {seed} {shape.tag}: a win paid XP to nobody");
-                    if (r.earners > 1) xpSplit++;
+                    if (r.topEarners > 1) xpSplit++;
                 }
                 if (r.negative) failures.Add($"seed {seed} {shape.tag}: HP or sleep counter went out of range");
             }
@@ -1368,7 +1368,8 @@ public static class BattleAudit
             Line($"  {k,-16} n={v.n,6:N0}  mean {v.total / (double)v.n,6:F1} inputs");
         foreach (var (k, v) in outcomes.OrderBy(k => k.Key))
             Line($"  {k,-26} {v,6:N0}");
-        Line($"wins that split XP across two party members: {xpSplit:N0} of {xpAny:N0} wins");
+        Line($"wins that paid the field share to two party members: {xpSplit:N0} of {xpAny:N0} wins " +
+             $"(every win pays the whole party; the bench takes {BattleScene.BenchXpShare:P0} of the field share)");
 
         FocusFire(host, battles);
         RedirectCheck(host);
@@ -1534,7 +1535,12 @@ public static class BattleAudit
         Line($"  exact speed ties across {pairs:N0} same-level species pairs: {ties * 100.0 / pairs:F2}%");
     }
 
-    private readonly record struct Drive(string outcome, int presses, int maxAllies, int maxFoes, int earners, bool negative);
+    /// <summary><c>earners</c> is anyone whose XP moved, which since XP went
+    /// party-wide is the whole party on any win; <c>topEarners</c> is how many
+    /// took the biggest cut, which is the field share and therefore how many
+    /// the player actually had out when the foe fell.</summary>
+    private readonly record struct Drive(string outcome, int presses, int maxAllies, int maxFoes,
+                                         int earners, int topEarners, bool negative);
 
     private static Drive DrivOne(Node host, List<Wyldkin> party, List<Wyldkin> team, bool isDouble, int seed,
                                  bool spreadTargets = true, bool cycleMoves = true)
@@ -1571,8 +1577,10 @@ public static class BattleAudit
                 throw new InvalidOperationException($"did not finish within 6000 inputs (phase {scene.CurrentPhase})");
             foreach (var w in state.LiveParty.Concat(team))
                 if (w.Hp < 0 || w.Hp > w.MaxHp || (w.Ailment != Ailment.Sleep && w.SleepTurns > 0)) negative = true;
-            var earners = state.LiveParty.Count(w => w.XpSnapshot > before.GetValueOrDefault(w));
-            return new Drive(scene.Outcome, pressed, maxA, maxF, earners, negative);
+            var gains = state.LiveParty.Select(w => w.XpSnapshot - before.GetValueOrDefault(w)).ToList();
+            var best = gains.DefaultIfEmpty(0).Max();
+            return new Drive(scene.Outcome, pressed, maxA, maxF,
+                             gains.Count(g => g > 0), gains.Count(g => g > 0 && g == best), negative);
         }
         finally
         {
