@@ -387,16 +387,27 @@ public sealed class StoryBeats
         }, onDone: () => TovakBattle(rematch: false));
     }
 
+    /// <summary>
+    /// Tovak's pair. Exposed so the audit measures the fight the game actually
+    /// starts rather than its own copy of it — the reason the first Elder's
+    /// difficulty was read off one-on-one duels for so long is that nothing
+    /// ever played his real team.
+    /// </summary>
+    public static List<Wyldkin> TovakTeam(int ace, bool rematch)
+    {
+        return new List<Wyldkin>
+        {
+            Wyldkin.Create("gravelkin", rematch ? ace - 2 : 11),
+            Wyldkin.Create("monolith", ace),
+        };
+    }
+
     private void TovakBattle(bool rematch)
     {
         var ace = rematch ? Math.Max(15, PartyAverageLevel() + 1) : 13;
         _world.StartStoryBattle(new WorldScene.StoryBattle
         {
-            Foes = new List<Wyldkin>
-            {
-                Wyldkin.Create("gravelkin", rematch ? ace - 2 : 11),
-                Wyldkin.Create("monolith", ace),
-            },
+            Foes = TovakTeam(ace, rematch),
             TrainerName = "Elder Tovak",
             Reward = rematch ? 90 : 360,
             OnWin = () =>

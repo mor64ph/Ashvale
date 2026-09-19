@@ -337,6 +337,38 @@ const MAP_FIXUPS = [
       return 'moved the forge entrance warp from the wall at (2,3) onto the door at (3,3)';
     },
   },
+  {
+    map: 'route1',
+    why:
+      'The first Elder cannot be answered from the road he is on. Tovak ' +
+      'anchors on monolith L13, and of the eighteen species catchable before ' +
+      'him exactly two out-trade it — bogbloom (Verdant) and puddlepup ' +
+      '(Tide), the only types super-effective against Stone. Both are ' +
+      'Lake-Forest-only, and Lake-Forest is a dead end off Emberreach that no ' +
+      'story beat sends the player to. Route 1 and the Circle of Stone are the ' +
+      'critical path and carry no Tide and no Verdant between them, so a ' +
+      'player who walks the road arrives with nothing that works: measured ' +
+      'through the real battle scene, three caught on the road wins 3% where ' +
+      'three caught after the detour wins 19.5%. ' +
+      'Bogbloom rather than puddlepup, which was tried first and is the better ' +
+      'thematic fit for a road: puddlepup does not learn Tidal Crash until ' +
+      'L14, so at the level this fight happens it is carrying a 45-power jet ' +
+      'and wins 0.5%, while bogbloom picks up Thornburst at exactly L12 and ' +
+      'wins 57.5%. The right type is not the same thing as a usable answer. ' +
+      'Weight 3 matches the commonest entries in the table, so it is findable ' +
+      'rather than a lottery.',
+    apply(map) {
+      const table = map.encounters && map.encounters.table;
+      if (!table) throw new Error('route1 has no encounter table — fixup is stale');
+      const offered = table.map((e) => e.s);
+      const counters = ['puddlepup', 'brinelet', 'bogbloom', 'verdethorn'];
+      if (offered.some((s) => counters.includes(s))) {
+        throw new Error(`route1 already carries a Stone answer (${offered.join(', ')}) — fixup is stale`);
+      }
+      table.push({ s: 'bogbloom', min: 5, max: 8, w: 3 });
+      return 'put bogbloom on Route 1, so the road to Tovak carries an answer to Stone';
+    },
+  },
 ];
 
 /* Salvage caches — the world half of the item tables.

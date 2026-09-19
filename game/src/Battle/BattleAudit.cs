@@ -69,7 +69,7 @@ public static class BattleAudit
         ParityWinRates(60 * scale);
         TypeChart();
         AttackTypeReach();
-        ElariWall(4000 * scale);
+        ElariWall(host, 4000 * scale);
         AiQuality(4000 * scale);
         Doubles(host, 300 * scale);
         BagProbes(host);
@@ -927,7 +927,7 @@ public static class BattleAudit
     // 9. The Elari wall.
     // =====================================================================
 
-    private static void ElariWall(int seeds)
+    private static void ElariWall(Node host, int seeds)
     {
         Head($"6. the Elari difficulty wall ({seeds:N0} seeds per matchup)");
 
@@ -960,6 +960,91 @@ public static class BattleAudit
         Line("and vs Tovak's lead, gravelkin L11, at L13:");
         foreach (var id in pool)
             Line($"  {id,-16} {Duel(id, 13, "gravelkin", 11, seeds / 8)}");
+
+        TovakAsPlayed(host, seeds / 20);
+    }
+
+    /// <summary>
+    /// The first Elder as the player actually meets him: both his Wyldkin, in
+    /// order, through the real scene, against parties someone could plausibly
+    /// arrive with.
+    ///
+    /// Everything above this is a one-on-one duel, which is the wrong unit. The
+    /// player is handed exactly one Wyldkin by the story — elari, at L5 — and
+    /// five bond orbs, so what matters is not whether elari out-trades monolith
+    /// (it does not, at 1%) but whether a party that has been catching things on
+    /// the way in can take the fight. A solo row and a caught-a-team row answer
+    /// two different questions and only the second one is the game.
+    /// </summary>
+    private static void TovakAsPlayed(Node host, int battles)
+    {
+        Line();
+        Line($"the fight as played — gravelkin L11 then monolith L13, through BattleScene, {battles} runs each:");
+
+        // Two pools, because they are two different players. Emberreach forks:
+        // route1 south to the Circle and Tovak, lakeforest east to a dead end
+        // that warps nowhere else and that no story beat sends anyone to. A
+        // pool that mixes them measures a completionist and calls it the
+        // critical path, which is how a fight with no answer on its own road
+        // read as merely hard for so long.
+        List<string> Catchable(params string[] maps) => maps
+            .SelectMany(m => GameData.GetMap(m).Encounters?.Table.Select(e => e.SpeciesId)
+                             ?? Enumerable.Empty<string>())
+            .Distinct().OrderBy(s => s).ToList();
+
+        var road = Catchable("route1", "circle_stone");
+        var detour = Catchable("route1", "circle_stone", "lakeforest");
+
+        void Party(string label, Func<Random, List<Wyldkin>> build)
+        {
+            var rng = new Random(90210);
+            int won = 0, n = 0;
+            for (var i = 0; i < battles; i++)
+            {
+                if (DrivOne(host, build(rng), World.StoryBeats.TovakTeam(13, rematch: false),
+                            isDouble: false, rng.Next()).outcome == "won") won++;
+                n++;
+            }
+            Line($"  {label,-52} win {won * 100.0 / Math.Max(1, n),5:F1}%");
+        }
+
+        Wyldkin Roll(Random rng, List<string> from, int level) =>
+            Wyldkin.Create(from[rng.Next(from.Count)], level);
+
+        List<Wyldkin> Team(Random rng, List<string> from, int elariLevel, int level, int caught)
+        {
+            var party = new List<Wyldkin> { Wyldkin.Create("elari", elariLevel) };
+            for (var k = 0; k < caught; k++) party.Add(Roll(rng, from, level));
+            return party;
+        }
+
+        Party("elari L13 alone (the story's only gift)", _ => new() { Wyldkin.Create("elari", 13) });
+        Party("+ one caught on the road", rng => Team(rng, road, 13, 12, 1));
+        Party("+ three caught on the road", rng => Team(rng, road, 13, 12, 3));
+        Party("+ three caught, having detoured to Lake-Forest", rng => Team(rng, detour, 13, 12, 3));
+        // Both answers by name, because the type being right is not the same
+        // as the answer being usable: bogbloom has Thornburst at L12 and
+        // puddlepup's Tidal Crash does not arrive until L14.
+        Party("+ bogbloom L12 (Verdant answer, has Thornburst)", _ => new()
+        {
+            Wyldkin.Create("elari", 13), Wyldkin.Create("bogbloom", 12),
+        });
+        Party("+ puddlepup L12 (Tide answer, no Tidal Crash yet)", _ => new()
+        {
+            Wyldkin.Create("elari", 13), Wyldkin.Create("puddlepup", 12),
+        });
+        Party("+ three caught on the road, three levels over", rng => Team(rng, road, 16, 15, 3));
+
+        // The driver mashes confirm and cycles moves at random; it never leads
+        // with the right creature or switches on purpose. So read these against
+        // each other, not as absolutes — the gap between the road row and the
+        // detour row is the finding, and the by-name rows are the ceiling a
+        // player who works the matchup out is playing for.
+        Line("  (driver picks moves at random and never switches; compare the rows, not the absolutes)");
+        Line($"  road pool: {string.Join(", ", road)}");
+        Line($"  Stone answers on the road (Tide/Verdant): " +
+             string.Join(", ", road.Where(id => GameData.GetSpecies(id).Types
+                                                .Any(t => t is "Tide" or "Verdant")).DefaultIfEmpty("none")));
     }
 
     private static string Duel(string a, int la, string b, int lb, int seeds)
