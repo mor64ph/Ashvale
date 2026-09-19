@@ -100,6 +100,12 @@ public static class DoubleBattleCheck
         failures.AddRange(ReviveKeepsStateSane(host));
         failures.AddRange(TwoASideIsFair(host, out var symmetric));
 
+        // The trainer's own bag rides in here rather than in a check of its
+        // own because Boot.RunChecks is the only caller and this is already the
+        // entry point that owns a host node and plays real BattleScenes. Same
+        // requirement either way: the feature has to be observed being used.
+        failures.AddRange(FoeBagCheck.Run(host, out var foeBag));
+
         if (failures.Count > 0)
         {
             GD.PushError($"Double battle check: {failures.Count} failure(s):");
@@ -113,6 +119,7 @@ public static class DoubleBattleCheck
                  $"{shared} paid the field share to two, bench earns " +
                  $"{BattleScene.BenchXpShare:P0} of it, outcomes {string.Join(", ", spread)}");
         GD.Print($"Two a side is even: player wins {symmetric:F1}% of a fully symmetric 2v2");
+        GD.Print(foeBag);
         return true;
     }
 

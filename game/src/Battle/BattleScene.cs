@@ -509,6 +509,8 @@ public partial class BattleScene : Node2D
 
     private void RunTurn()
     {
+        TurnsTaken++;
+
         // Switches and items land before any move, in the order they were
         // given. The legacy build had no ordering question here because only
         // one thing on each side ever acted.
@@ -523,9 +525,17 @@ public partial class BattleScene : Node2D
         var mons = targets.Select(s => s.Mon!).ToList();
         var committed = new int[mons.Count];
 
+        // One item across the trainer's side per turn, not one per creature:
+        // the bag belongs to the trainer, and two aces topping each other up
+        // every round is a stall rather than a fight.
+        var spentThisTurn = false;
+
         foreach (var slot in _foes)
         {
             if (slot.Mon is null || mons.Count == 0) continue;
+
+            if (!spentThisTurn && TrainerReachesForBag(slot)) { spentThisTurn = true; continue; }
+
             var (moveId, pick) = Combat.ChooseFoeAction(slot.Mon, mons, _rng, committed);
             if (moveId is null) continue;
             queue.Add(new Command { Kind = CommandKind.Move, User = slot, Target = targets[pick], Id = moveId });
@@ -537,6 +547,41 @@ public partial class BattleScene : Node2D
 
         foreach (var slot in Field()) Residual(slot);
         Resolve();
+    }
+
+    /// <summary>
+    /// How many turns this battle has run. Not shown to the player — it is the
+    /// instrument <see cref="FoeBagCheck"/> measures a stocked fight against an
+    /// unstocked one with, and counting presses instead would measure the
+    /// message queue rather than the fight.
+    /// </summary>
+    public int TurnsTaken { get; private set; }
+
+    /// <summary>
+    /// The foe's other possible action: spend one of the trainer's own
+    /// restoratives on this slot. True when it did, in which case the slot adds
+    /// no attack to the queue — the item IS its turn, exactly as it is when the
+    /// player opens their bag.
+    ///
+    /// The heal lands here rather than in the move queue because the player's
+    /// items land here too (the non-move pass above), so both sides' items
+    /// resolve before either side's attacks and neither gets to heal off a hit
+    /// it has already taken this turn.
+    ///
+    /// Wild encounters are refused outright: there is no trainer to own a bag.
+    /// </summary>
+    private bool TrainerReachesForBag(Slot slot)
+    {
+        if (Setup.IsWild) return false;
+        if (Setup.FoeItems.Use(slot.Mon) is not { } spent) return false;
+
+        // No Fx call: BattleFx.Step moves the meter toward the live HP in
+        // either direction, so the bar fills on its own. Binding here would
+        // snap it instead, which is the one thing a heal should not do.
+        Core.AudioEngine.Play("heal");
+        Say($"{Setup.TrainerName ?? "The Warden"} used a {spent.Name}!");
+        Say(spent.Message);
+        return true;
     }
 
     /// <summary>

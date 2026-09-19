@@ -25,4 +25,21 @@ public sealed class BattleSetup
     /// means one against two, and a one-creature opponent means two against one.
     /// </summary>
     public bool IsDouble { get; init; }
+
+    /// <summary>
+    /// The trainer's own restoratives, spent by the AI mid-battle. See
+    /// <see cref="FoeBag"/> for the rule and why it costs the foe its turn.
+    ///
+    /// Empty by default, which is deliberate: every existing caller — the
+    /// story beats, the NPC trainers, the harnesses — keeps compiling and
+    /// keeps playing identically, because an unstocked bag is consulted and
+    /// answers "attack" before it looks at anything or draws anything. A boss
+    /// opts in with an object initialiser:
+    ///
+    ///   FoeItems = new FoeBag { ["grandsalve"] = 2 }
+    ///
+    /// Ignored entirely when <see cref="IsWild"/>: a wild Wyldkin has no
+    /// trainer and therefore no bag.
+    /// </summary>
+    public FoeBag FoeItems { get; init; } = new();
 }

@@ -1654,6 +1654,87 @@ public static class BattleAudit
         // --- no usable PP, trainer battle, nothing in the bag -------------
         Line();
         Line(NoPpProbe(host));
+
+        // --- what a trainer's own bag is worth in turns --------------------
+        Line();
+        TrainerBagProbe(host);
+    }
+
+    /// <summary>
+    /// What stocking a trainer with restoratives actually buys, in turns.
+    ///
+    /// Section 3's level-parity band is the wild-encounter number and must not
+    /// move; this is the other end — a boss fight — and it is the only figure
+    /// in the audit that is supposed to move when <see cref="FoeBag"/> is
+    /// stocked. Driven through a real <see cref="BattleScene"/>, at level
+    /// parity and in a mirror match, so the stock is the only difference
+    /// between the rows.
+    /// </summary>
+    private static void TrainerBagProbe(Node host)
+    {
+        const string fixture = "monolith";
+        const int seeds = 60;
+
+        Line($"a trainer's own bag, {fixture} L34 vs {fixture} L30 (FoeBagCheck's fixture), " +
+             $"{seeds} seeds each. Section 3's numbers are wild encounters and must not move; " +
+             "these are the boss end, and are the only figures here meant to:");
+
+        if (FoeBagCheck.BestMoveTeam(fixture, 30) is null)
+        {
+            Line($"  no fixture available ({fixture})");
+            return;
+        }
+
+        foreach (var (restorative, stock) in new[]
+                 {
+                     ("greatersalve", 0), ("greatersalve", 1), ("greatersalve", 2),
+                     ("greatersalve", 4), ("grandsalve", 2), ("fullsalve", 2),
+                 })
+        {
+            if (!GameData.Items.ContainsKey(restorative)) { Line($"  no item '{restorative}'"); continue; }
+
+            long turns = 0;
+            var spent = 0;
+            var emptied = 0;
+            var wins = 0;
+
+            for (var seed = 0; seed < seeds; seed++)
+            {
+                var state = new GameState();
+                foreach (var w in FoeBagCheck.BestMoveTeam(fixture, 34)!) state.AddWyldkin(w);
+                var bag = new FoeBag();
+                if (stock > 0) bag[restorative] = stock;
+
+                var scene = new BattleScene
+                {
+                    State = state,
+                    Rng = new SystemRandom(seed),
+                    Setup = new BattleSetup
+                    {
+                        Foes = FoeBagCheck.BestMoveTeam(fixture, 30)!,
+                        IsWild = false, TrainerName = "Auditor", FoeItems = bag,
+                    },
+                };
+                host.AddChild(scene);
+                try
+                {
+                    var pressed = 0;
+                    while (scene.CurrentPhase != BattleScene.Phase.Over && pressed++ < 4000)
+                        scene.OnConfirm();
+                    turns += scene.TurnsTaken;
+                    if (scene.Outcome == "won") wins++;
+                }
+                finally { host.RemoveChild(scene); scene.QueueFree(); }
+
+                spent += bag.Spent;
+                if (stock > 0 && bag.IsEmpty) emptied++;
+            }
+
+            Line($"  {stock} x {GameData.GetItem(restorative).Name,-12} " +
+                 $"mean {turns / (double)seeds,5:F2} turns   " +
+                 $"items spent {spent,3}/{stock * seeds,3}   ran dry in {emptied,2}/{seeds}   " +
+                 $"player wins {wins * 100.0 / seeds,5:F1}%");
+        }
     }
 
     /// <summary>
