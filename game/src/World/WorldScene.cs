@@ -932,10 +932,13 @@ public partial class WorldScene : Node2D
     /// <summary>One confirm press on the overworld: talk, read, or cast.</summary>
     internal void Act() => Interact();
 
-    /// <summary>A screen is up — a shop, the bag, the map — and is holding
-    /// input. Talking to a shopkeeper opens one, so a harness that only knows
-    /// how to turn dialogue pages will sit in front of it forever.</summary>
-    internal bool MenuOpen => _menu is not null;
+    /// <summary>The screen that is up — a shop, the bag, the map — and is
+    /// holding input, or null. Talking to a shopkeeper opens one, so a harness
+    /// that only knows how to turn dialogue pages will sit in front of it
+    /// forever; it also has to know WHICH screen it is, because a shop is
+    /// worth standing at and spending Cinders in rather than backing out
+    /// of.</summary>
+    internal UI.MenuScreen? OpenScreen => _menu;
 
     /// <summary>Backs out of whatever screen is up, as cancel would.</summary>
     internal void CloseMenu() => _menu?.Dismiss();

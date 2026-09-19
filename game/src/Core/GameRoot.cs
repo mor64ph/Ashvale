@@ -69,6 +69,15 @@ public partial class GameRoot : Node
     // with itself while the shipped flow was broken.
 
     internal void BeginNewGame() => OnNewGame();
+
+    /// <summary>
+    /// Enters the world on a supplied save rather than a new one, so the
+    /// harness can start from a checkpoint instead of re-playing the prologue
+    /// every run. The same door a loaded save comes through — everything after
+    /// this point is the shipped flow, and nothing here knows the difference.
+    /// </summary>
+    internal void BeginFrom(GameState state) => EnterWorld(state);
+
     internal WorldScene? DrivenWorld => _world;
     internal BattleScene? DrivenBattle => _battle;
     internal GameState DrivenState => _state;
