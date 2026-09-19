@@ -772,25 +772,98 @@ public partial class BattleScene : Node2D
     }
 
     /// <summary>
-    /// XP for a defeated foe, split between everyone the player had on the
-    /// field — including one that fainted on the same turn, which is how a
-    /// single battle has always paid out.
+    /// What a party member that was not on the field earns, as a fraction of
+    /// what one that was earns.
+    ///
+    /// A single battle has exactly one creature on the field, so paying only
+    /// the field meant five of six party members never levelled at all. A
+    /// 20,000-action playthrough finished Elari — the starter the whole plot is
+    /// about — at L5 after 124 battles, because once anything else was caught
+    /// it stopped being sent out, and lost to the first Elder three times.
+    ///
+    /// Three quarters, because that is where the measurement puts it, not
+    /// because it is the tidy number. Playthroughs (tools/godot.sh --play, 20k
+    /// actions each, unseeded so every run differs), by share:
+    ///
+    ///   share   runs  sigil1  sigil2  mean flags  mean maps  Elari  spread
+    ///   none       8    5/8     0/8         30.6        9.4    5.4    14.6
+    ///   0.50      16    6/16    0/16        28.2        8.8   16.8     1.9
+    ///   0.75       8    7/8     4/8         64.8       18.3   23.3     0.5
+    ///   1.00       9    8/9     5/9         56.2       15.9   23.6     0.3
+    ///
+    /// Every share fixes the thing this exists for — the party stops being one
+    /// creature and five ornaments, and the level spread collapses from ~15 to
+    /// ~1. But a half does not move the run: 28.2 flags against the old 30.6,
+    /// inside the noise. The flag counts are bimodal, because Tovak's sigil
+    /// opens the south gate and everything past it compounds; a run either gets
+    /// through or circles the Circle of Stone. At 0.5 none of 16 runs got
+    /// through (best 45 flags); at 0.75 five of eight did (73-114 flags), and
+    /// four of eight went on to beat the second Elder, which no run at any
+    /// lower share has ever done.
+    ///
+    /// Above 0.75 nothing further is bought — 1.0 measures the same inside the
+    /// noise — and 1.0 would mean a creature earns exactly as much sitting in
+    /// the party as fighting, which is one fewer reason to ever send anything
+    /// out. So the bench keeps a visible discount and the threshold is cleared.
+    /// </summary>
+    public const double BenchXpShare = 0.75;
+
+    /// <summary>
+    /// XP for a defeated foe. Everyone the player had on the field splits the
+    /// reward — including one that fainted on the same turn, which is how a
+    /// single battle has always paid out — and everyone else still in the party
+    /// earns <see cref="BenchXpShare"/> of that same share.
     /// </summary>
     private void AwardXp(Wyldkin defeated)
     {
-        var recipients = _allies.Where(s => s.Mon is not null).Select(s => s.Mon!).ToList();
-        if (recipients.Count == 0) return;
+        var field = _allies.Where(s => s.Mon is not null).Select(s => s.Mon!).ToList();
+        if (field.Count == 0) return;
 
-        var share = Math.Max(1, defeated.XpReward / recipients.Count);
-        foreach (var w in recipients)
+        var share = Math.Max(1, defeated.XpReward / field.Count);
+        var bench = State.LiveParty.Where(w => !field.Contains(w)).ToList();
+        var fanfare = false;
+
+        foreach (var w in field)
         {
             var xp = Math.Max(1, (int)(share * Held.XpMultiplier(w)));
-            var levels = w.GainXp(xp);
-            foreach (var level in levels) Say($"{w.DisplayName} grew to level {level}!");
+            if (Grow(w, xp) is { } reached) { Say($"{w.DisplayName} grew to level {reached}!"); fanfare = true; }
             Say($"{w.DisplayName} gained {xp} XP.");
-            if (levels.Count > 0) Core.AudioEngine.Play("levelup");
             EvolveIfDue(w);
         }
+
+        // The bench is summarised rather than itemised. One "gained N XP" line
+        // each turns every foe that falls into six presses of confirm, and the
+        // log shows exactly one message at a time.
+        if (bench.Count > 0)
+        {
+            var benchShare = Math.Max(1, (int)(share * BenchXpShare));
+            var total = 0;
+            var grown = new List<string>();
+            foreach (var w in bench)
+            {
+                var xp = Math.Max(1, (int)(benchShare * Held.XpMultiplier(w)));
+                total += xp;
+                if (Grow(w, xp) is { } reached) { grown.Add($"{w.DisplayName} L{reached}"); fanfare = true; }
+                EvolveIfDue(w);
+            }
+            Say($"The rest of the party gained {total} XP between them.");
+            if (grown.Count > 0) Say("Also grew: " + string.Join(", ", grown) + ".");
+        }
+
+        if (fanfare) Core.AudioEngine.Play("levelup");
+    }
+
+    /// <summary>
+    /// Grants XP and reports the level reached, or null when none was gained.
+    ///
+    /// One line per creature, not one per level: a bench member that has sat
+    /// out twenty battles can clear four thresholds on a single payout, and six
+    /// creatures doing that at once is a log nobody can read.
+    /// </summary>
+    private static int? Grow(Wyldkin w, int xp)
+    {
+        var levels = w.GainXp(xp);
+        return levels.Count > 0 ? levels[^1] : null;
     }
 
     /// <summary>

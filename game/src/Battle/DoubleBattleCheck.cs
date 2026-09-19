@@ -25,7 +25,14 @@ public static class DoubleBattleCheck
     /// <summary>Well above any battle these parties can produce.</summary>
     private const int PressCap = 4000;
 
-    private readonly record struct Report(string Outcome, int Presses, int MaxAllies, int MaxFoes, int Earners);
+    /// <summary><paramref name="Earners"/> counts party members whose XP moved
+    /// at all; <paramref name="TopEarners"/> counts only those that earned the
+    /// most, which is the field share. Since XP went party-wide the first
+    /// number is the whole party on any win, so it no longer says anything
+    /// about how many creatures a double actually fielded — the second does.
+    /// </summary>
+    private readonly record struct Report(string Outcome, int Presses, int MaxAllies, int MaxFoes,
+                                          int Earners, int TopEarners, int Unpaid);
 
     public static bool RunAndReport(Node host, int battles = 120)
     {
@@ -70,17 +77,25 @@ public static class DoubleBattleCheck
 
             if (r.Outcome == "won" && r.Earners < 1)
                 failures.Add($"seed {i}: {kind} win paid XP to nobody");
-            if (isDouble && r.Earners > 1) shared++;
+
+            // XP is party-wide: a win that leaves anyone on nothing is the bug
+            // this replaced, where a single battle paid its one active creature
+            // and the other five never levelled.
+            if (r.Outcome == "won" && r.Unpaid > 0)
+                failures.Add($"seed {i}: {kind} win left {r.Unpaid} party member(s) with no XP at all");
+
+            if (isDouble && r.TopEarners > 1) shared++;
 
             if (isDouble) doublesSeen++;
         }
 
         if (doublesSeen == 0) failures.Add("no double battles were played");
 
-        // A single double battle can legitimately pay one creature — the other
-        // may have fallen before the first foe did. Across the sweep, though,
-        // some fight must have split, or XP is not being shared at all.
-        if (shared == 0) failures.Add("no double battle ever split XP between two of the party");
+        // A single double battle can legitimately pay the field share to one
+        // creature — the other may have fallen before the first foe did. Across
+        // the sweep, though, some fight must have paid two of them the top
+        // share, or the second slot is not earning as a participant at all.
+        if (shared == 0) failures.Add("no double battle ever paid two of the party the field share");
 
         failures.AddRange(ReviveKeepsStateSane(host));
         failures.AddRange(TwoASideIsFair(host, out var symmetric));
@@ -95,7 +110,8 @@ public static class DoubleBattleCheck
         var spread = outcomes.Select(kv => $"{kv.Key} {kv.Value}").OrderBy(s => s);
         GD.Print($"Double battles: {battles} played through BattleScene, " +
                  $"{Avg(presses, played, true):F0} inputs per 2v2 vs {Avg(presses, played, false):F0} per 1v1, " +
-                 $"{shared} split XP two ways, outcomes {string.Join(", ", spread)}");
+                 $"{shared} paid the field share to two, bench earns " +
+                 $"{BattleScene.BenchXpShare:P0} of it, outcomes {string.Join(", ", spread)}");
         GD.Print($"Two a side is even: player wins {symmetric:F1}% of a fully symmetric 2v2");
         return true;
     }
@@ -219,8 +235,12 @@ public static class DoubleBattleCheck
             foreach (var w in state.LiveParty) Assert(w, seed);
             foreach (var w in team) Assert(w, seed);
 
-            var earners = state.LiveParty.Count(w => w.XpSnapshot > xpBefore.GetValueOrDefault(w));
-            return new Report(scene.Outcome, pressed, maxAllies, maxFoes, earners);
+            var gains = state.LiveParty
+                .Select(w => w.XpSnapshot - xpBefore.GetValueOrDefault(w)).ToList();
+            var best = gains.DefaultIfEmpty(0).Max();
+            return new Report(scene.Outcome, pressed, maxAllies, maxFoes,
+                              gains.Count(g => g > 0), gains.Count(g => g > 0 && g == best),
+                              gains.Count(g => g <= 0));
         }
         finally
         {
