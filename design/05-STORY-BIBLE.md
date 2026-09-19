@@ -221,7 +221,14 @@ before. We'll do it again."`
 
 Two secrets are already planted and must not be disturbed **[ART]**:
 - **Elari casts the wrong shadow** — six wings, not four, half a beat out of
-  phase. Present from the first frame, never remarked on.
+  phase. **[NOT IMPLEMENTED — this document was wrong.]** It is described here,
+  in `design/00` and `03`, and in Elari's sprite `notes`, which says it is "a
+  separate shadow sprite in-engine, not in this albedo". There is no such
+  sprite. Every actor in the game gets the same `TileArt.Shadow` — a squashed
+  black ellipse with no species hook, no wing count and no phase — and nothing
+  in `game/src` mentions Elari's shadow at all. Found while briefing an artist
+  on it as though it shipped. The *other* secret below is genuinely in the
+  build, which is exactly what made this one easy to believe.
 - **Elari's hum and Corium's tone are the same note.** The `echoling` dex entry
   says an echoling "hums the exact note Elari hums", which makes the note
   reproducible, and Vesna's team now uses that.

@@ -76,21 +76,31 @@ def main() -> int:
     ap.add_argument("--sheet", action="store_true", help="also write a per-family contact sheet")
     args = ap.parse_args()
 
-    load()
-    if not DRAFTS:
+    # Read the registry through the canonical module, not through this one.
+    #
+    # `python -m tools.sprite.draft` executes this file as `__main__`, while a
+    # family module's `from ..draft import draft` imports it a second time
+    # under its real name. That is two module objects with two DRAFTS dicts:
+    # the decorators fill one, main() read the other, and the tool reported
+    # "no drafts registered" with every draft present and correct. build.py is
+    # immune only because its REGISTRY lives in creature.py.
+    from . import draft as canonical
+
+    canonical.load()
+    if not canonical.DRAFTS:
         print("no drafts registered — add modules under tools/sprite/drafts/", file=sys.stderr)
         return 1
 
-    families = [args.family] if args.family else sorted(DRAFTS)
+    families = [args.family] if args.family else sorted(canonical.DRAFTS)
     for fam in families:
-        if fam not in DRAFTS:
-            print(f"unknown family '{fam}'; have {', '.join(sorted(DRAFTS))}", file=sys.stderr)
+        if fam not in canonical.DRAFTS:
+            print(f"unknown family '{fam}'; have {', '.join(sorted(canonical.DRAFTS))}", file=sys.stderr)
             return 1
 
         out = REVIEW / fam
         out.mkdir(parents=True, exist_ok=True)
         images, labels = [], []
-        for i, (name, fn, why) in enumerate(DRAFTS[fam], start=1):
+        for i, (name, fn, why) in enumerate(canonical.DRAFTS[fam], start=1):
             art: CreatureArt = fn()
             rgba, _ = art.render()
             img = scale(rgba)
