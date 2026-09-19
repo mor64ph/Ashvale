@@ -647,27 +647,44 @@ public partial class WorldScene : Node2D
     private string? GiveFromNpc(NpcData npc)
     {
         if (npc.Give is not { } give) return null;
-        try
+
+        if (give.ValueKind == System.Text.Json.JsonValueKind.String)
         {
-            if (give.ValueKind == System.Text.Json.JsonValueKind.String)
+            var id = give.GetString()!;
+            if (GameData.Items.ContainsKey(id))
             {
-                var id = give.GetString()!;
                 State.GiveItem(id);
                 return $"(Received {GameData.GetItem(id).Name}.)";
             }
-            if (give.ValueKind == System.Text.Json.JsonValueKind.Object)
+        }
+        else if (give.ValueKind == System.Text.Json.JsonValueKind.Object)
+        {
+            // Four salvage caches pay coin rather than an item — r1_stash,
+            // qp_cache, rh_dock, vw_cache, 410 cinders between them. Only the
+            // {item, count} shape was ever read, so GetProperty("item") threw,
+            // a catch-all swallowed it into a warning, and the caller had
+            // already burned the cache's `once` flag: the player opened four
+            // empty boxes that then read as spent, in an economy that is tight
+            // on purpose.
+            if (give.TryGetProperty("cinders", out var coin) && coin.TryGetInt32(out var amount))
             {
-                var id = give.GetProperty("item").GetString()!;
-                var count = give.TryGetProperty("count", out var c) ? c.GetInt32() : 1;
+                State.Cinders += amount;
+                return $"(Found {amount} cinders.)";
+            }
+
+            if (give.TryGetProperty("item", out var named) && named.GetString() is { } id
+                && GameData.Items.ContainsKey(id))
+            {
+                var count = give.TryGetProperty("count", out var c) && c.TryGetInt32(out var n) ? n : 1;
                 State.GiveItem(id, count);
                 var name = GameData.GetItem(id).Name;
                 return count > 1 ? $"(Received {name} x{count}.)" : $"(Received {name}.)";
             }
         }
-        catch (Exception ex)
-        {
-            GD.PushWarning($"npc '{npc.Id}' has an unreadable give payload: {ex.Message}");
-        }
+
+        // Loud, and no longer a catch-all: swallowing the exception is what let
+        // four dead caches sit in the game unnoticed.
+        GD.PushWarning($"npc '{npc.Id}' has a give payload nothing can deliver: {give}");
         return null;
     }
 

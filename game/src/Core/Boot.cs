@@ -426,12 +426,36 @@ public partial class Boot : Node2D
             foreach (var npc in map.Npcs)
             {
                 if (npc.Give is not { } give) continue;
+
+                // Every payload has to be one the world can actually hand over.
+                // This loop used to collect the shapes it recognised and ignore
+                // the rest, so four caches paying {cinders:N} were invisible to
+                // it — they threw at the point of delivery, were swallowed into
+                // a warning, and still burned their once-flag. A check that only
+                // looks at the cases that work cannot see the ones that do not.
                 if (give.ValueKind == System.Text.Json.JsonValueKind.String)
-                    sources.Add(give.GetString()!);
+                {
+                    var id = give.GetString()!;
+                    if (GameData.Items.ContainsKey(id)) sources.Add(id);
+                    else problems.Add($"npc '{npc.Id}' gives unknown item '{id}'");
+                }
+                else if (give.ValueKind == System.Text.Json.JsonValueKind.Object
+                         && give.TryGetProperty("cinders", out var coin))
+                {
+                    if (!coin.TryGetInt32(out var amount) || amount <= 0)
+                        problems.Add($"npc '{npc.Id}' gives a cinder payload that is not a positive number");
+                }
                 else if (give.ValueKind == System.Text.Json.JsonValueKind.Object
                          && give.TryGetProperty("item", out var itemId)
                          && itemId.GetString() is { } id)
-                    sources.Add(id);
+                {
+                    if (GameData.Items.ContainsKey(id)) sources.Add(id);
+                    else problems.Add($"npc '{npc.Id}' gives unknown item '{id}'");
+                }
+                else
+                {
+                    problems.Add($"npc '{npc.Id}' has a give payload nothing can deliver: {give}");
+                }
             }
 
         foreach (var id in GameData.Items.Keys)
