@@ -833,15 +833,27 @@ public static class BattleAudit
         }
 
         Line();
-        Line("dead-type test — a type is dead when it is never super-effective AND nothing is weak to it:");
+        // A type that is never super-effective is not automatically broken —
+        // that is the plain slot every roster has, and Ash is it. What makes
+        // one unplayable is being denied the compensation: no damage worth
+        // having, or only one attack category so the split cannot price it.
+        // Reporting the two separately is the difference between "by design"
+        // and "nobody can use this", which one DEAD label ran together.
+        Line("never-super-effective types — fine if they are paid for it, broken if not:");
+        var ceiling = GameData.Moves.Values.Where(m => m.Power > 0).Max(m => m.Power);
         foreach (var t in types)
         {
-            var se = types.Count(d => GameData.Types.Effectiveness(t, d) > 1.0);
-            var weakTo = types.Count(a => GameData.Types.Effectiveness(a, t) > 1.0);
-            var resists = types.Count(a => GameData.Types.Effectiveness(a, t) < 1.0);
-            if (se == 0 && weakTo == 0)
-                Line($"  {t}: DEAD — 0 super-effective matchups, 0 types weak to it, resisted by " +
-                     $"{types.Count(d => GameData.Types.Effectiveness(t, d) < 1.0)}, resists {resists}");
+            if (types.Any(d => GameData.Types.Effectiveness(t, d) > 1.0)) continue;
+
+            var damaging = GameData.Moves.Values.Where(m => m.Type == t && m.Power > 0).ToList();
+            var best = damaging.Count > 0 ? damaging.Max(m => m.Power) : 0;
+            var cats = damaging.Select(m => m.Category).Distinct().Count();
+            var carriers = Roster().Count(id => GameData.GetSpecies(id).Types.Contains(t));
+            var verdict = best >= ceiling * 0.75 && cats > 1 ? "paid for" : "UNDER-PAID";
+
+            Line($"  {t}: {verdict} — never super-effective, {types.Count(a => GameData.Types.Effectiveness(a, t) > 1.0)} " +
+                 $"types weak to it, best damaging move {best} of a {ceiling} ceiling, " +
+                 $"{cats} attack categor{(cats == 1 ? "y" : "ies")}, STAB for {carriers}");
         }
 
         Line();

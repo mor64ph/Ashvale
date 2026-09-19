@@ -79,6 +79,68 @@ function loadLegacy() {
  * atk and def are deliberately left alone. The formula fixture pins both, and
  * the physical damage path has to stay byte-identical to legacy.
  */
+/* Ash's one special move.
+ *
+ * Ash is the roster's plain type — it carries Tackle, Scratch and all five
+ * generic status moves, and it is never super-effective against anything.
+ * That much is deliberate and fine; it is the Normal slot. What is not fine is
+ * that both of its damaging moves are physical, which makes Ash the only type
+ * in the game with a typeLean of exactly -1, and deriveSpecialStats reads that
+ * lean to price every Ash-typed species' SpAtk. So the split quietly taxed all
+ * seven of them: sableguard lost 6.0% of its L25 output, the worst figure on
+ * the roster, and dustcrow, sootmoth and pallreign all lost 3.5-3.7% against a
+ * roster mean of +2.2%. Their real damage comes from their second type, and
+ * the split priced those spec moves off a SpAtk that Ash had dragged down.
+ *
+ * One special move fixes all of it at once: Ash's lean moves from -1 to -1/3,
+ * the seven carriers stop being taxed, the type gets a damaging option above
+ * power 40, and SpAtk finally reaches a type the split could not touch.
+ *
+ * Power 65 rather than the 75-82 the other types top out at, because a type
+ * that is never resisted into x0.5 by anything but Stone and never rewarded
+ * with x2 should trade peak damage for reliability.
+ */
+function strengthenAsh(data) {
+  const { moves, wyldkin, types } = data;
+
+  const ashRow = types.chart.Ash || {};
+  if (Object.values(ashRow).some((v) => v > 1)) {
+    throw new Error('Ash has a super-effective matchup now — the premise of this fixup is stale');
+  }
+
+  const ashDamaging = Object.values(moves).filter((m) => m.type === 'Ash' && m.power > 0);
+  if (ashDamaging.some((m) => m.cat === 'spec')) {
+    throw new Error('Ash already has a special move — fixup is stale');
+  }
+  const best = Math.max(...ashDamaging.map((m) => m.power));
+  if (best !== 40) throw new Error(`Ash's best damaging move is ${best}, expected 40 — fixup is stale`);
+  if (moves.chokedust) throw new Error("move 'chokedust' already exists — fixup is stale");
+
+  moves.chokedust = {
+    name: 'Choke Dust',
+    type: 'Ash',
+    power: 65,
+    acc: 95,
+    pp: 15,
+    cat: 'spec',
+    desc: 'A drifting grey lungful that settles in the chest.',
+  };
+
+  // Given to the Ash-typed species, or it is one more table nobody reads.
+  // Four levels past whatever they already learn last, so it lands as a
+  // late addition rather than displacing a starting move.
+  const taught = [];
+  for (const [id, s] of Object.entries(wyldkin)) {
+    if (!s.types.includes('Ash') || !(s.learnset || []).length) continue;
+    const top = Math.max(...s.learnset.map((e) => e.lvl));
+    s.learnset.push({ lvl: Math.max(16, top + 4), move: 'chokedust' });
+    taught.push(id);
+  }
+  if (!taught.length) throw new Error('no Ash-typed species to teach Choke Dust to — fixup is stale');
+
+  return `added Choke Dust (Ash, spec 65), taught to ${taught.length}: ${taught.join(', ')}`;
+}
+
 function deriveSpecialStats(wyldkin, moves, stageOf) {
   const perType = {};
   for (const m of Object.values(moves)) {
@@ -829,6 +891,7 @@ function main() {
   console.log('Ashvale data port — legacy-web/js/data -> game/data\n');
   const data = loadLegacy();
 
+  console.log(`  ${'ash'.padEnd(16)} ${strengthenAsh(data)}`);
   const species = enrichSpecies(data.wyldkin, data.moves);
 
   portStoryHooks(data.maps);

@@ -177,6 +177,32 @@ public static class GameData
                              $"(spAtk {sp.Base.SpAtk}, spDef {sp.Base.SpDef})");
         }
 
+        // A species with no moves cannot fight: as a foe it stands there taking
+        // hits forever, and on the player's side it is a battle with no legal
+        // command. corium is authored that way on purpose — it is a sighting on
+        // the Cinderfall Overlook and a Kinlog entry, never a combatant — so
+        // the rule is not "every species has moves" but "nothing that can reach
+        // a battle is empty". Every audit sweep skips corium by dex, which is
+        // exactly why an empty learnset could sit there unremarked.
+        var fightable = new HashSet<string>();
+        foreach (var map in Maps.Values)
+        {
+            if (map.Encounters is { } enc)
+                foreach (var e in enc.Table) fightable.Add(e.SpeciesId);
+            foreach (var npc in map.Npcs)
+                if (npc.Team is { } team)
+                    foreach (var member in team) fightable.Add(member.SpeciesId);
+        }
+
+        foreach (var id in fightable.OrderBy(s => s))
+        {
+            if (!Species.TryGetValue(id, out var sp)) continue;
+            if (sp.Learnset.Count == 0)
+                problems.Add($"species '{id}' can be met in battle and knows no moves at all");
+            else if (!sp.Learnset.Any(e => Moves.TryGetValue(e.Move, out var m) && m.Power > 0))
+                problems.Add($"species '{id}' can be met in battle and has no damaging move");
+        }
+
         foreach (var (id, mv) in Moves)
         {
             if (!Types.Colors.ContainsKey(mv.Type))

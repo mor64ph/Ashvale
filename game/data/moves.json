@@ -331,5 +331,14 @@
     "cat": "status",
     "ailment": "poison",
     "desc": "A spore-cloud that seeps poison into the foe."
+  },
+  "chokedust": {
+    "name": "Choke Dust",
+    "type": "Ash",
+    "power": 65,
+    "acc": 95,
+    "pp": 15,
+    "cat": "spec",
+    "desc": "A drifting grey lungful that settles in the chest."
   }
 }

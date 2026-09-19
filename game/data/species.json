@@ -427,8 +427,8 @@
       "atk": 56,
       "def": 44,
       "spd": 72,
-      "spAtk": 52,
-      "spDef": 41
+      "spAtk": 56,
+      "spDef": 44
     },
     "catch": 160,
     "xpYield": 56,
@@ -448,6 +448,10 @@
       {
         "lvl": 12,
         "move": "windcutter"
+      },
+      {
+        "lvl": 16,
+        "move": "chokedust"
       }
     ],
     "evolvesTo": null,
@@ -473,8 +477,8 @@
       "atk": 44,
       "def": 40,
       "spd": 64,
-      "spAtk": 41,
-      "spDef": 37
+      "spAtk": 44,
+      "spDef": 40
     },
     "catch": 190,
     "xpYield": 46,
@@ -494,6 +498,10 @@
       {
         "lvl": 11,
         "move": "windcutter"
+      },
+      {
+        "lvl": 16,
+        "move": "chokedust"
       }
     ],
     "evolvesTo": null,
@@ -564,8 +572,8 @@
       "atk": 72,
       "def": 70,
       "spd": 40,
-      "spAtk": 56,
-      "spDef": 55
+      "spAtk": 63,
+      "spDef": 60
     },
     "catch": 85,
     "xpYield": 122,
@@ -585,6 +593,10 @@
       {
         "lvl": 15,
         "move": "boulderslam"
+      },
+      {
+        "lvl": 19,
+        "move": "chokedust"
       }
     ],
     "evolvesTo": null,
@@ -1741,8 +1753,8 @@
       "atk": 200,
       "def": 200,
       "spd": 100,
-      "spAtk": 156,
-      "spDef": 156
+      "spAtk": 185,
+      "spDef": 185
     },
     "catch": 0,
     "xpYield": 0,
@@ -3142,8 +3154,8 @@
       "atk": 87,
       "def": 86,
       "spd": 82,
-      "spAtk": 79,
-      "spDef": 78
+      "spAtk": 87,
+      "spDef": 86
     },
     "catch": 53,
     "xpYield": 181,
@@ -3163,6 +3175,10 @@
       {
         "lvl": 29,
         "move": "scratch"
+      },
+      {
+        "lvl": 33,
+        "move": "chokedust"
       }
     ],
     "evolvesTo": null,
@@ -3959,8 +3975,8 @@
       "atk": 106,
       "def": 60,
       "spd": 102,
-      "spAtk": 108,
-      "spDef": 54
+      "spAtk": 115,
+      "spDef": 60
     },
     "catch": 53,
     "xpYield": 182,
@@ -3980,6 +3996,10 @@
       {
         "lvl": 25,
         "move": "scratch"
+      },
+      {
+        "lvl": 29,
+        "move": "chokedust"
       }
     ],
     "evolvesTo": null,
@@ -4414,8 +4434,8 @@
       "atk": 86,
       "def": 59,
       "spd": 87,
-      "spAtk": 81,
-      "spDef": 55
+      "spAtk": 86,
+      "spDef": 59
     },
     "catch": 127,
     "xpYield": 122,
@@ -4443,6 +4463,10 @@
       {
         "lvl": 16,
         "move": "tackle"
+      },
+      {
+        "lvl": 24,
+        "move": "chokedust"
       }
     ],
     "evolvesTo": null,
