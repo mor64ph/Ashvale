@@ -48,9 +48,19 @@ public sealed class StoryBeats
         "cerisTalkedOnce", "metCeris", "coriumVisible", "act1done", "championBeaten",
         "tovakMeasured",
         // The rival. metVesna is the gate every later Vesna scene checks.
+        // beatVesna1 and beatVesna2 keep their numbers: they are the Circle of
+        // Stone and the Weft, the two fights that shipped, and renumbering them
+        // to make room for the Verge and the Hollow would rewrite the meaning
+        // of a flag in every save that already has it. The two later fights are
+        // named for their towns instead.
         "metVesna", "vesnaRoadDone", "circleStoneArrival", "vesnaStoneMet",
         "beatVesna1", "vesnaVergeDone", "vesnaHollowDone", "vesnaWeftSighted",
         "vesnaWeftMet", "beatVesna2", "vesnaLedger",
+        "vesnaVergeChallenged", "beatVesnaVerge",
+        "vesnaHollowChallenged", "beatVesnaHollow",
+        // The Legion. Nothing gates on these — see the block at the bottom of
+        // this file for why the two beats are written before the NPCs exist.
+        "legionAdminMet", "beatLegionAdmin", "legionBossMet", "beatLegionBoss",
     };
 
     /// <summary>Every beat name the map data may reference.</summary>
@@ -64,6 +74,10 @@ public sealed class StoryBeats
         "maren", "villager", "accuser", "shopkeeper", "tovak", "sable",
         "trialMaster",
         "vesnaRoad", "vesnaStone", "vesnaVerge", "vesnaHollow", "vesnaWeft",
+        // Declared ahead of the NPCs that will call them. The validation runs
+        // one way — map data may not name a beat this build lacks — so a beat
+        // nothing references yet is legal and simply never runs.
+        "legionAdmin", "legionBoss",
     };
 
     /// <summary>
@@ -95,6 +109,8 @@ public sealed class StoryBeats
             case "tovak": Tovak(); break;
             case "sable": Sable(); break;
             case "trialMaster": TrialMaster(); break;
+            case "legionAdmin": LegionAdmin(); break;
+            case "legionBoss": LegionBoss(); break;
             default:
                 GD.PushError($"story: unknown beat '{beat}' — the map data references " +
                              "a beat this build does not implement, which will stall progression");
@@ -461,17 +477,34 @@ public sealed class StoryBeats
     }
 
     /// <summary>
-    /// Tovak's pair. Exposed so the audit measures the fight the game actually
+    /// Tovak's team. Exposed so the audit measures the fight the game actually
     /// starts rather than its own copy of it — the reason the first Elder's
     /// difficulty was read off one-on-one duels for so long is that nothing
     /// ever played his real team.
+    ///
+    /// Three bodies, mono-Stone, ace two levels clear of the other two and one
+    /// clear of anything the Circle's grass fields (circle_stone tops out at
+    /// L12). That is the Gen 3/4 shape, and keeping every member Stone is what
+    /// keeps the lesson: there is exactly one answer to this fight and it is a
+    /// type, not a level.
+    ///
+    /// The ace level is deliberately NOT raised. This fight is already the
+    /// measured wall of Act 1 — the audit has a whole section about it — so the
+    /// length comes from a third body and from two held items, both of which
+    /// cost the player turns without raising the ceiling a party has to clear.
+    ///
+    /// Slaglet is not new: Tovak's own measure text says he "does not call for
+    /// the young one at his heel", and the young one has never once been on the
+    /// field. It carries the Stubborn Bone, which is Tovak's entire creed as an
+    /// item — it takes the killing blow and stands up at 1 HP, exactly once.
     /// </summary>
     public static List<Wyldkin> TovakTeam(int ace, bool rematch)
     {
         return new List<Wyldkin>
         {
+            Holding("slaglet", rematch ? ace - 3 : 11, "stubbornbone"),
             Wyldkin.Create("gravelkin", rematch ? ace - 2 : 11),
-            Wyldkin.Create("monolith", ace),
+            Holding("monolith", ace, "lastcinder"),
         };
     }
 
@@ -482,6 +515,18 @@ public sealed class StoryBeats
         {
             Foes = TovakTeam(ace, rematch),
             TrainerName = "Elder Tovak",
+            // The other half of the gym-leader convention: the berry on the ace
+            // and a bag the Elder spends out of. Two, which is the measured
+            // Elder band — and it is Greater rather than plain because the
+            // rematch ace scales with the party and a 30 HP Salve stops filling
+            // the hole somewhere around L20.
+            //
+            // Constructed inline. A FoeBag in a static field would carry the
+            // first fight's emptiness into the rematch.
+            Items = new FoeBag { ["greatersalve"] = 2 },
+            IntroText = rematch
+                ? null
+                : "He whistles once. The young one at his heel goes out first, and does not look back at him.",
             Reward = rematch ? 90 : 360,
             OnWin = () =>
             {
@@ -532,17 +577,49 @@ public sealed class StoryBeats
         }, onDone: () => SableBattle(rematch: false));
     }
 
+    /// <summary>
+    /// Sable's team: one plant at three ages. Bogbloom grows into Marshmaw, and
+    /// Verdania is the one she has had longest — a garden is a fair thing for a
+    /// gardener to be tested on, and it reads as one on the field.
+    ///
+    /// Every member is Verdant or Verdant/Tide, so Gale stays the answer to the
+    /// whole team and not merely to the ace: Gale is ×2 into Verdant and ×1
+    /// into Tide, which makes Verdant/Tide's only weakness Gale and a pure
+    /// Verdant's weaknesses Gale and Ember. Nothing here is neutral to Gale.
+    ///
+    /// The bogbloom is the one that makes the fight long rather than hard. It
+    /// is the frailest thing in the roster that still learns Toxin, it carries
+    /// the Rebar Brace so it survives to cast it, and a landed Toxin is what
+    /// Vesna is describing when she says Sable "doesn't win quickly — she lets
+    /// a fight get long, and by the time it's long it is already finished."
+    /// That line shipped before there was anything on the field doing it.
+    /// </summary>
+    public static List<Wyldkin> SableTeam(int ace, bool rematch)
+    {
+        return new List<Wyldkin>
+        {
+            Holding("bogbloom", rematch ? ace - 4 : 16, "rebarbrace"),
+            Wyldkin.Create("marshmaw", rematch ? ace - 2 : 16),
+            Holding("verdania", ace, "lastcinder"),
+        };
+    }
+
     private void SableBattle(bool rematch)
     {
         var ace = rematch ? Math.Max(20, PartyAverageLevel() + 2) : 18;
         _world.StartStoryBattle(new WorldScene.StoryBattle
         {
-            Foes = new List<Wyldkin>
-            {
-                Wyldkin.Create("marshmaw", rematch ? ace - 2 : 16),
-                Wyldkin.Create("verdania", ace),
-            },
+            Foes = SableTeam(ace, rematch),
             TrainerName = "Elder Sable",
+            // Same Elder band as Tovak. It suits her better than it suits him:
+            // the thing she is known for in the shipped script is not winning
+            // quickly, and a gardener who keeps mending what she is growing is
+            // the fight that description was always describing.
+            Items = new FoeBag { ["greatersalve"] = 2 },
+            IntroText = rematch
+                ? null
+                : "Elder Sable: The seedling first. Everything in this garden was the seedling once, " +
+                  "and everything in it has been waited out.",
             Reward = rematch ? 140 : 520,
             OnWin = () =>
             {
@@ -574,7 +651,7 @@ public sealed class StoryBeats
 
     // ===== Vesna — the rival =============================================
     //
-    // Six appearances across Act 1, two of them battles, plus the two Circle
+    // Six appearances across Act 1, four of them battles, plus the two Circle
     // arrivals above that put her in front of the player before the Elder is.
     // She is never a progression gate: nothing she does opens a warp, so a
     // player who walks past her every time still finishes the Act. See
@@ -583,6 +660,29 @@ public sealed class StoryBeats
     // Kael never speaks, so she does the talking for both of them — every
     // scene she files a one-line classification of him, and every one of them
     // is wrong until the last.
+    //
+    // The arc is four fights growing 2 -> 3 -> 4 -> 4, each ace a level or two
+    // over the party and never out-growable:
+    //
+    //   Circle of Stone   dustcrow, GLOAMKIT                   max(11, avg+1)
+    //   The Long Verge    echoling, dustcrow, GLOAMKIT         max(14, avg+1)
+    //   Cael Hollow       + ferrospine, and the starter turns  max(17, avg+1)
+    //   Circle of Weft    echoling, ferrospine, dustcrow, UMBRAFANG
+    //                                                          max(18, avg+2)
+    //
+    // Only the Hollow one is off the critical path, and it is the fight she
+    // asks for rather than the one she opens with, which is the right place
+    // for a scene an explorer earns. The other three cannot be walked past.
+    //
+    // Three of the four are entered from the scene itself rather than from a
+    // prompt, and that is deliberate: the Playthrough walker answers yes to a
+    // given speaker exactly once, so a fight put behind an Ask after the first
+    // one would go unmeasured for the rest of the run. Every REPEAT is asked,
+    // because the repeat is the branch a player reaches after losing.
+    //
+    // Her Umbra ace hits Elari's Memory/Gale at 4x. That is the counter-starter
+    // and it is the point: leaning on the story's gift is a losing habit and
+    // she is the one who teaches it.
 
     /// <summary>
     /// The first sighting. On route1's onEnter rather than a trigger because
@@ -694,14 +794,22 @@ public sealed class StoryBeats
 
     private void VesnaVerge()
     {
-        if (!_state.SetFlag("vesnaVergeDone"))
+        _state.SetFlag("vesnaVergeDone");
+
+        if (_state.Flag("beatVesnaVerge"))
         {
-            _dialogue.Say("Vesna: South. Go and look at the gardens. Then come back and tell me they aren't a very beautiful way of not looking at the problem.");
+            _dialogue.Say(new[]
+            {
+                "Vesna: South. Go and look at the gardens. Then come back and tell me they aren't a very beautiful way of not looking at the problem.",
+                "Vesna: I'll be there first. I'm always there first. It has stopped being a comfort.",
+            });
             return;
         }
 
         // Route 2 can also be entered from the west, so the Legion scene the
-        // rest of this beat reacts to may not have happened yet.
+        // rest of this beat reacts to may not have happened yet. No challenge
+        // until it has: the fight here is what she does instead of arguing, and
+        // she has not yet been given the thing she cannot argue with.
         if (!_state.Flag("cerisTalkedOnce"))
         {
             _dialogue.Say(new[]
@@ -713,39 +821,166 @@ public sealed class StoryBeats
             return;
         }
 
-        _dialogue.Say(new[]
+        // The scene carries the fight, once, and it hangs on its own flag
+        // rather than on vesnaVergeDone: that one is already spent by the
+        // pre-Ceris opening above, on a visit that returns before it gets
+        // here. Sharing it meant a player who reached the Verge from the west
+        // lost the ideology scene outright and never knew.
+        if (_state.SetFlag("vesnaVergeChallenged"))
         {
-            "Vesna is sitting on the guardrail Ceris was sitting on. In the exact spot, as though checking whether it was still warm.",
-            "Vesna: I heard all of it. Four rows of ash away and she never once looked.",
-            "Vesna: Nine years, she said. Her family. Mine's eight and counting — my father, in a back room in Cael Hollow, bringing up the inside of himself one careful piece at a time.",
-            "Vesna: Same arithmetic. She got 'burn all of it.' I got 'find out who.' One of us is wrong and it isn't me, and I think about that more than I would like to.",
-            "Vesna: She wants an ending. I want an accounting. From far enough off those look identical.",
-            "She glances at you, then at the moth-light, and something in her face pulls tight.",
-            "Vesna: You're supposed to argue. Everyone argues. You stand there and make me listen to myself.",
-            "(You say nothing. You have not said anything yet.)",
-            "Vesna: That is a filthy trick, and I don't believe you know you're doing it.",
-            "Vesna: Amend: he thinks he's picked a side. He hasn't. There are no sides. There's a list, and every last person is on it.",
+            _dialogue.Say(new[]
+            {
+                "Vesna is sitting on the guardrail Ceris was sitting on. In the exact spot, as though checking whether it was still warm.",
+                "Vesna: I heard all of it. Four rows of ash away and she never once looked.",
+                "Vesna: Nine years, she said. Her family. Mine's eight and counting — my father, in a back room in Cael Hollow, bringing up the inside of himself one careful piece at a time.",
+                "Vesna: Same arithmetic. She got 'burn all of it.' I got 'find out who.' One of us is wrong and it isn't me, and I think about that more than I would like to.",
+                "Vesna: She wants an ending. I want an accounting. From far enough off those look identical.",
+                "She glances at you, then at the moth-light, and something in her face pulls tight.",
+                "Vesna: You're supposed to argue. Everyone argues. You stand there and make me listen to myself.",
+                "(You say nothing. You have not said anything yet.)",
+                "Vesna: That is a filthy trick, and I don't believe you know you're doing it.",
+                "She is off the guardrail before the sentence is finished, and the book goes into the bag rather than onto the ground, which is how you know she is angry.",
+                "Vesna: Right. I can't argue with you and I won't stand here losing to a person who hasn't opened his mouth.",
+                "Vesna: And there's a third one now. You'll hear it before you see it — everyone does, and not one of them has been able to tell me afterwards what they heard.",
+                "Vesna: Amend: he thinks he's picked a side. He hasn't. There are no sides. There's a list, and every last person is on it.",
+            }, onDone: VesnaVergeBattle);
+            return;
+        }
+
+        // Asked, not assumed. This is the branch a player lands on after
+        // losing, and her fights grant nothing that gates anything, so being
+        // unable to say "not yet" would be pure cost.
+        _dialogue.Ask("Vesna: You walked off mid-entry. I don't care for an open line. Again?",
+            onYes: VesnaVergeBattle,
+            onNo: () => _dialogue.Say("Vesna: Then leave it open. It'll bother me and not you, which is the usual arrangement."));
+    }
+
+    /// <summary>
+    /// The second measurement, on the Long Verge. Three Wyldkin, and the first
+    /// time the echoling is on the field — the copy of Elari's note is out
+    /// before the Weft scene admits to knowing it is a copy.
+    ///
+    /// The ace is still a gloamkit however high the party is, and that is a
+    /// continuity lock rather than a balance one: the Weft scene says the
+    /// starter turned "somewhere past Crossreed", and the Verge is the junction
+    /// the Crossreed road leaves from. Evolving it here would make her own
+    /// account of it false in front of the player who watched it happen.
+    /// </summary>
+    private void VesnaVergeBattle()
+    {
+        var ace = Math.Max(14, PartyAverageLevel() + 1);
+        _world.StartStoryBattle(new WorldScene.StoryBattle
+        {
+            Foes = new List<Wyldkin>
+            {
+                Wyldkin.Create("echoling", ace - 2),
+                Wyldkin.Create("dustcrow", ace - 1),
+                Wyldkin.Create("gloamkit", ace),
+            },
+            TrainerName = "Vesna",
+            Reward = 320,
+            OnWin = () => _state.SetFlag("beatVesnaVerge"),
+            OnEnd = () => _dialogue.Say(_state.Flag("beatVesnaVerge")
+                ? new[]
+                {
+                    "Vesna: Hm.",
+                    "Vesna: The small one hums. You heard it. Your moth heard it and went quiet, which it does not do.",
+                    "Vesna: I'm not going to ask you about that, because you wouldn't answer and then I'd have to write down that I asked.",
+                    "Vesna: Amend: he does not fight like someone who wants to win. He fights like someone waiting to be told to stop. I don't know what to do with that and I have left the line open again.",
+                }
+                : new[]
+                {
+                    "Vesna: There. That's an entry I can file.",
+                    "Vesna: It isn't a good one. Go south, get better, and come back and spoil it.",
+                }),
         });
     }
 
     private void VesnaHollow()
     {
-        if (!_state.SetFlag("vesnaHollowDone"))
+        _state.SetFlag("vesnaHollowDone");
+
+        if (_state.Flag("beatVesnaHollow"))
         {
-            _dialogue.Say("Vesna: Still morning. Still here. Go away kindly.");
+            _dialogue.Say(new[]
+            {
+                "Vesna: Still morning. Still here. Go away kindly.",
+                "Vesna: There's a vault at the far end of town that nobody will open and everybody prays at. You'll like it. It's exactly your kind of conversation.",
+            });
             return;
         }
 
-        _dialogue.Say(new[]
+        if (_state.SetFlag("vesnaHollowChallenged"))
         {
-            "You find her at the Remembering Stone with the book shut on her knee. It is the first time you have seen it shut.",
-            "Vesna: You came all this way out. Don't make it mean anything.",
-            "Vesna: That building is the Hollow Archive. Everything anyone troubled to write down since the Cinderfall is behind that door, and the great majority of it is laundry inventories.",
-            "Vesna: Third room along there's a man who used to be able to lift me over his head. Now he measures the day by how many times he has to stop talking.",
-            "Vesna: I don't go in before noon. He can hear me not knowing what to say, and it costs him breath to be kind about it.",
-            "A long pause. She doesn't fill it, which for her is remarkable.",
-            "Vesna: You're good at this. The nothing. I had it down as a defect.",
-            "Vesna: Go on. There's a vault at the far end of town that nobody will open and everybody prays at. You'll like it. It's exactly your kind of conversation.",
+            _dialogue.Say(new[]
+            {
+                "You find her at the Remembering Stone with the book shut on her knee. It is the first time you have seen it shut.",
+                "Vesna: You came all this way out. Don't make it mean anything.",
+                "Vesna: That building is the Hollow Archive. Everything anyone troubled to write down since the Cinderfall is behind that door, and the great majority of it is laundry inventories.",
+                "Vesna: Third room along there's a man who used to be able to lift me over his head. Now he measures the day by how many times he has to stop talking.",
+                "Vesna: I don't go in before noon. He can hear me not knowing what to say, and it costs him breath to be kind about it.",
+                "A long pause. She doesn't fill it, which for her is remarkable.",
+                "Vesna: You're good at this. The nothing. I had it down as a defect.",
+                "She stands up too quickly, and the book is open again before she is upright.",
+                "Vesna: No. I've given you something and you've given me nothing, and that is not the arrangement. The arrangement is that I measure you.",
+                "Vesna: It's the only currency you deal in. Don't look at me like it's a cruel thing to say — it's the kindest thing anybody has said to you all week and you know it.",
+                "Something heavy uncoils out of the rubble at the foot of the Stone. Rebar, grown through and around, rattling once.",
+                "Vesna: This one I took off the road out of Crossreed. Stamped steel doesn't burn. I have never been able to leave that alone.",
+            }, onDone: VesnaHollowBattle);
+            return;
+        }
+
+        _dialogue.Ask("Vesna: Again. Before noon, while I still have a reason to be out here.",
+            onYes: VesnaHollowBattle,
+            onNo: () => _dialogue.Say("Vesna: Fine. Go and look at the vault. I'll be here, not going in."));
+    }
+
+    /// <summary>
+    /// The third measurement, and the only one the player has to leave the
+    /// critical path to find — which is the right place for it, because it is
+    /// the fight she asks for after saying the one thing she did not mean to.
+    /// </summary>
+    private void VesnaHollowBattle()
+    {
+        var ace = Math.Max(17, PartyAverageLevel() + 1);
+
+        // The one place the starter is allowed to have turned, and the reason
+        // the level decides it rather than a flag: gloamkit evolves at L18 in
+        // species.json, Cael Hollow is out past Crossreed where the Weft scene
+        // says it happened, and either of this fight and the Weft one can be
+        // taken first. A flag would let her un-evolve it on the way back.
+        var starter = ace >= 18 ? "umbrafang" : "gloamkit";
+
+        _world.StartStoryBattle(new WorldScene.StoryBattle
+        {
+            Foes = new List<Wyldkin>
+            {
+                Wyldkin.Create("echoling", ace - 3),
+                Wyldkin.Create("ferrospine", ace - 2),
+                Wyldkin.Create("dustcrow", ace - 1),
+                Wyldkin.Create(starter, ace),
+            },
+            TrainerName = "Vesna",
+            // One, and only in the last two. A rival who out-heals the player
+            // is a wall, and these are pacing benchmarks — she is supposed to
+            // lose more of them than she wins.
+            Items = new FoeBag { ["greatersalve"] = 1 },
+            Reward = 380,
+            OnWin = () => _state.SetFlag("beatVesnaHollow"),
+            OnEnd = () => _dialogue.Say(_state.Flag("beatVesnaHollow")
+                ? new[]
+                {
+                    "Vesna: Hm.",
+                    "She writes standing up, which she does not do, and she writes for a while.",
+                    "Vesna: Four of mine. Here, of all the places on the road. I did want that back.",
+                    "Vesna: Amend: he does not enjoy this. I had assumed everyone who was good at it enjoyed it, and I had that from watching myself.",
+                    "Vesna: Go and look at the vault. And when you're done — the Weft, south past the Verge. I'll be there first, and I will have thought about this the whole way.",
+                }
+                : new[]
+                {
+                    "Vesna: There. That's the arrangement restored.",
+                    "Vesna: I feel a great deal better and I am aware of exactly how that reflects on me. Mend them and go.",
+                }),
         });
     }
 
@@ -795,10 +1030,12 @@ public sealed class StoryBeats
             Foes = new List<Wyldkin>
             {
                 Wyldkin.Create("echoling", ace - 3),
+                Wyldkin.Create("ferrospine", ace - 3),
                 Wyldkin.Create("dustcrow", ace - 2),
                 Wyldkin.Create("umbrafang", ace),
             },
             TrainerName = "Vesna",
+            Items = new FoeBag { ["greatersalve"] = 1 },
             Reward = 460,
             OnWin = () => _state.SetFlag("beatVesna2"),
             OnEnd = () => _dialogue.Say(_state.Flag("beatVesna2")
@@ -929,6 +1166,246 @@ public sealed class StoryBeats
                     onNo: () => _dialogue.Say("You step back from the Trial. Return to the Trial-Master to try again."));
             },
         });
+    }
+
+    // ===== The Ashborn Legion ============================================
+    //
+    // The rungs above the grunts: an admin who runs the yard, then the officer
+    // who holds the town. Both are written against design/05-STORY-BIBLE.md §4,
+    // which is unusually firm — "Nothing in Act 1 makes them an enemy. That is
+    // the design and it should survive Act 2." Cinderhearth is a town the
+    // player walks into freely, with a forge, a supply clerk and people living
+    // in it, and Ceris is sympathetic, unarmed and CORRECT ABOUT THE FACTS.
+    //
+    // So neither of these is an ambush. Hald fights because you walked onto a
+    // drill yard and in here that is the only question anyone asks. Dain fights
+    // because Ceris filed a report he did not believe and he wants to see it
+    // himself. The Legion's argument is beaten by a value, never by evidence,
+    // and nobody here loses that argument on the page.
+    //
+    // The leader is Kael's mother and is reserved by the PRD (§10.8). Dain
+    // gestures up the chain at her exactly as far as Ceris already does — a
+    // woman, unnamed, who said something like this first — and no further.
+    //
+    // NEITHER NPC EXISTS YET. `legion_admin` and `legion_boss` have to be
+    // placed in the map data by the porter; until they are, both beats are
+    // declared, compiled, validated and unreachable, which is legal (the beat
+    // check only runs data -> code). Nothing gates on them either way.
+
+    private void LegionAdmin()
+    {
+        if (_state.Flag("beatLegionAdmin"))
+        {
+            _dialogue.Say(new[]
+            {
+                "Drillmaster Hald: Yard's open if you want it. It's always open; that's rather the point of a yard.",
+                "Drillmaster Hald: The Marshal isn't, though. Don't keep him waiting on my account.",
+            });
+            return;
+        }
+
+        // Set before the bout, not in a callback: a loss wipes the party and
+        // GameRoot does not run OnEnd on a wipe, so the introduction has to
+        // happen exactly once however it ends. Same reason as Tovak's measure.
+        if (_state.SetFlag("legionAdminMet"))
+        {
+            _dialogue.Say(new[]
+            {
+                "The barracks floor is warm through your boots. A scorch-yard runs down the middle of it and the sand in it has been raked since the last man stood on it.",
+                "Drillmaster Hald: The Emberreach stray. Ceris wrote you up on her way through. Three pages, and not one of them says what you are.",
+                "Drillmaster Hald: Nobody stopped you at the gate. You'll have noticed. We don't hold a town against children and we're not about to start with you.",
+                "Drillmaster Hald: But you've walked onto a yard. In here there's one question and it's rude not to answer it.",
+                "(You do not say anything. You step onto the sand, which is an answer.)",
+                "Drillmaster Hald: Good. Mine aren't bonded — we work alongside ours. You'll feel the difference by the second one, and you won't like it.",
+            }, onDone: LegionAdminBattle);
+            return;
+        }
+
+        _dialogue.Ask("Drillmaster Hald: Back on the sand, then?",
+            onYes: LegionAdminBattle,
+            onNo: () => _dialogue.Say("Drillmaster Hald: Sensible. Nobody here thinks less of a man for counting first."));
+    }
+
+    /// <summary>
+    /// The middle rung, and the reason it is L19 rather than L17: the grunts in
+    /// these two rooms field L13-14, and the road out of Crossreed that reaches
+    /// them fields L16-17. An admin has to be a step above both or the ladder
+    /// has no middle, and it lands two clear of the boss.
+    /// </summary>
+    private void LegionAdminBattle()
+    {
+        var ace = Math.Max(19, PartyAverageLevel() + 1);
+        _world.StartStoryBattle(new WorldScene.StoryBattle
+        {
+            Foes = new List<Wyldkin>
+            {
+                Wyldkin.Create("pyrechit", ace - 2),
+                Wyldkin.Create("dustcrow", ace - 1),
+                Wyldkin.Create("cinderhound", ace),
+            },
+            TrainerName = "Drillmaster Hald",
+            // One. An admin is the rung between a grunt with nothing and a boss
+            // with the Elder band, and it reads as the field kit a drillmaster
+            // actually has on him rather than a quartermaster's shelf.
+            Items = new FoeBag { ["greatersalve"] = 1 },
+            Reward = 400,
+            IntroText = "Drillmaster Hald: Dawn drill. Try to keep up.",
+            OnWin = () =>
+            {
+                _state.SetFlag("beatLegionAdmin");
+                _state.GiveItem("greatersalve", 2);
+            },
+            OnEnd = () => _dialogue.Say(_state.Flag("beatLegionAdmin")
+                ? new[]
+                {
+                    "Drillmaster Hald: Hm. You don't shout and you don't quit. Half my recruits manage both before breakfast.",
+                    "He pushes two Greater Salves across the rail at you without looking up from the sand.",
+                    "Drillmaster Hald: That's not a gift, it's a receipt. The Marshal's in the command post reading a report about you. Go and let him finish it to your face.",
+                }
+                : new[]
+                {
+                    "Drillmaster Hald: That's the line, and it held. No shame in it — it's supposed to hold.",
+                    "Drillmaster Hald: Healer's by the forge. We don't charge strays. Come back when you've something left to spend.",
+                }),
+        });
+    }
+
+    private void LegionBoss()
+    {
+        if (_state.Flag("beatLegionBoss"))
+        {
+            _dialogue.Say(new[]
+            {
+                "Ash-Marshal Dain: Still here. Still not talking.",
+                "Ash-Marshal Dain: Go and be somebody else's problem for a while. I have a garrison and you have a hole in the ground to find.",
+            });
+            return;
+        }
+
+        // The yard comes before the desk. Written as the Legion's own order of
+        // business rather than as a lock, because Cinderhearth is not a dungeon
+        // and this room is not a boss door.
+        if (!_state.Flag("beatLegionAdmin"))
+        {
+            _dialogue.Say(new[]
+            {
+                "The man at the campaign table does not look up. He is old enough to remember the basin green and does not appear to have slept.",
+                "Ash-Marshal Dain: Not yet. Hald has a yard and I have a desk, and the yard comes first. Everyone in this town went through it. I went through it.",
+            });
+            return;
+        }
+
+        if (_state.SetFlag("legionBossMet"))
+        {
+            var pages = new List<string>
+            {
+                "He pushes the campaign table aside with one hand. The black pins go over with it and he does not pick them up.",
+                "Ash-Marshal Dain: Dain. I hold Cinderhearth so the people in it can hold something else. Sit down or don't.",
+            };
+
+            // Route 2 is a wide open field and the Ceris trigger only covers
+            // the two tiles on the southward line through it, so a player who
+            // cut west to Crossreed can be standing here having never heard the
+            // Legion's case put by the person who is good at putting it. Dain
+            // does not get to refer to a scene that did not happen.
+            if (_state.Flag("cerisTalkedOnce"))
+            {
+                pages.Add("Ash-Marshal Dain: Ceris says you let her talk. All of it, to the end, and then you didn't argue, and she lost anyway. She is still cross about it.");
+                pages.Add("Ash-Marshal Dain: So let me have my turn and we'll see whether I do better.");
+            }
+            else
+            {
+                pages.Add("Ash-Marshal Dain: Ceris has you in a report and she has never once used four words where three would do. She spent three pages. So either you are remarkable or she is slipping, and she is not slipping.");
+                pages.Add("Ash-Marshal Dain: She'll find you on that road eventually and put our case rather better than I am about to. Sit through it when she does. In the meantime you have me.");
+            }
+
+            pages.AddRange(new[]
+            {
+                "Ash-Marshal Dain: Hers took nine years. Mine took four, and a wife, and both of her sisters. Nobody in this basin disputes the arithmetic. Go and ask the Circles — they'll give you the same numbers and then tell you to endure them.",
+                "Ash-Marshal Dain: Stone endures. The Weft gardens. In thirty years there is nobody left to do either and the ash is still here, doing what ash does, at its own speed.",
+                "You hold his eye. You do not nod and you do not look away.",
+                "Ash-Marshal Dain: ...She said you'd do that. The one who leads us. Said there'd be a boy on this road who wouldn't argue and that I should mind him, and I laughed at her.",
+                "Ash-Marshal Dain: You're going down into the deep ash. People who walk the way you walk always are, and we want what's down there rather badly ourselves.",
+                "Ash-Marshal Dain: So. Show me whether you're something I have to plan around.",
+            });
+
+            _dialogue.Say(pages.ToArray(), onDone: LegionBossBattle);
+            return;
+        }
+
+        _dialogue.Ask("Ash-Marshal Dain: We left an argument half finished. Finish it?",
+            onYes: LegionBossBattle,
+            onNo: () => _dialogue.Say("Ash-Marshal Dain: Then finish it later. It isn't going anywhere and neither, I am told, are you."));
+    }
+
+    /// <summary>
+    /// The Legion's story fight: four Wyldkin, ace above the second Elder's and
+    /// above every road trainer in the act, so it sits at the top of Act 1's
+    /// optional content rather than beside the trainers it shares a town with.
+    /// The ladder it caps is legion_grunt L13-14, road L16-21, Hald L19, Dain
+    /// L22 — and Sable, the gym leader it has to clear, aces at L18.
+    ///
+    /// Ember and Ash, the way every Legion trainer in the map data already is,
+    /// and the ace carries the Last Cinder — the same convention the two Elders
+    /// use, because this is the third fight in Act 1 that is a story moment.
+    /// </summary>
+    private void LegionBossBattle()
+    {
+        var ace = Math.Max(22, PartyAverageLevel() + 2);
+        _world.StartStoryBattle(new WorldScene.StoryBattle
+        {
+            Foes = new List<Wyldkin>
+            {
+                Wyldkin.Create("dustcrow", ace - 4),
+                Wyldkin.Create("ferrospine", ace - 3),
+                Wyldkin.Create("cinderhound", ace - 2),
+                Holding("smoulderhide", ace, "lastcinder"),
+            },
+            TrainerName = "Ash-Marshal Dain",
+            // The Elder band, because this is an Elder-shaped fight standing at
+            // the top of Act 1's optional content. The Legion is the faction
+            // with a forge, a supply clerk and a quartermaster's drum on the
+            // map, so it is also the one place the stock explains itself.
+            Items = new FoeBag { ["greatersalve"] = 2 },
+            Reward = 900,
+            IntroText = "Ash-Marshal Dain: No quarter asked. Don't offer any — it's insulting.",
+            OnWin = () =>
+            {
+                _state.SetFlag("beatLegionBoss");
+                _state.GiveItem("reviveember", 1);
+                _state.GiveItem("greatersalve", 3);
+            },
+            OnEnd = () => _dialogue.Say(_state.Flag("beatLegionBoss")
+                ? new[]
+                {
+                    "Ash-Marshal Dain: ...Right.",
+                    "He writes something short on the back of a patrol slip and puts it in his coat rather than on the table.",
+                    "Ash-Marshal Dain: I'm not going to tell you we're wrong. We aren't wrong about any of it. We're wrong about one part that isn't arithmetic, and you won't say which part, so I shall have to work it out on my own time.",
+                    "He hands over a Revive Ember and three Greater Salves. They are Legion issue and he does not pretend otherwise.",
+                    "Ash-Marshal Dain: The road out is the road you came in by and nobody will touch you on it. That isn't mercy. That's orders.",
+                    "Ash-Marshal Dain: When you meet her — and you will — let her finish. She's owed that by somebody and it was never going to be me.",
+                }
+                : new[]
+                {
+                    "Ash-Marshal Dain: That's the shape of it. Half this garrison couldn't hold that line either, and they live here.",
+                    "Ash-Marshal Dain: Healer's by the forge, and we still don't charge strays. Come back when you want the rest of the argument.",
+                }),
+        });
+    }
+
+    // ===== shared helpers ================================================
+
+    /// <summary>
+    /// A team member carrying something. Foe-side held items are read by the
+    /// same <see cref="Held"/> hooks the player's are — BattleScene applies
+    /// endure, pinchHeal and the guard multiplier to whoever is holding them —
+    /// so this is the whole of what a "gym leader with a berry" costs.
+    /// </summary>
+    private static Wyldkin Holding(string species, int level, string itemId)
+    {
+        var w = Wyldkin.Create(species, Math.Max(1, level));
+        w.HeldItemId = itemId;
+        return w;
     }
 
     /// <summary>

@@ -944,7 +944,7 @@ public static class BattleAudit
         Head($"6. the Elari difficulty wall ({seeds:N0} seeds per matchup)");
 
         // Tovak's team, from StoryBeats.TovakBattle: gravelkin L11 + monolith L13.
-        Line("Tovak (first fight) fields gravelkin L11 and monolith L13.");
+        Line("Tovak (first fight), from StoryBeats.TovakTeam:");
         foreach (var (foe, foeLevel) in new[] { ("monolith", 13), ("gravelkin", 11) })
         {
             foreach (var elariLevel in new[] { 11, 13, 15, 18 })

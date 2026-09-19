@@ -3618,6 +3618,23 @@
         "trainerFlag": "legion_grunt_clerk",
         "introText": "Legion Grunt: This is a command post, not a road. Whoever waved you in is on report.",
         "afterText": "Legion Grunt: I am putting myself on report."
+      },
+      {
+        "id": "legion_boss",
+        "x": 6,
+        "y": 4,
+        "facing": "down",
+        "kind": "human",
+        "name": "Ash-Marshal Dain",
+        "colors": {
+          "hair": "#2a2a2a",
+          "body": "#5a3a3a",
+          "skin": "#c89060"
+        },
+        "talkAction": {
+          "kind": "beat",
+          "beat": "legionBoss"
+        }
       }
     ],
     "warps": [
@@ -3760,6 +3777,23 @@
         "trainerFlag": "legion_grunt_watch",
         "introText": "Legion Grunt: Door watch. The whole job is that you do not get past me.",
         "afterText": "Legion Grunt: Get past me, then."
+      },
+      {
+        "id": "legion_admin",
+        "x": 6,
+        "y": 4,
+        "facing": "down",
+        "kind": "human",
+        "name": "Drillmaster Hald",
+        "colors": {
+          "hair": "#2a2a2a",
+          "body": "#5a3a3a",
+          "skin": "#c89060"
+        },
+        "talkAction": {
+          "kind": "beat",
+          "beat": "legionAdmin"
+        }
       }
     ],
     "warps": [

@@ -1112,6 +1112,63 @@ MAP_FIXUPS.push({
   },
 });
 
+/* The two Legion officers the grunts are standing around for.
+ *
+ * StoryBeats.LegionAdmin and StoryBeats.LegionBoss are written — Drillmaster
+ * Hald and Ash-Marshal Dain, three and four Wyldkin, both carrying a bag —
+ * and neither could be reached, because a beat only runs when an NPC on a map
+ * calls it and StoryBeats cannot place NPCs. Authored content nothing can
+ * reach is this project's signature defect; it is how 29 NPCs lost their
+ * dialogue, how nine TMs did nothing, and how four salvage caches paid out
+ * nothing at all. So the last step of writing a beat is giving it a door.
+ *
+ * (6,4) in each room is the centre of the free band: the grunts hold the
+ * walls at x=2, 9 and 10, the pre-existing soldier and commander sit on the
+ * back row, and (6,7) has to stay clear because it is the only approach to
+ * the exit warp. addNpc refuses a solid, occupied or warp-sealing cell, so a
+ * bad coordinate fails the port rather than the playthrough.
+ */
+const LEGION_OFFICERS = [
+  {
+    map: 'cinderhearth_barracks', id: 'legion_admin', x: 6, y: 4, facing: 'down',
+    name: 'Drillmaster Hald', beat: 'legionAdmin',
+  },
+  {
+    map: 'cinderhearth_command', id: 'legion_boss', x: 6, y: 4, facing: 'down',
+    name: 'Ash-Marshal Dain', beat: 'legionBoss',
+  },
+];
+
+MAP_FIXUPS.push({
+  map: '*',
+  why:
+    'Gives the Legion admin and boss beats an NPC to be reached through. ' +
+    'Both are written in StoryBeats and neither had a door, so the faction ' +
+    'ladder stopped at its grunts: L13-14 in the buildings, then nothing, ' +
+    'while the road outside runs L16-21. Hald at L19 and Dain at L22 sit ' +
+    'above the road and clear of Sable at L18.',
+  apply(maps, data) {
+    for (const o of LEGION_OFFICERS) {
+      const map = maps[o.map];
+      if (!map) throw new Error(`no map '${o.map}' for '${o.id}'`);
+      if ((map.npcs || []).some((n) => n.id === o.id)) {
+        throw new Error(`'${o.id}' is already on '${o.map}' — fixup is stale`);
+      }
+      // The grunts must already be there: an officer alone in an empty room
+      // is the ladder missing its bottom rung.
+      if (!(map.npcs || []).some((n) => /^legion_grunt_/.test(n.id))) {
+        throw new Error(`'${o.map}' has no Legion grunts to garrison it — ordering is wrong`);
+      }
+      addNpc(data, o.map, {
+        id: o.id, x: o.x, y: o.y, facing: o.facing, kind: 'human',
+        name: o.name, colors: LEGION_COLORS,
+        talkAction: { kind: 'beat', beat: o.beat },
+      });
+    }
+    return `placed ${LEGION_OFFICERS.map((o) => `${o.name} on ${o.map}`).join(' and ')}`;
+  },
+});
+
 /* Salvage caches — the world half of the item tables.
  *
  * game/data/supply.json adds a Gear pocket (held items) and a Salvage pocket
