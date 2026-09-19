@@ -724,6 +724,18 @@
           "min": 8,
           "max": 10,
           "w": 2
+        },
+        {
+          "s": "thornpup",
+          "min": 11,
+          "max": 12,
+          "w": 2
+        },
+        {
+          "s": "marshsprout",
+          "min": 10,
+          "max": 12,
+          "w": 2
         }
       ]
     },
@@ -4231,10 +4243,14 @@
           "skin": "#d8a878"
         },
         "name": "Stone Warden",
-        "talk": [
-          "This hall is where challengers wait for Elder Tovak. Sit. Steady your breathing. Stone doesn't hurry.",
-          "Every Sigil-bearer's name is cut into that wall. Beat the Elder and a mason adds yours. Lose and the chisel stays capped."
-        ]
+        "talkAction": {
+          "kind": "heal",
+          "restedText": "Every Sigil-bearer's name is cut into that wall. Beat the Elder and a mason adds yours. Lose and the chisel stays capped.",
+          "pages": [
+            "This hall is where challengers wait for Elder Tovak. Sit. Steady your breathing. Stone doesn't hurry.",
+            "Your party is fully restored."
+          ]
+        }
       },
       {
         "id": "sh_rack",
