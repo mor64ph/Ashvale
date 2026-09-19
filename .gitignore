@@ -13,3 +13,4 @@ dist/
 
 # Agent isolation worktrees
 .claude/
+/review/

@@ -1153,8 +1153,8 @@ public static class Playthrough
             // the first two rooms it finds.
             var talk = new List<(int cost, Vector2I stand, int tx, int ty, string key)>();
             var trip = new List<(int cost, Vector2I stand, string key)>();
-            var fresh = new List<(int cost, Vector2I stand, string key)>();
-            var back = new List<(int cost, Vector2I stand, string key)>();
+            var fresh = new List<(int cost, Vector2I stand, string key, string to)>();
+            var back = new List<(int cost, Vector2I stand, string key, string to)>();
 
             void Interactable(int x, int y, string key, bool always = false)
             {
@@ -1202,7 +1202,8 @@ public static class Playthrough
                 var key = $"{_onMap}->{warp.To}";
                 if (_blocked.Contains(key)) continue;
                 if (!reach.TryGetValue(new Vector2I(warp.X, warp.Y), out var c)) continue;
-                (MapsSeen.Contains(warp.To) ? back : fresh).Add((c, new Vector2I(warp.X, warp.Y), key));
+                (MapsSeen.Contains(warp.To) ? back : fresh)
+                    .Add((c, new Vector2I(warp.X, warp.Y), key, warp.To));
             }
 
             if (talk.Count == 0 && trip.Count == 0 && fresh.Count == 0 && back.Count == 0)
@@ -1281,9 +1282,22 @@ public static class Playthrough
             // nearest. Nearest-first meant a town with two exits bounced
             // through the same one sixty times while the road it needed sat
             // four tiles further away.
+            // Among doors back to somewhere already seen, prefer one that
+            // leads to unfinished business.
+            //
+            // Round-robin alone could not reach content that opens later.
+            // Ash-Marshal Dain refuses to fight until his drillmaster has been
+            // beaten, and the drillmaster is on another map — so the walk met
+            // Dain once, got the refusal, marked him done, beat Hald elsewhere,
+            // and with ~30 maps in the rotation never came back. Two runs of
+            // 90,000 actions never fought the Legion's boss. A flag change
+            // clears _done, so "has a goal I have not exhausted" is exactly the
+            // signal for where to go next.
             var door = fresh.Count > 0
                 ? fresh.OrderBy(x => x.cost).First()
-                : back.OrderBy(x => _lastUsed.GetValueOrDefault(x.key, -1)).ThenBy(x => x.cost).First();
+                : back.OrderByDescending(x => Unfinished(x.to))
+                      .ThenBy(x => _lastUsed.GetValueOrDefault(x.key, -1))
+                      .ThenBy(x => x.cost).First();
             _lastUsed[door.key] = _hops++;
             _tryingWarp = door.key;
             foreach (var cell in PathTo(reach, from, door.stand)) _path.Enqueue(cell);
@@ -1292,6 +1306,22 @@ public static class Playthrough
         }
 
         /// <summary>Any reachable exit, for when the grass is somewhere else.</summary>
+        /// <summary>
+        /// How many people on a map the walk has not spoken to since the last
+        /// flag change. Counted from the static table rather than from having
+        /// been there, so a map can be chosen for who is waiting on it.
+        /// Triggers are not counted — those clear against the game's own flag
+        /// and are already gone from the goal list once fired.
+        /// </summary>
+        private int Unfinished(string mapId)
+        {
+            if (!GameData.Maps.TryGetValue(mapId, out var map)) return 0;
+            var n = 0;
+            foreach (var npc in map.Npcs)
+                if (!_done.Contains($"{mapId}:npc:{npc.Id}:{npc.X},{npc.Y}")) n++;
+            return n;
+        }
+
         private bool TakeAnyDoor(WorldScene world)
         {
             var map = world.CurrentMap;
