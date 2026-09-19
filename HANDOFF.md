@@ -396,16 +396,21 @@ items with real Cinders, fights with a policy rather than by mashing confirm,
 and grinds in a level-appropriate band after losing to a trainer.
 
 **Act 1 completes from a new save** — the first thing that has ever finished
-this game. Measured over 9 runs: **7 reached `act1done`**, in 9,070–16,918
-actions and 39–88 battles, ending around L18–21 with Elari in the party every
+this game. Measured over 14 runs: **12 reached `act1done`**, in 9,070–19,595
+actions and 39–106 battles, ending around L18–21 with Elari in the party every
 time.
 
-The other 2 did not, and they were not slow — they were **stuck**, at 8 and 10
-maps, burning the whole budget without clearing the first sigil. Progress is
-bimodal: clearing it opens the south gate and everything past it compounds, so
-a run either breaks through and snowballs to ~25 maps or circles the same few.
-Raising `--budget` does not rescue those runs. **That failure mode is the
-remaining known defect.**
+The other 2 were not slow, they were **stuck** — 8 and 10 maps, the whole
+budget spent, the first sigil never cleared, and a bigger budget does not
+rescue them. Progress is bimodal: clearing that sigil opens the south gate and
+everything past it compounds, so a run either breaks through and snowballs to
+~25 maps or circles the same few. **That stall is the remaining known defect.**
+
+The fight log is the thing to read when tuning. A healthy run loses to Vesna at
+party L5–6, loses Tovak once or twice around L9–L14, then takes him at L12–L17
+and clears Sable at L17–L20. Two runs lost Tovak at party **L14 against his ace
+of 13** — over-levelled and still beaten, which is the type matchup biting, not
+the curve.
 
 Read it as a competent player, not an average one, and know what it does not
 cover: input mapping, step animation, timing, and anything that only goes
