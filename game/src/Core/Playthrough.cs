@@ -67,7 +67,83 @@ public static class Playthrough
     /// <summary>Inputs one battle may take before it is called a hang.</summary>
     private const int BattleInputCap = 3000;
 
-    private sealed record Milestone(string Flag, int Step, int Level, int Top, int Party, int Cinders, string Map);
+    private sealed record Milestone(string Flag, int Step, double At, int Level, int Top, int Party, int Cinders, string Map);
+
+    /// <summary>
+    /// How long the run would take a person, in seconds.
+    ///
+    /// The harness measures actions, and an action is not a unit of time — a
+    /// tile step and a page of Vesna are both "1". So each kind is priced, two
+    /// of them off the game's own constants and two off stated assumptions:
+    ///
+    ///   walk    WorldScene.StepSeconds, 0.14s a tile. The game's figure.
+    ///   read    the real character count of the page, divided by whichever is
+    ///           slower — the reveal rate the player has set (52 cps by
+    ///           default) or a comfortable reading pace. Plus a keypress.
+    ///   battle  a flat per-input cost. Battle text is one terse line and many
+    ///           inputs are cursor moves with no text at all.
+    ///   menu    a keypress; shop and bag rows carry no prose.
+    ///
+    /// The breakdown is printed alongside the total so the assumptions can be
+    /// argued with rather than taken on faith. Nothing here affects the game.
+    /// </summary>
+    private sealed class Clock
+    {
+        /// <summary>Characters a second a person comfortably reads on screen.</summary>
+        private const double ReadRate = 18.0;
+
+        /// <summary>A button press, with no text to take in.</summary>
+        private const double Press = 0.22;
+
+        /// <summary>One battle input: a cursor move, or a confirm on a short line.</summary>
+        private const double BattleInput = 0.75;
+
+        public double Walk, Read, Battle, Menu;
+        public int Steps, Pages, BattleInputs, MenuInputs;
+        public long Characters;
+
+        /// <summary>
+        /// Pages seen for the first time, and what they cost.
+        ///
+        /// The walk re-talks to every NPC after any flag changes, so it reads
+        /// the same page several times over a run — 1,444 pages against a
+        /// corpus nearer 350. A person re-reads some of that and skips most of
+        /// it, so the run's total is an upper bound and this is the floor.
+        /// </summary>
+        private readonly HashSet<string> _seen = new();
+        public double FirstRead;
+        public long FirstCharacters;
+        public int FirstPages => _seen.Count;
+
+        public double Total => Walk + Read + Battle + Menu;
+
+        public void Step() { Steps++; Walk += World.WorldScene.StepSeconds; }
+        public void Press1() { Steps++; Walk += Press; }
+        public void Fight() { BattleInputs++; Battle += BattleInput; }
+        public void Screen() { MenuInputs++; Menu += Press; }
+
+        public void Page(int chars, string text)
+        {
+            Pages++;
+            Characters += chars;
+            var rate = Math.Min(UI.DialogueBox.RevealRate <= 0 ? ReadRate : UI.DialogueBox.RevealRate, ReadRate);
+            var cost = chars / rate + Press;
+            Read += cost;
+            if (_seen.Add(text)) { FirstRead += cost; FirstCharacters += chars; }
+        }
+
+        public string Describe() =>
+            $"walk {Span(Walk)} ({Steps:N0} tiles), read {Span(Read)} ({Pages:N0} pages, " +
+            $"{Characters:N0} characters), battle {Span(Battle)} ({BattleInputs:N0} inputs), " +
+            $"menus {Span(Menu)} ({MenuInputs:N0} inputs)";
+
+        /// <summary>The same run with every page read exactly once — the floor
+        /// under the estimate, where Total is the ceiling.</summary>
+        public double Floor => Walk + FirstRead + Battle + Menu;
+
+        public static string Span(double seconds) =>
+            seconds >= 3600 ? $"{seconds / 3600:F1}h" : $"{seconds / 60:F0}m";
+    }
 
     private static readonly StringBuilder Out = new();
     private static void Line(string s = "") { Out.AppendLine(s); GD.Print(s); }
@@ -259,6 +335,7 @@ public static class Playthrough
         var seenFlags = new HashSet<string>(state.Flags);
 
         var walker = new Walker();
+        var clock = new Clock();
         var fights = new List<(int Step, string Who, string Outcome, int Level, int FoeLevel)>();
         var battles = 0;
         var battleInputs = 0;
@@ -279,7 +356,7 @@ public static class Playthrough
             {
                 if (!seenFlags.Add(flag)) continue;
                 var w = root.DrivenWorld;
-                milestones.Add(new Milestone(flag, step, PartyLevel(state), TopLevel(state),
+                milestones.Add(new Milestone(flag, step, clock.Total, PartyLevel(state), TopLevel(state),
                                              state.LiveParty.Count, state.Cinders, w?.CurrentMapId ?? "?"));
                 walker.Progressed();
             }
@@ -302,6 +379,7 @@ public static class Playthrough
                     break;
                 }
                 brain!.Fight(battle, state);
+                clock.Fight();
                 await Frame(host);
                 continue;
             }
@@ -332,6 +410,7 @@ public static class Playthrough
                 // every optional fight is not a playthrough of this game — and
                 // no to the same speaker's second offer, because that one is
                 // always a rematch that grants nothing. See AcceptAsk.
+                clock.Page(dialogue.PageLength, dialogue.PageText);
                 if (dialogue.IsAsking) dialogue.Answer(walker.AcceptAsk());
                 else dialogue.Advance();
                 await Frame(host);
@@ -340,7 +419,7 @@ public static class Playthrough
 
             if (root.DrivenWorld is not { } world) { stopped = "the world disappeared"; break; }
 
-            if (!walker.Act(world, state))
+            if (!walker.Act(world, state, clock))
             {
                 stopped = walker.StuckReason ?? "nothing left to do and act1done never set";
                 break;
@@ -353,6 +432,27 @@ public static class Playthrough
         Line($"  {step:N0} actions, {battles} battles ({losses} trainer losses), " +
              $"{walker.MapsSeen.Count} maps entered, {walker.Talks} conversations, " +
              $"{walker.GrindBattles} actions spent grinding");
+        Line($"  a person would spend {Clock.Span(clock.Floor)}-{Clock.Span(clock.Total)} on this");
+        Line($"    {clock.Describe()}");
+        Line($"    of those pages {clock.FirstPages:N0} were new ({clock.FirstCharacters:N0} characters, " +
+             $"{Clock.Span(clock.FirstRead)}); the rest are the walk re-reading what it already saw");
+
+        // Where the run's landmarks fall through that time, which is the only
+        // way to answer "how far in is the first Elder" with a number rather
+        // than an impression. Measured against the run that actually finished,
+        // so it is a share of a real ending and not of a guess at one.
+        if (clock.Total > 0 && state.Flag("act1done"))
+        {
+            Line();
+            Line("=== where the landmarks fall ===");
+            foreach (var gate in new[] { "leaveEmberreach", "sigil1", "sigil2", "act1done" })
+            {
+                var hit = milestones.FirstOrDefault(m => m.Flag == gate);
+                if (hit is null) { Line($"  {gate,-18} never"); continue; }
+                Line($"  {gate,-18} {Clock.Span(hit.At),6}  {hit.At / clock.Total * 100,5:F1}% of the run" +
+                     $"   party L{hit.Level}, {hit.Party} caught, on {hit.Map}");
+            }
+        }
         Line($"  {walker.Spent:N0} cinders spent, {walker.Bought.Values.Sum()} items bought, " +
              $"{walker.Equipped.Count} held items equipped, {walker.Mends} items used out of battle, " +
              $"{walker.Switches} switches made in battle, {walker.RestTrips} trips back for a bed, " +
@@ -527,7 +627,7 @@ public static class Playthrough
             return true;
         }
 
-        public bool Act(WorldScene world, GameState state)
+        public bool Act(WorldScene world, GameState state, Clock clock)
         {
             // A shopkeeper opens a screen rather than a conversation, and it
             // holds input until something cancels it. Nothing in the main loop
@@ -535,7 +635,7 @@ public static class Playthrough
             // spent 18,500 of its 20,000 actions doing nothing at all. Closing
             // it stopped the hang and left the other half of the defect: it
             // walked out of every shop in the basin having bought nothing.
-            if (world.OpenScreen is UI.ShopScreen shop) return Shop(world, shop, state);
+            if (world.OpenScreen is UI.ShopScreen shop) { clock.Screen(); return Shop(world, shop, state); }
             if (world.OpenScreen is not null) { world.CloseMenu(); return true; }
 
             // "Busy" means dialogue, a screen or a trainer walking over owns
@@ -585,6 +685,7 @@ public static class Playthrough
             {
                 var cell = _path.Dequeue();
                 world.WalkOnto(cell.X, cell.Y);
+                clock.Step();
                 return true;
             }
 
@@ -603,6 +704,7 @@ public static class Playthrough
                 if (_talkTarget is { } reached) { _done.Add(reached); _talkTarget = null; _talkTries = 0; }
                 world.Face(Toward(world.PlayerCell, new Vector2I(target.x, target.y)));
                 Talks++;
+                clock.Press1();
                 world.Act();
                 return true;
             }

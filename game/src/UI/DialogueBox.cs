@@ -200,6 +200,16 @@ public partial class DialogueBox : CanvasLayer
     /// <summary>Whether the box is waiting on a yes/no rather than a page turn.</summary>
     public bool IsAsking => _choosing;
 
+    /// <summary>Characters on the page showing now. The playthrough harness
+    /// prices reading time off the real text rather than a page count.</summary>
+    internal int PageLength => _current.Length;
+
+    /// <summary>The page itself, so a re-read can be told from a first read.</summary>
+    internal string PageText => _current;
+
+    /// <summary>The reveal rate the player has set, in characters a second.</summary>
+    internal static float RevealRate => TextSpeed;
+
     /// <summary>
     /// One confirm press, with no input event behind it.
     ///

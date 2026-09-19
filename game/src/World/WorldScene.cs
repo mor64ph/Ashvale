@@ -23,7 +23,10 @@ namespace Ashvale.World;
 public partial class WorldScene : Node2D
 {
     public const int TileSize = 16;
-    private const double StepSeconds = 0.14;
+    /// <summary>Seconds to cross one tile. Internal because the playthrough
+    /// harness prices a walked route off the game's own figure rather than
+    /// a second copy of it.</summary>
+    internal const double StepSeconds = 0.14;
 
     /// <summary>How long a trainer stands with its marker up before walking over.</summary>
     private const double AlertSeconds = 0.55;

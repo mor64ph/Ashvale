@@ -46,6 +46,7 @@ public sealed class StoryBeats
         "wokeEmberreach", "accusationDone", "metElari", "leaveEmberreach",
         "sigil1", "sigil2",
         "cerisTalkedOnce", "metCeris", "coriumVisible", "act1done", "championBeaten",
+        "tovakMeasured",
         // The rival. metVesna is the gate every later Vesna scene checks.
         "metVesna", "vesnaRoadDone", "circleStoneArrival", "vesnaStoneMet",
         "beatVesna1", "vesnaVergeDone", "vesnaHollowDone", "vesnaWeftSighted",
@@ -387,12 +388,76 @@ public sealed class StoryBeats
             return;
         }
 
+        // The measure comes before the match. Tovak's whole creed is "show me
+        // you can take a blow and rise", and the player could not: he was met
+        // cold, fought once, and either won or hit a wall with no story around
+        // it. Measured across five runs, four lost to him at least once anyway
+        // — at party L9, L10, L12 and L14 — so the beat was already happening
+        // and reading as the game being broken.
+        //
+        // The flag is set before the bout rather than after it, because a loss
+        // wipes the party and GameRoot does not run OnEnd on a wipe. Setting it
+        // here means the measure happens exactly once however it ends, and the
+        // next visit is the real challenge.
+        if (_state.SetFlag("tovakMeasured"))
+        {
+            _dialogue.Say(new[]
+            {
+                "Elder Tovak: So. Emberreach's stray, and a spirit that shouldn't exist. The Circle of Stone cares for neither. It cares whether you can stand.",
+                "Elder Tovak: The Cinderfall took my sons, my sight in one eye, and the taste of clean water. I am still here. That is the only lesson I have.",
+                "Elder Tovak: You want the Sigil. Everyone wants the Sigil. First I take a measure, and a measure is not a match — I am not going to be kind about it.",
+                "He does not call for the young one at his heel. He calls for the thing behind the pillars, and it takes its time coming.",
+            }, onDone: TovakMeasure);
+            return;
+        }
+
         _dialogue.Say(new[]
         {
-            "Elder Tovak: So. Emberreach's stray, and a spirit that shouldn't exist. The Circle of Stone cares for neither. It cares whether you can stand.",
-            "Elder Tovak: The Cinderfall took my sons, my sight in one eye, and the taste of clean water. I am still here. That is the only lesson I have.",
-            "Elder Tovak: Show me you can take a blow and rise. Then we will talk about Sigils.",
+            "Elder Tovak: Back. Good. Most of them measure once and find somewhere else to be.",
+            "Elder Tovak: That was never a fight you could win. It was a question, and you answered it by standing up afterwards.",
+            "Elder Tovak: Now the match. Show me you can take a blow and rise — this time with the Sigil on the table.",
         }, onDone: () => TovakBattle(rematch: false));
+    }
+
+    /// <summary>
+    /// The measure: one Wyldkin, well above anything the road has handed the
+    /// player, and no Sigil riding on it.
+    ///
+    /// Deliberately not made unwinnable. A party that has genuinely outgrown
+    /// this part of the basin can take it, and taking it hands the Sigil there
+    /// and then — being forced to lose a fight you were winning is the failure
+    /// mode a scripted defeat has, and an escape hatch costs nothing. Everyone
+    /// else loses, which is the point, and loses without paying for it: no
+    /// reward to miss and the wipe's own walk home lands one door from the hall
+    /// that heals.
+    /// </summary>
+    private void TovakMeasure()
+    {
+        _world.StartStoryBattle(new WorldScene.StoryBattle
+        {
+            Foes = new List<Wyldkin> { Wyldkin.Create("monolith", 20) },
+            TrainerName = "Elder Tovak",
+            Reward = 0,
+            IntroText = "Elder Tovak: This one has been with me since before the ash. Mind the feet.",
+            OnWin = () =>
+            {
+                _state.SetFlag("sigil1");
+                _state.GiveItem("greatersalve", 2);
+            },
+            OnEnd = () => _dialogue.Say(_state.Flag("sigil1")
+                ? new[]
+                {
+                    "Elder Tovak: ...Well. That is the first time in nine years the measure has gone the other way.",
+                    "Elder Tovak presses a chip of black glass into your palm — the SIGIL OF STONE. (He also handed you 2 Greater Salves.)",
+                    "Elder Tovak: I will not pretend I planned that. Take the road south, before I think about it too long.",
+                    "(The south gate of the Circle of Stone is open.)",
+                }
+                : new[]
+                {
+                    "Elder Tovak: There. That is what it looks like when the ground wins.",
+                    "Elder Tovak: Mend them. Eat something. Come back when you are not doing me the courtesy of pretending that did not hurt.",
+                }),
+        });
     }
 
     /// <summary>
