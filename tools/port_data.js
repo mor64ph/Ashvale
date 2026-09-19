@@ -292,6 +292,30 @@ const MAP_FIXUPS = [
     },
   },
   {
+    map: '*',
+    why:
+      'Doran is cut. He fought Kael in the same two Sigil towns the rival ' +
+      'already fights him in, and his locations were a strict subset of hers. ' +
+      'Everything his two scenes did — the pacing beat before an Elder, and ' +
+      'what a Circle will and will not hand a stranger — is folded into Vesna. ' +
+      'design/05-STORY-BIBLE.md §10.5.',
+    apply(maps) {
+      const want = [
+        ['circle_stone', 'doran', 'doranStone'],
+        ['circle_haven', 'doran2', 'doranHaven'],
+      ];
+      for (const [mapId, id, beat] of want) {
+        const npc = maps[mapId].npcs.find((n) => n.id === id);
+        if (!npc) throw new Error(`no npc '${id}' in '${mapId}' to remove — fixup is stale`);
+        if (!npc.talkAction || npc.talkAction.beat !== beat) {
+          throw new Error(`'${mapId}/${id}' no longer talks to the '${beat}' beat — fixup is stale`);
+        }
+        maps[mapId].npcs = maps[mapId].npcs.filter((n) => n !== npc);
+      }
+      return `removed Doran from ${want.map(([m]) => m).join(' and ')}`;
+    },
+  },
+  {
     map: 'emberreach',
     why:
       "Maren's Forge is unreachable in the shipped legacy build. Its only " +
@@ -634,7 +658,8 @@ function addRival(data) {
   console.log('\nsynthesised content:');
 
   // The first sighting rides on route1's map entry rather than a trigger, so
-  // it cannot be walked around — the same trick circleStoneEnter uses for Doran.
+  // it cannot be walked around — the same trick circleStoneEnter uses to put
+  // her in front of the player before Tovak.
   if (data.maps.route1.onEnter !== undefined) {
     throw new Error(`route1 already runs onEnter '${data.maps.route1.onEnter}'; the rival's first sighting would overwrite it`);
   }

@@ -131,7 +131,7 @@ python -m tools.audio.build     # regenerate all procedural audio
 | iOS export | not attempted; needs a Mac |
 | APK on real hardware | **the APK builds but has never been installed or run on a device** — see §4 |
 | Act 2+ content | not written. The game is Act 1 only |
-| Act 1 **writing** | structurally complete, narratively thin: **6,622 words measured** against a PRD target of 8–12 hours. Half the walkable map has almost no script. See [design/05-STORY-BIBLE.md](design/05-STORY-BIBLE.md) §9 |
+| Act 1 **writing** | structurally complete, narratively thin: **6,721 words measured** against a PRD target of 8–12 hours. Half the walkable map has almost no script. See [design/05-STORY-BIBLE.md](design/05-STORY-BIBLE.md) §9 |
 
 ---
 
@@ -344,11 +344,11 @@ Roughly in order of value per unit effort:
 - **Play the game end to end.** Everything is verified headlessly or from
   screenshots. Nobody has sat down and played Act 1 through on the Godot
   build, and that is the gap most likely to be hiding something.
-- **More Act 1 writing, before any Act 2 writing.** 6,622 measured words across
+- **More Act 1 writing, before any Act 2 writing.** 6,721 measured words across
   32 maps and 128 NPCs. Crossreed, Cinderhearth, Voltspire, Cael Hollow,
   Reedhollow and Tidereach are walkable, populated and nearly silent.
   [design/05-STORY-BIBLE.md](design/05-STORY-BIBLE.md) has the measurement, the
-  cast, and fourteen open questions the story has not answered yet.
+  cast, and thirteen open questions the story has not answered yet.
 - **Act 2 content.** The engine, menus, shops, quests and battle system all
   work; what is missing is written content. Maps and NPCs are plain JSON in
   `game/data/`, so this is authoring, not engineering. Note the PRD puts Act 2

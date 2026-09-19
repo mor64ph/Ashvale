@@ -740,31 +740,6 @@
         }
       },
       {
-        "id": "doran",
-        "x": 14,
-        "y": 5,
-        "facing": "down",
-        "kind": "human",
-        "colors": {
-          "hair": "#c05a2a",
-          "body": "#3a3a5a",
-          "skin": "#e8c090"
-        },
-        "name": "Doran",
-        "visibleIf": {
-          "allOf": [
-            {
-              "flag": "metDoran",
-              "negate": false
-            }
-          ]
-        },
-        "talkAction": {
-          "kind": "beat",
-          "beat": "doranStone"
-        }
-      },
-      {
         "id": "stonefolk1",
         "x": 4,
         "y": 4,
@@ -1210,23 +1185,6 @@
     },
     "onEnter": "havenEnter",
     "npcs": [
-      {
-        "id": "doran2",
-        "x": 8,
-        "y": 3,
-        "facing": "down",
-        "kind": "human",
-        "colors": {
-          "hair": "#c05a2a",
-          "body": "#3a3a5a",
-          "skin": "#e8c090"
-        },
-        "name": "Doran",
-        "talkAction": {
-          "kind": "beat",
-          "beat": "doranHaven"
-        }
-      },
       {
         "id": "weftfolk1",
         "x": 5,

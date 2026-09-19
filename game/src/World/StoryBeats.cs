@@ -44,12 +44,12 @@ public sealed class StoryBeats
     public static readonly string[] GrantableFlags =
     {
         "wokeEmberreach", "accusationDone", "metElari", "leaveEmberreach",
-        "metDoran", "beatDoran1", "sigil1", "beatDoran2", "sigil2",
+        "sigil1", "sigil2",
         "cerisTalkedOnce", "coriumVisible", "act1done", "championBeaten",
         // The rival. metVesna is the gate every later Vesna scene checks.
-        "metVesna", "vesnaRoadDone", "vesnaStoneMet", "beatVesna1",
-        "vesnaVergeDone", "vesnaHollowDone", "vesnaWeftMet", "beatVesna2",
-        "vesnaLedger",
+        "metVesna", "vesnaRoadDone", "circleStoneArrival", "vesnaStoneMet",
+        "beatVesna1", "vesnaVergeDone", "vesnaHollowDone", "vesnaWeftSighted",
+        "vesnaWeftMet", "beatVesna2", "vesnaLedger",
     };
 
     /// <summary>Every beat name the map data may reference.</summary>
@@ -60,8 +60,8 @@ public sealed class StoryBeats
         // Reached from npc.talk rather than a trigger. These were dropped by
         // the porter until portNpcTalk existed, which left all three Act 1
         // progression gates unreachable.
-        "maren", "villager", "accuser", "shopkeeper", "doranStone", "tovak",
-        "doranHaven", "sable", "trialMaster",
+        "maren", "villager", "accuser", "shopkeeper", "tovak", "sable",
+        "trialMaster",
         "vesnaRoad", "vesnaStone", "vesnaVerge", "vesnaHollow", "vesnaWeft",
     };
 
@@ -91,9 +91,7 @@ public sealed class StoryBeats
             case "villager": Villager(arg); break;
             case "accuser": Accuser(); break;
             case "shopkeeper": Shopkeeper(); break;
-            case "doranStone": DoranStone(); break;
             case "tovak": Tovak(); break;
-            case "doranHaven": DoranHaven(); break;
             case "sable": Sable(); break;
             case "trialMaster": TrialMaster(); break;
             default:
@@ -244,25 +242,42 @@ public sealed class StoryBeats
 
     // ===== BEAT 5 / 7: circle entries ====================================
 
+    // Both Circle arrivals put the rival in front of the player before the
+    // Elder is. That pacing beat used to be Doran's, at both towns; he fought
+    // Kael in the same two places Vesna does and nowhere she does not, so his
+    // two scenes were folded into hers. See design/05-STORY-BIBLE.md §10.5.
+
     private void CircleStoneEnter()
     {
-        if (!_state.SetFlag("metDoran")) return;
+        if (!_state.SetFlag("circleStoneArrival")) return;
         _dialogue.Say(new[]
         {
-            "A Warden about your age is drilling in the yard, and stops when he sees you.",
-            "Doran: New face. You came up the south road, so you're either lost or you want the Sigil.",
-            "Doran: Tovak doesn't hand those out. Beat me first and I'll tell him you're worth the hour.",
+            "The Circle of Stone is a ring of grey houses set around a memorial, and the memorial carries more names than the town has doors.",
+            "Someone is already kneeling at the foot of it, working down the first column. There is a stub of charcoal worn to nothing beside her knee and she is most of the way through the next one.",
+            "Vesna: Four hundred and eleven names on this stone. The Hollow holds three hundred and eighty. I walked a day and a half for the thirty-one, and I'll copy all four hundred and eleven to be certain which thirty-one they are.",
+            "Vesna: Tovak's at the south end. He won't hand you the Sigil — nobody in this Circle hands anybody anything, it's very nearly the creed — so you'll have to be worth his hour first.",
+            "Vesna: You're still down as 'nothing yet.' I left the line open instead of closing it, which is not a thing I do. Come and correct it before you go to him.",
+            "She is writing again before she has finished the sentence.",
         });
     }
 
     private void HavenEnter(bool firstVisit)
     {
         if (!firstVisit) return;
-        _dialogue.Say(new[]
+
+        var pages = new List<string>
         {
             "The Verge opens onto impossible green. Terraced gardens climb the ridge; clean water runs in carved channels; children chase a Puddlepup through the rows.",
             "Elari: It's alive here. I'd almost forgotten the ash ever allowed that.",
-        });
+        };
+
+        if (_state.SetFlag("vesnaWeftSighted"))
+        {
+            pages.Add("Down at the near channel someone has taken her boots off and put her feet in the water. The book lies face-down on the bank beside her.");
+            pages.Add("Elari: She was sitting on the Verge behind us. I watched that road the whole way down and I never saw her pass.");
+        }
+
+        _dialogue.Say(pages.ToArray());
     }
 
     // ===== Maren — the gate out of Emberreach ============================
@@ -352,31 +367,6 @@ public sealed class StoryBeats
         "Vendor: Stoneside Provisions. Everything a Warden needs to keep breathing. Have a look.",
         onDone: () => _world.OpenShopById("circle_stone"));
 
-    private void DoranStone()
-    {
-        if (_state.Flag("beatDoran1"))
-        {
-            _dialogue.Say(new[]
-            {
-                "Doran: Tovak first. Then the road south, then the Weft — that's where the real Wardens gather.",
-                "Doran: I'll be there before you. Try to keep up.",
-            });
-            return;
-        }
-
-        _dialogue.Say("Doran: Ready for round two? Come on then.", onDone: () =>
-            _world.StartStoryBattle(new WorldScene.StoryBattle
-            {
-                Foes = new List<Wyldkin> { Wyldkin.Create("cindermouse", 8) },
-                TrainerName = "Doran",
-                Reward = 120,
-                OnWin = () => _state.SetFlag("beatDoran1"),
-                OnEnd = () => _dialogue.Say(_state.Flag("beatDoran1")
-                    ? "Doran: Hah — fine. You've got something. Go see Tovak; he'll want to test it himself."
-                    : "Doran: Patch up and try me again. I can do this all afternoon."),
-            }));
-    }
-
     // Tovak grants sigil1, which gates the road south out of the Circle of Stone.
     private void Tovak()
     {
@@ -436,38 +426,6 @@ public sealed class StoryBeats
     }
 
     // ===== Circle of the Weft ============================================
-
-    private void DoranHaven()
-    {
-        if (_state.Flag("beatDoran2"))
-        {
-            _dialogue.Say(new[]
-            {
-                "Doran: Twice now. I should be furious. Instead I keep wanting to see how far you go.",
-                "Doran: Get Sable's Sigil. And whatever's south of here past the gardens — the growers won't say. Be careful, Emberreach.",
-            });
-            return;
-        }
-
-        _dialogue.Say(new[]
-        {
-            "Doran: Told you I'd beat you here. The Weft's Elder is a different animal from Tovak — she fights like a garden: slow, patient, and suddenly you're strangled in vines.",
-            "Doran: But first — I owe myself a rematch, and my team's not the pushover you met at the Circle of Stone. Come on!",
-        }, onDone: () => _world.StartStoryBattle(new WorldScene.StoryBattle
-        {
-            Foes = new List<Wyldkin>
-            {
-                Wyldkin.Create("cinderhound", 14),
-                Wyldkin.Create("emberat", 15),
-            },
-            TrainerName = "Doran",
-            Reward = 320,
-            OnWin = () => _state.SetFlag("beatDoran2"),
-            OnEnd = () => _dialogue.Say(_state.Flag("beatDoran2")
-                ? "Doran: Hah — okay. OKAY. Go see Sable. This isn't over, it's just... not today."
-                : "Doran: Patch up and try me again. I can do this all afternoon."),
-        }));
-    }
 
     // Sable grants sigil2, which gates the path to the Corium ridge and the
     // Act 1 finale.
@@ -532,9 +490,11 @@ public sealed class StoryBeats
 
     // ===== Vesna — the rival =============================================
     //
-    // Six appearances across Act 1, two of them battles. She is never a
-    // progression gate: nothing she does opens a warp, so a player who walks
-    // past her every time still finishes the Act. See design/05-STORY-BIBLE.md.
+    // Six appearances across Act 1, two of them battles, plus the two Circle
+    // arrivals above that put her in front of the player before the Elder is.
+    // She is never a progression gate: nothing she does opens a warp, so a
+    // player who walks past her every time still finishes the Act. See
+    // design/05-STORY-BIBLE.md.
     //
     // Kael never speaks, so she does the talking for both of them — every
     // scene she files a one-line classification of him, and every one of them
@@ -589,7 +549,7 @@ public sealed class StoryBeats
             {
                 "Vesna: I don't fight the same person twice in one town. It skews the entry.",
                 "Vesna: Go and get hit by Tovak until he likes you. That's the whole ritual — thirty years he's been running it and he's never once noticed it's a ritual.",
-                "Vesna: Then south. I'll be ahead of you.",
+                "Vesna: Then south, past the Verge, to the Circle that grows things instead of enduring them. Both of them will tell you that's the whole difference, and both of them are right. I'll be there first.",
             });
             return;
         }
@@ -603,7 +563,7 @@ public sealed class StoryBeats
         _dialogue.Say(new[]
         {
             "She is at the memorial, copying names. Four pages filled, and she is not a third of the way down the stone.",
-            "Vesna: Your friend with the loud team came over to be friendly at me. Doran. Asked what my favourite Wyldkin was. I told him I don't keep favourites, I keep entries, and he laughed like I'd made a joke.",
+            "Vesna: One of the wardens drilling in the yard came over to be friendly at me. Asked what my favourite Wyldkin was. I told him I don't keep favourites, I keep entries, and he laughed like I'd made a joke.",
             "Vesna: You, though. You're a problem, and I don't care for problems left out in the open where anyone might pick one up.",
             "Vesna: I looked Emberreach up in the Hollow's rolls. Births, deaths, intake. Seventeen years back there's you — 'boy, unnamed, found' — and after that nothing. No parents. No line. A blank where the ink goes.",
             "Vesna: So I'm going to do the one honest thing available to me, and take a measurement.",
@@ -722,6 +682,9 @@ public sealed class StoryBeats
             "Vesna: It runs clean. Three beds of reed and a bank of char, and it comes out clean enough to drink.",
             "Vesna: In the Hollow we boil it twice and it still tastes like the end of the world.",
             "She puts her boots back on. Composure shuts like a door.",
+            "Vesna: Sable, before you ask. Which you won't.",
+            "Vesna: Forty-one challengers in the Hollow's record and thirty-six of them lost on the fifth turn or later. She doesn't win quickly. She lets a fight get long, and by the time it's long it is already finished.",
+            "Vesna: I'm telling you because a result you get while blind isn't a result, it's an accident, and I can't file an accident. That isn't kindness. It's hygiene.",
             "Vesna: Right. You've been doing well. I've had to watch you do well, which is a good deal worse than losing to you.",
             "Vesna: The gloamkit isn't a gloamkit any more. It found whatever it wanted in the dark somewhere past Crossreed and it hasn't looked at me the same way since.",
             "Vesna: Show me the part of you that isn't the moth.",

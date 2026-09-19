@@ -130,7 +130,7 @@ engine of the rival in §7.
 ### Register **[SHIPPED]**
 
 Names are short, consonant-forward, faintly Anglo-Nordic, one word:
-Maren, Ceris, Doran, Tovak, Sable, Kael, Vesna, Alder, Aurelia. Surnames are
+Maren, Ceris, Tovak, Sable, Kael, Vesna, Alder, Aurelia. Surnames are
 rare enough to be significant — **Voss** is the only one that matters.
 
 Dialogue is terse. People in Ashvale do not make speeches; they say the hard
@@ -237,22 +237,25 @@ Ashborn Legion recruiter. One scene, plus a repeat line. Sympathetic,
 unhurried, correct about the facts. Hints at the Legion's leader being a woman
 whom the ash took something from. First contact, not confrontation. **[PRD]**
 
-### Doran **[SHIPPED]**
-Here the PRD and the build disagree, and it matters.
+### Doran — **cut** **[LOCKED]**
+He is not in the build any more, and this entry exists so the deletion is
+auditable rather than a name that quietly stopped appearing.
 
-The PRD asks for a "Rival Warden — recurring foil", and the author's position is
-that no rival was ever created. What the build actually has is **Doran**: a
-Warden of Kael's age who appears at the Circle of Stone, fights him, turns up at
-the Weft ahead of him, fights him again, and loses both times with good grace.
-That is a rival in embryo — but he has no origin, no motive beyond wanting to be
-first, no starter of his own, no scene that is not "gatekeeper before the
-Elder", and he vanishes after the Weft.
+Doran was a Warden of Kael's age who fought him in the yard at the Circle of
+Stone and again at the Weft, and lost both times with good grace. He was a rival
+in embryo, written before there was a rival: no origin, no motive beyond wanting
+to be first, no starter of his own, and no scene that was not "gatekeeper before
+the Elder".
 
-This bible keeps him as **the friendly competitor**, distinct from the rival
-proper: the one person on the road who likes Kael for no reason and does not
-require him to explain himself. That is a real role and the build already fills
-it. **[DRAFT]** — whether Doran survives, merges into Vesna, or is cut is
-§10.5.
+Once Vesna existed he was redundant in the most literal way. His two locations
+were a strict subset of her five, and the two towns he fought Kael in were the
+two towns she fights him in. Two recurring young Wardens, same age bracket, same
+road, same pair of Sigil towns, and only one of them had a reason to be there.
+
+He was **merged into Vesna, not simply deleted** — §10.5 records the decision
+and §7 records what she absorbed. The structural job he was doing is real and is
+still done: somebody stands between the player and each Elder, and somebody says
+out loud that a Circle does not hand a Sigil to a stranger.
 
 ### Vesna **[DRAFT — the rival, specified in §7]**
 
@@ -297,9 +300,9 @@ shipped team levels. "Gate" is the story flag that opens the next area.
 | 2 | Emberreach, hostility, caretaker, tutorial | `emberreachEnter` wake scene; 3 cold villagers; Maren at the forge | — |
 | 3 | Lake-forest, meet Elari, capture tutorial | `elariGlade`; grants Elari Lv5, 3 Bond Orbs, 2 Salves; scripted Cindermouse Lv4 | `metElari` |
 | 4 | Return, final straw, caretaker's gift, leave | `accusationDone` accusation scene; Maren names Alder Voss, gives 300 cinders and supplies | **`leaveEmberreach`** |
-| 5 | Tribal Circle #1, rival introduced, Sigil #1 | Ashen Road → Circle of Stone. **Vesna meets him on the road**; Doran in the yard; Doran Lv8; Tovak (Gravelkin 11 / Monolith 13) | **`sigil1`** |
+| 5 | Tribal Circle #1, rival introduced, Sigil #1 | Ashen Road → Circle of Stone. **Vesna meets him on the road**, then again at the memorial on arrival; **her first fight**; Tovak (Gravelkin 11 / Monolith 13) | **`sigil1`** |
 | 6 | Ashborn first contact, not a battle | `ceris` on the Long Verge, trigger + NPC. **Vesna's reaction scene two rows south** | — |
-| 7 | Tribal Circle #2, contrast, rival rematch, Sigil #2 | Circle of the Weft. Doran (Cinderhound 14 / Emberat 15); **Vesna's second fight**; Sable (Marshmaw 16 / Verdania 18) | **`sigil2`** |
+| 7 | Tribal Circle #2, contrast, rival rematch, Sigil #2 | Circle of the Weft. **Vesna sighted at the channel on arrival, then her second fight**; Sable (Marshmaw 16 / Verdania 18) | **`sigil2`** |
 | 8 | Corium sighting, no battle, mythic | `coriumSighting` on the Cinderfall Overlook; Kinlog logs `??? — data corrupted` | `coriumVisible` |
 | 9 | Act 1 close, father breadcrumb, keep travelling | `Act1Close`: the Deepvault fragment, **Vesna's ledger scene**, credits | `act1done` |
 
@@ -393,7 +396,8 @@ gets to disagree with her. Her arc is measured by how wrong the entries are.
 | Where | The entry |
 |---|---|
 | Ashen Road | *"Emberreach. Seventeen. Won't speak. Category: nothing yet."* |
-| Circle of Stone | *"Amend. Not nothing. Stubborn — and not the loud kind."* |
+| Circle of Stone, arriving | *"You're still down as 'nothing yet.' I left the line open instead of closing it, which is not a thing I do."* |
+| Circle of Stone, after the fight | *"Amend. Not nothing. Stubborn — and not the loud kind."* |
 | The Long Verge | *"Amend: he thinks he's picked a side. He hasn't. There are no sides. There's a list, and every last person is on it."* |
 | Cael Hollow | She shuts the book. Nothing is written. |
 | Circle of the Weft | *"Amend: he is better than I am. I've put that down in ink, because I know I won't want it there later."* |
@@ -402,6 +406,12 @@ gets to disagree with her. Her arc is measured by how wrong the entries are.
 The last one is correct, and it is about his father, not about him. That is the
 turn: the first entry she gets right is the one that stops being about the
 person in front of her.
+
+The two Circle-of-Stone rows are one town and two entries, and they are the
+merge in §10.5 showing through. She files a holding note when the player walks
+in, and the fight makes her correct it inside the same hour. It is the only
+place in the Act where the device fires twice, and it is the one place the
+pacing needed a rung — it is exactly where Doran's warm-up fight used to sit.
 
 ### The starter, and why it plays against Elari
 
@@ -429,20 +439,32 @@ explaining anything.
 | Circle of Stone | Dustcrow, **Gloamkit** | ace = `max(11, party avg + 1)` | 220 |
 | Circle of the Weft | Echoling, Dustcrow, **Umbrafang** | ace = `max(18, party avg + 2)` | 460 |
 
-Both scale to the party, which none of Doran's do. She is always a level or two
-ahead — mechanically, because the player may arrive having cleared the whole
-optional west; narratively, because being a step ahead of Kael is the character.
+Both scale to the party. She is always a level or two ahead — mechanically,
+because the player may arrive having cleared the whole optional west;
+narratively, because being a step ahead of Kael is the character.
+
+These are still the only two fights she has. The merge (§10.5) deliberately did
+**not** add a third and a fourth in the towns Doran fought in, because they are
+the same two towns: two Wardens each fighting Kael twice in one place is the
+redundancy, and four fights would have been the redundancy kept and rebranded.
+What his scenes carried moved into hers as writing and as placement instead.
 
 ### Where she appears
 
-Six scenes, two of them battles. Placement is synthesised in
-`tools/port_data.js`; dialogue and teams are in `game/src/World/StoryBeats.cs`.
+Six scenes, two of them battles, and two of the six now open with an arrival
+beat that announces her before the player can reach the Elder. Placement is
+synthesised in `tools/port_data.js`; dialogue and teams are in
+`game/src/World/StoryBeats.cs`.
 
 1. **Ashen Road (`route1`)** — first meeting. Introduced by the map's `onEnter`,
    which is unmissable because this is the only road out of Emberreach. She is
    kneeling at a wrecked cart copying a serial plate. Files him as *nothing yet*.
-2. **Circle of Stone (`circle_stone`)** — at the Cinderfall memorial, copying
-   names. Reveals she looked him up and found a blank. **First battle.**
+2. **Circle of Stone (`circle_stone`)** — announced by the map's `onEnter`,
+   which is the beat that used to introduce Doran: she is already at the
+   Cinderfall memorial counting names, she says out loud that the Circle will
+   not hand a stranger a Sigil, and she tells the player to come to her before
+   Tovak. Talking to her at the memorial reveals she looked him up and found a
+   blank. **First battle.**
 3. **The Long Verge (`route2`)** — trigger pair plus NPC, two rows south of the
    Ceris scene, sitting in the exact spot Ceris sat in. The ideology scene. Has
    an alternate opening if the player reached the Verge from the west and has
@@ -451,8 +473,11 @@ Six scenes, two of them battles. Placement is synthesised in
    Remembering Stone with the book shut. Her father. *"You're good at this. The
    nothing. I had it down as a defect."* The humanising scene, deliberately on
    the path only an explorer takes.
-5. **Circle of the Weft (`circle_haven`)** — boots off at the clean-water
-   channel, the least composed she is ever seen. **Second battle.**
+5. **Circle of the Weft (`circle_haven`)** — sighted from the gate on arrival,
+   because she got there first again and Elari cannot work out how. Boots off at
+   the clean-water channel, the least composed she is ever seen; she gives the
+   player the Archive's read on Sable before the fight, which is Doran's old
+   scouting line rebuilt out of evidence instead of simile. **Second battle.**
 6. **Cinderfall Overlook** — inside `Act1Close`, between the research fragment
    and the credits, so it cannot be missed. She reads *A. Voss* over his
    shoulder, finds the page without looking, and the rivalry changes shape.
@@ -480,6 +505,14 @@ Her NPC records, her visibility gates, `route1`'s `onEnter` and the Verge
 triggers are **synthesised in `tools/port_data.js`**, alongside the derived
 species fields the porter already adds. `game/data/*.json` is regenerated from
 frozen `legacy-web/` sources, so this is what survives `node tools/port_data.js`.
+
+The two Circle arrival beats are the exception: `circleStoneEnter` and
+`havenEnter` are legacy `onEnter` hooks that already existed, so she rides them
+rather than adding anything to the map data. Deleting Doran did need the porter,
+because his two NPCs come out of frozen `legacy-web/js/data/maps.js` — that is a
+`MAP_FIXUPS` entry which asserts both are still present and still talking to the
+beats they used to talk to, so a re-authored Circle fails the port instead of
+quietly putting him back.
 
 Everything she says and every team she fields is in `StoryBeats.cs`, because
 that is where all the other Act 1 script already lives. The split the data
@@ -571,12 +604,12 @@ Counted, not estimated: every dialogue string in `game/data/maps.json`
 messages), every quest title, description and step in `game/data/quests.json`,
 and every prose string literal in `StoryBeats.cs`.
 
-| | Before this work | After |
-|---|---|---|
-| Story beats (`StoryBeats.cs`) | 2,103 | 3,771 |
-| Map dialogue (`maps.json`) | 2,358 | 2,434 |
-| Quests (`quests.json`) | 417 | 417 |
-| **Total written words** | **4,878** | **6,622** |
+| | Before the rival | After the rival | After the Doran merge |
+|---|---|---|---|
+| Story beats (`StoryBeats.cs`) | 2,103 | 3,771 | 3,870 |
+| Map dialogue (`maps.json`) | 2,358 | 2,434 | 2,434 |
+| Quests (`quests.json`) | 417 | 417 | 417 |
+| **Total written words** | **4,878** | **6,622** | **6,721** |
 
 The PRD targets **8–12 hours** for Act 1.
 
@@ -592,6 +625,13 @@ magnitude.
 Adding the rival moved it to 6,622 (+36%), which changes the number and not the
 verdict.
 
+Folding Doran into Vesna (§10.5) is a further net **+99 words**, all of them in
+`StoryBeats.cs`, for a total of **6,721**. Two scenes came out and what replaced
+them is longer than what it replaced, which is the expected shape of a merge
+that keeps the work the cut scenes were doing rather than just deleting them.
+`maps.json` does not move at all: Doran's two NPCs carried a name and a talk
+hook and not one word of dialogue of their own.
+
 For scale: the two Elders have three scenes between them. Maren, who raised the
 protagonist, has three. Cinderhearth — a town belonging to the faction that
 wants to end the world — has five NPCs and no story at all.
@@ -602,6 +642,10 @@ wants to end the world — has five NPCs and no story at all.
 
 Not a wishlist. These are the specific places where this document declines to
 invent, and where the author's version of the story should land.
+
+A resolved question keeps its number and says how it was resolved rather than
+disappearing, because these numbers are cited from §11 and from comments in the
+code. Thirteen of the fourteen are still open.
 
 1. **How long ago was the Cinderfall?** Never stated. Kael is 17 and postdates
    it; Vesna's father has been dying for eight years; Ceris's family took nine.
@@ -616,10 +660,18 @@ invent, and where the author's version of the story should land.
 4. **What is the Cinder Court?** Nothing is established. Act 1 could plant it
    cheaply — there are unused institutions sitting in Cael Hollow and
    Cinderhearth — but only once it means something.
-5. **Doran and Vesna.** Two recurring young Wardens who both fight Kael twice
-   in the same two towns. Keep both as competitor-and-rival, merge them, or cut
-   Doran? This document keeps both and flags the redundancy rather than
-   resolving it unilaterally.
+5. ~~**Doran and Vesna.**~~ **Resolved: Doran is cut and merged into Vesna.**
+   **[LOCKED]** His two locations were a strict subset of her five, and the two
+   towns he fought Kael in were the two towns she fights him in; he had no
+   origin, no motive, no starter, and no scene that was not "gatekeeper before
+   the Elder", and she has all of those. Merged rather than deleted, because he
+   was doing two jobs worth keeping: the pacing beat that puts somebody in front
+   of the player before each Elder, and saying out loud that a Circle does not
+   hand a Sigil to a stranger. Both now belong to her — the first as arrival
+   beats on `circleStoneEnter` and `havenEnter`, the second in her own voice at
+   the memorial. He gained her no new battles; see §7. What his removal cost:
+   nothing gated. `metDoran`, `beatDoran1` and `beatDoran2` opened no warp and
+   no quest, so no flag changed hands.
 6. **Cinderhearth and Cael Hollow.** A Legion town you can walk into freely, and
    a sealed Deepvault-era vault "nobody living set", both with no story. The
    vault in particular is one warp away from the Act 2 hook and is currently a
@@ -654,7 +706,11 @@ discovered.
 - **Anything tagged [DRAFT] is free.** Vesna included: she gates nothing, so
   deleting her cannot make the game unfinishable. The removal is her block in
   `StoryBeats.cs`, her entries in `GrantableFlags` and `KnownBeats`, and
-  `addRival()` in `tools/port_data.js`.
+  `addRival()` in `tools/port_data.js`. Since the merge it is slightly more than
+  that: `circleStoneEnter` is hers outright and `havenEnter` has a paragraph of
+  her in it, and both are Act 1 arrival beats that have to keep working without
+  her. Doran is not a fallback — he is gone, and the `MAP_FIXUPS` entry that
+  removes him would have to come out too.
 - **Anything tagged [SHIPPED] costs a code change**, and there are only two
   files: `game/src/World/StoryBeats.cs` for scripted beats, and
   `tools/port_data.js` for anything that has to end up in `game/data/*.json`.
