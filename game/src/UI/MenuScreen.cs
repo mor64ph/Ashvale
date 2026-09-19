@@ -159,9 +159,39 @@ public abstract partial class MenuScreen : CanvasLayer
 
     protected virtual void OnCancel() => Close();
 
-    /// <summary>Closes from outside, as a cancel press would. Used by the
-    /// playthrough harness, which has to be able to leave a shop.</summary>
+    // The surface the playthrough harness drives a screen through. Each of
+    // these is exactly one press of the matching action in _Input above, so a
+    // shop run made through them costs the same keystrokes, and is refused in
+    // the same places, as one made by hand. Kept here rather than on
+    // ShopScreen so no individual screen has to know the harness exists.
+
+    /// <summary>Closes from outside, as a cancel press would. The harness has
+    /// to be able to leave a shop.</summary>
     internal void Dismiss() => OnCancel();
+
+    /// <summary>Rows the cursor can be on, and which one it is on.</summary>
+    internal int DriveRows => Count;
+    internal int DriveRow => Cursor;
+
+    /// <summary>One up/down press.</summary>
+    internal void DriveMove(int step)
+    {
+        if (Count <= 0) return;
+        Cursor += step;
+        OnCursorMoved();
+        Refresh();
+    }
+
+    /// <summary>One left/right press, where the screen reads them.</summary>
+    internal void DriveHorizontal(int step)
+    {
+        if (!UsesHorizontal) return;
+        OnHorizontal(step);
+        Refresh();
+    }
+
+    /// <summary>One confirm press.</summary>
+    internal void DriveConfirm() => OnConfirm();
 
     protected void Close()
     {
