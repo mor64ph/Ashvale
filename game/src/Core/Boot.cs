@@ -14,6 +14,18 @@ public partial class Boot : Node2D
 {
     public override async void _Ready()
     {
+        // Opt-in deep sweep: `tools/godot.sh --headless -- --audit[=N]`. Kept
+        // out of the default path on purpose — it plays hundreds of thousands
+        // of battles and takes minutes, where this harness has to be cheap
+        // enough to run on every change.
+        if (AuditScale() is { } scale)
+        {
+            GameData.Load();
+            Battle.BattleAudit.Run(this, scale);
+            GetTree().Quit(0);
+            return;
+        }
+
         var problems = await RunChecksAsync(this);
 
         // Headless smoke-test path used by CI and tools/godot.sh --headless.
@@ -28,6 +40,22 @@ public partial class Boot : Node2D
             GD.Print($"Headless smoke test complete — exit {(problems.Count == 0 ? 0 : 1)}");
             GetTree().Quit(problems.Count == 0 ? 0 : 1);
         }
+    }
+
+    /// <summary>
+    /// The audit's scale factor when <c>--audit</c> (or <c>--audit=N</c>) was
+    /// passed after the <c>--</c>, and null otherwise. Godot puts only the args
+    /// following <c>--</c> in GetCmdlineUserArgs, which is the same reason
+    /// <c>--self-check</c> is read that way.
+    /// </summary>
+    private static int? AuditScale()
+    {
+        foreach (var arg in OS.GetCmdlineUserArgs())
+        {
+            if (arg == "--audit") return 1;
+            if (arg.StartsWith("--audit=") && int.TryParse(arg[8..], out var n) && n > 0) return n;
+        }
+        return null;
     }
 
     /// <summary>

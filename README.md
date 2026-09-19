@@ -91,6 +91,7 @@ Then:
 ```bash
 tools/godot.sh                     # play the game (Game.tscn)
 tools/godot.sh --headless          # smoke test: loads, validates, cross-checks, exits
+tools/godot.sh --headless -- --audit=8   # deep battle audit, ~3 min, see below
 tools/godot.sh --editor            # open the Godot editor
 tools/godot.sh --preview-touch     # render the touch-control layout to a PNG
 
@@ -134,7 +135,9 @@ It is not just "does it start". In ~7s it verifies:
   makes the turn average meaningless
 - **120 more battles through `BattleScene` itself**, half of them 2-vs-2, which
   is the only thing that exercises command collection, targeting, replacement
-  and XP splitting rather than a second copy of the rules
+  and XP splitting rather than a second copy of the rules — plus an in-battle
+  revive, which is the one item path that can leave a Wyldkin awake with a live
+  sleep counter and which the 120-battle sweep never opens the bag to reach
 - all 8 input actions are registered, and all 23 audio files and the ambience
   shader are loadable
 - the day/night cycle changes observable output, leaves roofed maps alone, and
@@ -153,6 +156,31 @@ It is not just "does it start". In ~7s it verifies:
   by walking the warp graph, so `entered_<map>` can be set and fast travel to
   it is live rather than a marker that never lights up
 - every NPC talk action resolves to a beat, quest or shop that exists
+
+### The deep battle audit
+
+The smoke test has to stay cheap, so its 1,960 battles can prove that turns
+terminate and very little else. `BattleAudit` is the other end of that trade:
+
+```bash
+tools/godot.sh --headless -- --audit=8      # ~3 min, ~600k battles
+```
+
+It is **opt-in and not part of CI**. It measures rather than asserts: outcome
+and turn-length distributions including the tail, ailment incidence per move
+against what the data implies, what the physical/special split did to each
+species' output, level-parity win rates by species and by type, the pre-Tovak
+difficulty wall, which moves the AI never chooses, and every double-battle
+shape including the 1-against-2 degrade. It writes
+`user://battle_audit.txt` as well as printing.
+
+Two things about how it is built are load-bearing. `BattleSim` exposes only an
+outcome, so measuring what happens *inside* a battle means mirroring its turn
+loop — and `VerifyMirror` then replays thousands of matched seeds through both
+and requires identical outcome and turn count, so the mirror cannot quietly
+drift into being a different game. Doubles are driven through the real
+`BattleScene`, as `DoubleBattleCheck` does, for the same reason. No rule is
+reimplemented anywhere: every number still comes out of `Combat`.
 
 Three real bugs these found:
 

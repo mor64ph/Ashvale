@@ -517,6 +517,12 @@ public partial class BattleScene : Node2D
         {
             subject.Hp = Math.Max(1, (int)(subject.MaxHp * def.Power));
             subject.Ailment = Ailment.None;
+            // SleepTurns as well as the condition: a Wyldkin that fainted while
+            // asleep keeps its counter otherwise, which leaves it awake with a
+            // live sleep timer — exactly the state BattleSim.Assert and
+            // DoubleBattleCheck.Assert call a failure. Items.ItemUse has always
+            // cleared both; this path cleared only one.
+            subject.SleepTurns = 0;
             Say($"{subject.DisplayName} opened its eyes.");
             return;
         }

@@ -75,6 +75,8 @@ Everything goes through one script. Do not call `godot` directly — see §5.
 ```bash
 tools/godot.sh                  # play
 tools/godot.sh --headless       # full check suite, ~7s, exits non-zero on failure
+tools/godot.sh --headless -- --audit=8  # opt-in deep battle audit, ~3 min, measures
+                                #   rather than asserts; writes user://battle_audit.txt
 tools/godot.sh --editor         # open the Godot editor
 tools/godot.sh --import         # reimport assets (needed after adding any asset)
 tools/godot.sh --export         # Windows + Linux into dist/

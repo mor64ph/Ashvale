@@ -82,6 +82,8 @@ public static class DoubleBattleCheck
         // some fight must have split, or XP is not being shared at all.
         if (shared == 0) failures.Add("no double battle ever split XP between two of the party");
 
+        failures.AddRange(ReviveKeepsStateSane(host));
+
         if (failures.Count > 0)
         {
             GD.PushError($"Double battle check: {failures.Count} failure(s):");
@@ -163,6 +165,59 @@ public static class DoubleBattleCheck
             host.RemoveChild(scene);
             scene.QueueFree();
         }
+    }
+
+    /// <summary>
+    /// Reviving in battle has to leave the same state the menu's ItemUse does.
+    ///
+    /// The sweep above never opens the bag, so the in-battle item paths were
+    /// unexercised: a Wyldkin that fainted while asleep came back awake with a
+    /// live sleep counter, which is precisely what <see cref="Assert"/> is
+    /// written to reject and which nothing was ever in a position to see.
+    /// </summary>
+    private static List<string> ReviveKeepsStateSane(Node host)
+    {
+        var failures = new List<string>();
+
+        var state = GameState.NewGame();
+        foreach (var id in state.Bag.Keys.ToList()) state.Bag.Remove(id);
+        state.GiveItem("revivebrand");
+
+        var lead = Wyldkin.Create("monolith", 40);
+        var sleeper = Wyldkin.Create("cindermouse", 20);
+        sleeper.Ailment = Ailment.Sleep;
+        sleeper.SleepTurns = 3;
+        sleeper.Hp = 0;
+        state.AddWyldkin(lead);
+        state.AddWyldkin(sleeper);
+
+        var scene = new BattleScene
+        {
+            State = state,
+            Rng = new SystemRandom(11),
+            Setup = new BattleSetup { Foes = { Wyldkin.Create("cindermouse", 2) }, IsWild = false, TrainerName = "Field Medic" },
+        };
+        host.AddChild(scene);
+        try
+        {
+            while (scene.CurrentPhase == BattleScene.Phase.Message) scene.OnConfirm();
+            scene.Move(1);                  // Fight -> Bag
+            scene.OnConfirm();              // open it
+            scene.OnConfirm();              // use the only item in it
+            var pressed = 0;
+            while (scene.CurrentPhase != BattleScene.Phase.Over && pressed++ < 400) scene.OnConfirm();
+
+            if (sleeper.IsFainted)
+                failures.Add("in-battle revive did not bring the fainted party member back");
+            try { Assert(sleeper, seed: -1); }
+            catch (Exception ex) { failures.Add("after an in-battle revive: " + ex.Message); }
+        }
+        finally
+        {
+            host.RemoveChild(scene);
+            scene.QueueFree();
+        }
+        return failures;
     }
 
     private static void Assert(Wyldkin w, int seed)
