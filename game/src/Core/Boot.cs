@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Godot;
 
@@ -111,6 +113,7 @@ public partial class Boot : Node2D
         problems.AddRange(VerifyBattleFx());
         problems.AddRange(VerifySky());
         problems.AddRange(VerifyItems());
+        problems.AddRange(VerifyHeld(host));
         problems.AddRange(VerifyRespawn());
         problems.AddRange(VerifyAilments());
 
@@ -427,6 +430,171 @@ public partial class Boot : Node2D
 
         if (problems.Count == 0)
             GD.Print($"Items: {GameData.Items.Count} defined, all obtainable, every kind does something");
+        return problems;
+    }
+
+    /// <summary>
+    /// Every held effect has to change something a battle can observe.
+    ///
+    /// All seventeen held items shipped buyable, equippable, save-persisted and
+    /// completely inert: the data was right, the give/take UI worked, and no
+    /// line in the battle layer ever read <c>HeldEffect</c>. That is the same
+    /// silent failure as the nine TMs and the six dead bag items, and the only
+    /// thing that catches it is a check per effect that fails when the hook is
+    /// deleted — not one that proves the item exists.
+    ///
+    /// One assertion per name in <see cref="ItemRules.HeldEffects"/>, and the
+    /// coverage of that set is itself asserted, so a tenth effect cannot be
+    /// added without being wired up.
+    /// </summary>
+    private static List<string> VerifyHeld(Node host)
+    {
+        var problems = new List<string>();
+        var covered = new HashSet<string>();
+        var half = new Battle.FixedRandom(0.5);
+
+        Battle.Wyldkin Hold(string speciesId, int level, string? itemId)
+        {
+            var w = Battle.Wyldkin.Create(speciesId, level);
+            if (itemId is not null && !GameData.Items.ContainsKey(itemId))
+                problems.Add($"held: no item '{itemId}'");
+            else if (itemId is not null && GameData.GetItem(itemId).Held is null)
+                problems.Add($"held: '{itemId}' is not a held item");
+            w.HeldItemId = itemId;
+            return w;
+        }
+
+        void Check(string effect, bool ok, string complaint)
+        {
+            covered.Add(effect);
+            if (!ok) problems.Add($"held: {complaint}");
+        }
+
+        // A heavy hitter against something frail, and its hardest move: these
+        // multipliers are applied to an integer, so a 1.2x plate on a 3-damage
+        // poke floors straight back to 3 and proves nothing either way.
+        var bare = Hold("monolith", 40, null);
+        var damaging = bare.Moves.Where(m => m.Def.Power > 0).OrderByDescending(m => m.Def.Power).FirstOrDefault();
+        if (damaging is null) problems.Add("held: the typeBoost case has no damaging move to test with");
+        else
+        {
+            var plate = GameData.Items
+                .FirstOrDefault(kv => kv.Value.Held == "typeBoost" && kv.Value.HeldType == damaging.Def.Type).Key;
+            if (plate is null)
+                problems.Add($"held: no plate boosts {damaging.Def.Type}, so nine of them cover eight types");
+            else
+            {
+                var victim = Battle.Wyldkin.Create("cindermouse", 5);
+                var plain = Battle.Combat.CalcDamageSplit(bare, victim, damaging.MoveId, half).Damage;
+                var boosted = Battle.Combat.CalcDamageSplit(
+                    Hold("monolith", 40, plate), victim, damaging.MoveId, half).Damage;
+                Check("typeBoost", boosted > plain,
+                      $"{plate} left {damaging.Def.Name} at {plain} damage");
+
+                // guard rides the same comparison from the other side.
+                var braced = Battle.Combat.CalcDamageSplit(
+                    bare, Hold("cindermouse", 5, "rebarbrace"), damaging.MoveId, half).Damage;
+                Check("guard", braced < plain, $"rebarbrace did not reduce {plain} damage");
+
+                // critUp: a roll between the base rate and the boosted one
+                // crits only for the holder, which no amount of correct data
+                // can fake.
+                var edge = new Battle.FixedRandom((Battle.Combat.CritChance + 0.1825) / 2.0);
+                Check("critUp",
+                      !Battle.Combat.CalcDamageSplit(bare, victim, damaging.MoveId, edge).Crit
+                      && Battle.Combat.CalcDamageSplit(
+                             Hold("monolith", 40, "honedslag"), victim, damaging.MoveId, edge).Crit,
+                      "honedslag did not raise the critical rate");
+            }
+        }
+
+        Check("speed",
+              Battle.Combat.TurnSpeed(Hold("monolith", 40, "swiftgreave"))
+              > Battle.Combat.TurnSpeed(bare),
+              "swiftgreave did not raise turn speed");
+
+        var warded = Hold("basaltus", 20, "wardknot");
+        Check("ailmentWard",
+              !Battle.Combat.Inflict(warded, Battle.Ailment.Burn, half)
+              && warded.Ailment == Battle.Ailment.None,
+              "wardknot let a burn through");
+
+        var enduring = Hold("basaltus", 20, "stubbornbone");
+        var dealt = Battle.Held.Endure(enduring, enduring.Hp + 50, out var stood);
+        Check("endure",
+              stood && dealt == enduring.Hp - 1 && enduring.HeldItemId is null,
+              "stubbornbone did not hold a lethal hit at 1 HP, or was not spent");
+
+        var pinched = Hold("basaltus", 20, "lastcinder");
+        pinched.Hp = Math.Max(1, pinched.MaxHp / 5);
+        var before = pinched.Hp;
+        Check("pinchHeal",
+              Battle.Held.PinchHeal(pinched) > 0 && pinched.Hp > before && pinched.HeldItemId is null,
+              "lastcinder did not heal a badly hurt holder, or was not spent");
+
+        // xpBoost and cinderBoost are pure call sites: the helper returning the
+        // right number proves nothing at all if the battle never asks it. Both
+        // are read out of a real won battle instead.
+        problems.AddRange(HeldPayout(host, covered));
+
+        foreach (var effect in ItemRules.HeldEffects)
+            if (!covered.Contains(effect))
+                problems.Add($"held effect '{effect}' is declared but nothing checks that it does anything");
+
+        if (problems.Count == 0)
+            GD.Print($"Held items: {GameData.Items.Values.Count(i => i.Held is not null)} carried, " +
+                     $"all {ItemRules.HeldEffects.Count} effects change a battle");
+        return problems;
+    }
+
+    /// <summary>
+    /// Wins the same trainer battle twice, once with the charm and once
+    /// without, and compares what the party walked away with.
+    /// </summary>
+    private static List<string> HeldPayout(Node host, HashSet<string> covered)
+    {
+        var problems = new List<string>();
+        covered.Add("xpBoost");
+        covered.Add("cinderBoost");
+
+        (int Xp, int Cinders) Fight(string? charm)
+        {
+            var state = GameState.NewGame();
+            var lead = Battle.Wyldkin.Create("monolith", 40);
+            lead.HeldItemId = charm;
+            state.AddWyldkin(lead);
+
+            var scene = new Battle.BattleScene
+            {
+                State = state,
+                Rng = new Battle.SystemRandom(7),
+                Setup = new Battle.BattleSetup
+                {
+                    Foes = { Battle.Wyldkin.Create("cindermouse", 12) },
+                    IsWild = false, TrainerName = "Paymaster", Reward = 100,
+                },
+            };
+            host.AddChild(scene);
+            try
+            {
+                var pressed = 0;
+                while (scene.CurrentPhase != Battle.BattleScene.Phase.Over && pressed++ < 400)
+                    scene.OnConfirm();
+                if (scene.Outcome != "won") problems.Add($"held: the payout battle ended '{scene.Outcome}'");
+                return (lead.XpSnapshot, scene.Payout);
+            }
+            finally
+            {
+                host.RemoveChild(scene);
+                scene.QueueFree();
+            }
+        }
+
+        var plain = Fight(null);
+        if (Fight("kinbrand").Xp <= plain.Xp)
+            problems.Add("held: kinbrand (xpBoost) paid no more XP than carrying nothing");
+        if (Fight("tollpurse").Cinders <= plain.Cinders)
+            problems.Add("held: tollpurse (cinderBoost) paid no more cinders than carrying nothing");
         return problems;
     }
 

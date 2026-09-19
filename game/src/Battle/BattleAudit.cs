@@ -1078,27 +1078,41 @@ public static class BattleAudit
             if (Combat.ChooseFoeAction(me, targets, new SystemRandom(i)).Target != 0) splits++;
         }
         Line($"with two identical targets on the field, the foe AI picks the second one " +
-             $"{splits * 100.0 / 20000:F1}% of the time (a real expected-damage scorer would never move off the first)");
+             $"{splits * 100.0 / 20000:F1}% of the time (target choice is scored on an expectation, " +
+             "so anything above 0 means the noise is back in it)");
 
-        // Status moves are scored a flat 6.0. At what level does any damaging
-        // move exceed that?
+        // Status moves used to score a flat 6.0, which any damaging move beats
+        // outright from about L10 — so the AI never picked one again, and Lull
+        // went 583,649 choices without being used once. They are now scored as
+        // a share of the attack the turn would otherwise have made, so the
+        // question is no longer "at what level does this go dead" but "how
+        // often is one actually chosen, and is it ever a wasted cast".
         Line();
-        Line("status moves score a flat 6.0. Damage from a mid-roster attacker's weakest damaging move, by level:");
+        Line("status moves, scored against what the same turn could have hit for:");
         foreach (var lvl in new[] { 2, 3, 4, 5, 6, 8, 10, 15, 20, 30, 40 })
         {
-            var beats = 0; var carriers = 0;
+            int carriers = 0, chosen = 0, wasted = 0;
             foreach (var id in ids)
             {
                 var me = Wyldkin.Create(id, lvl);
                 if (!me.Moves.Any(m => GameData.GetMove(m.MoveId).Power <= 0)) continue;
                 carriers++;
-                var maxDmg = me.Moves.Where(m => GameData.GetMove(m.MoveId).Power > 0)
-                    .Select(m => Combat.CalcDamageSplit(me, Wyldkin.Create("cindermouse", lvl), m.MoveId, new FixedRandom(0.5)).Damage)
-                    .DefaultIfEmpty(0).Max();
-                if (maxDmg <= 6) beats++;
+
+                var healthy = Wyldkin.Create("cindermouse", lvl);
+                if (Combat.ChooseFoeMove(me, healthy, new FixedRandom(0.5)) is { } pick
+                    && GameData.GetMove(pick).Power <= 0) chosen++;
+
+                // The same position with the condition already on the target:
+                // picking a status move here is a turn thrown away, which is
+                // how Toxin used to spend 84% of its casts.
+                var afflicted = Wyldkin.Create("cindermouse", lvl);
+                afflicted.Ailment = Ailment.Poison;
+                if (Combat.ChooseFoeMove(me, afflicted, new FixedRandom(0.5)) is { } second
+                    && GameData.GetMove(second).Power <= 0
+                    && GameData.GetMove(second).Inflicts == Ailment.Poison) wasted++;
             }
-            Line($"  L{lvl,-3} {carriers,3} species carry a status move; on {beats,3} of them " +
-                 $"({(carriers > 0 ? beats * 100.0 / carriers : 0),5:F1}%) a status move can still win the 6.0 comparison");
+            Line($"  L{lvl,-3} {carriers,3} carry one; chosen against a healthy target {chosen,3} " +
+                 $"({(carriers > 0 ? chosen * 100.0 / carriers : 0),5:F1}%), re-cast onto an existing condition {wasted}");
         }
 
         // Head to head: the shipped AI against a policy that takes an
@@ -1359,7 +1373,12 @@ public static class BattleAudit
     /// not the symmetry this is for. Null when the species has no damaging
     /// move at that level.
     /// </summary>
-    private static List<Wyldkin>? OneMoveTeam(string id, int level, int count)
+    /// <summary>
+    /// A team of identical creatures cut down to one damaging move with
+    /// unlimited uses. Shared with DoubleBattleCheck, which asserts on the
+    /// symmetry this is the only way to set up.
+    /// </summary>
+    internal static List<Wyldkin>? OneMoveTeam(string id, int level, int count)
     {
         var team = new List<Wyldkin>();
         for (var k = 0; k < count; k++)

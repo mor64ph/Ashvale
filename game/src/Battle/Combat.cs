@@ -94,12 +94,29 @@ public static class Combat
         if (move.Category == MoveCategory.Spec)
             return move.Power <= 0
                 ? new DamageResult(0, 1.0, false, 1.0)
-                : Resolve(attacker, defender, move, attacker.EffectiveSpAtk, defender.EffectiveSpDef, rng);
+                : ApplyHeld(attacker, defender, move,
+                            Resolve(attacker, defender, move, attacker.EffectiveSpAtk, defender.EffectiveSpDef, rng));
 
         var result = CalcDamage(attacker, defender, moveId, rng);
-        if (attacker.Ailment != Ailment.Burn || move.Category != MoveCategory.Phys || result.Damage <= 0)
-            return result;
-        return result with { Damage = Math.Max(1, (int)Math.Floor(result.Damage * 0.5)) };
+        if (attacker.Ailment == Ailment.Burn && move.Category == MoveCategory.Phys && result.Damage > 0)
+            result = result with { Damage = Math.Max(1, (int)Math.Floor(result.Damage * 0.5)) };
+        return ApplyHeld(attacker, defender, move, result);
+    }
+
+    /// <summary>
+    /// A held plate on the attacker and a held brace on the defender, applied
+    /// to a finished damage figure.
+    ///
+    /// Outside <see cref="Resolve"/> because the legacy formula is pinned by a
+    /// fixture that cannot express a carried item, and because both sides of
+    /// the trade have to be visible at one call site to keep them from being
+    /// applied twice.
+    /// </summary>
+    private static DamageResult ApplyHeld(Wyldkin attacker, Wyldkin defender, Move move, DamageResult r)
+    {
+        if (r.Damage <= 0) return r;
+        var scale = Held.AttackMultiplier(attacker, move) * Held.DefenceMultiplier(defender);
+        return scale == 1.0 ? r : r with { Damage = Math.Max(1, (int)Math.Floor(r.Damage * scale)) };
     }
 
     private static DamageResult Resolve(Wyldkin attacker, Wyldkin defender, Move move,
@@ -114,7 +131,7 @@ public static class Combat
 
         var stab = attacker.Species.Types.Contains(move.Type) ? StabMultiplier : 1.0;
         var mult = GameData.Types.Effectiveness(move.Type, defender.Species.Types);
-        var crit = rng.NextDouble() < CritChance;
+        var crit = rng.NextDouble() < Held.CritChance(attacker);
         var critMult = crit ? CritMultiplier : 1.0;
         var spread = 0.85 + rng.NextDouble() * 0.15;
 
@@ -150,9 +167,10 @@ public static class Combat
         return Math.Clamp(a, 0.03, 0.96);
     }
 
-    /// <summary>Speed as turn order sees it: paralysis halves it.</summary>
+    /// <summary>Speed as turn order sees it: paralysis halves it, a greave
+    /// lifts it.</summary>
     public static double TurnSpeed(Wyldkin w) =>
-        w.EffectiveSpd * (w.Ailment == Ailment.Paralysis ? 0.5 : 1.0);
+        w.EffectiveSpd * (w.Ailment == Ailment.Paralysis ? 0.5 : 1.0) * Held.SpeedMultiplier(w);
 
     /// <summary>Who acts first. Ties break randomly, as legacy did.</summary>
     public static bool AttackerMovesFirst(Wyldkin a, Wyldkin b, IRandom rng)
@@ -189,6 +207,7 @@ public static class Combat
     public static bool Inflict(Wyldkin target, Ailment ailment, IRandom rng)
     {
         if (ailment == Ailment.None || target.Ailment != Ailment.None) return false;
+        if (Held.Wards(target, ailment)) return false;
         target.Ailment = ailment;
         if (ailment == Ailment.Sleep) target.SleepTurns = 2 + rng.Next(0, 2);
         return true;
@@ -213,6 +232,8 @@ public static class Combat
 
         if (move.Inflicts == Ailment.None) return null;
         if (foe.Ailment != Ailment.None) return $"{foe.DisplayName} is already afflicted.";
+        if (Held.Wards(foe, move.Inflicts))
+            return $"{foe.DisplayName}'s {Held.NameOf(foe)} turned it aside.";
         return Inflict(foe, move.Inflicts, rng) ? foe.DisplayName + Ui.AilmentVerb(move.Inflicts) : null;
     }
 
@@ -226,14 +247,68 @@ public static class Combat
     };
 
     /// <summary>
-    /// A simple foe AI score for a move, mirroring the legacy heuristic:
-    /// damaging moves are scored by expected damage, status moves flat.
+    /// A foe AI score for a move: damaging moves by expected damage, status
+    /// moves by what they would actually achieve.
+    ///
+    /// The legacy heuristic scored every status move a flat 6.0, which any
+    /// damaging move beats outright from about level 10 — across 583,649
+    /// choices the AI picked Lull exactly zero times, and re-cast Toxin onto an
+    /// already-poisoned target in 84% of the openings it had. Both halves of
+    /// that are scored here instead: a condition that cannot land is worth
+    /// nothing, and one that can is worth a share of the turn it buys.
     /// </summary>
     public static double ScoreMove(Wyldkin self, Wyldkin target, string moveId, IRandom rng)
     {
         var move = GameData.GetMove(moveId);
-        if (move.Power <= 0) return 6.0;
-        return CalcDamageSplit(self, target, moveId, rng).Damage;
+        if (move.Power > 0) return CalcDamageSplit(self, target, moveId, rng).Damage;
+        return StatusWorth(self, target, move) * BestDamage(self, target);
+    }
+
+    /// <summary>
+    /// What a status move is worth, as a fraction of a turn spent attacking.
+    /// Scaling against the user's own best hit rather than a constant is what
+    /// keeps it from going dead the moment damage outgrows a flat number.
+    /// </summary>
+    private static double StatusWorth(Wyldkin self, Wyldkin target, Move move)
+    {
+        switch (move.Effect)
+        {
+            case "atkUp": return self.StageAtk >= 2 ? 0.0 : 0.9;
+            case "defUp": return self.StageDef >= 2 ? 0.0 : 0.7;
+            case "spdUp": return self.StageSpd >= 2 ? 0.0 : 0.7;
+            case "accDown": return target.StageAcc <= -2 ? 0.0 : 0.6;
+        }
+
+        if (move.Inflicts == Ailment.None) return 0.0;
+        if (target.Ailment != Ailment.None || Held.Wards(target, move.Inflicts)) return 0.0;
+
+        // Sleep and paralysis take turns away outright; the chip conditions
+        // only pay off over a fight long enough to collect them.
+        return move.Inflicts switch
+        {
+            Ailment.Sleep => 1.4,
+            Ailment.Paralysis => 1.1,
+            _ => 0.8,
+        };
+    }
+
+    /// <summary>
+    /// The best damage this Wyldkin could do to the target right now, at the
+    /// average roll. Takes no <see cref="IRandom"/> on purpose: it is called
+    /// from inside the scoring loop, and drawing here would change how much
+    /// randomness a battle consumes per turn.
+    /// </summary>
+    private static double BestDamage(Wyldkin self, Wyldkin target)
+    {
+        var best = 0.0;
+        foreach (var slot in self.Moves)
+        {
+            if (!slot.Usable || slot.Def.Power <= 0) continue;
+            var dmg = CalcDamageSplit(self, target, slot.MoveId, new FixedRandom(0.5)).Damage;
+            if (dmg > best) best = dmg;
+        }
+        // A Wyldkin with nothing but status moves still has to pick one.
+        return best > 0 ? best : 6.0;
     }
 
     public static string? ChooseFoeMove(Wyldkin foe, Wyldkin target, IRandom rng)
@@ -256,8 +331,14 @@ public static class Combat
     /// order, so a single battle draws identically from the RNG.
     /// </summary>
     public static (string? MoveId, int Target) ChooseFoeAction(
-        Wyldkin foe, IReadOnlyList<Wyldkin> targets, IRandom rng)
+        Wyldkin foe, IReadOnlyList<Wyldkin> targets, IRandom rng,
+        IReadOnlyList<int>? committed = null)
     {
+        // With one target in front of it the AI scores exactly the moves
+        // ChooseFoeMove would, in the same order, so every single battle in the
+        // game draws identically from the RNG and plays out unchanged.
+        var choosing = targets.Count > 1;
+
         string? best = null;
         var bestTarget = 0;
         var bestScore = double.NegativeInfinity;
@@ -265,9 +346,76 @@ public static class Combat
             foreach (var slot in foe.Moves)
             {
                 if (!slot.Usable) continue;
-                var score = ScoreMove(foe, targets[t], slot.MoveId, rng);
+                var score = choosing
+                    ? Focus(Expected(foe, targets[t], slot.MoveId), targets[t],
+                            committed is null ? 0 : committed[t])
+                    : ScoreMove(foe, targets[t], slot.MoveId, rng);
                 if (score > bestScore) { bestScore = score; best = slot.MoveId; bestTarget = t; }
             }
         return (best, bestTarget);
+    }
+
+    /// <summary>
+    /// A move's worth with no roll in it at all: mid spread, no crit.
+    ///
+    /// <see cref="ScoreMove"/> rolls crit and spread live, so the same position
+    /// scores differently every time it is asked. Against one target that only
+    /// costs the AI about 2% of its damage in bad move picks. Against two it is
+    /// ruinous: a 1.5x crit roll on the healthy target outweighs any honest
+    /// reason to finish the hurt one, so the pair re-picked who to kill every
+    /// turn — P0, P1, P0, P1 — and spread its damage over two creatures while
+    /// the player put all of its into one. Forcing the choice through an
+    /// expectation is what makes it hold still from one turn to the next.
+    /// </summary>
+    private static double Expected(Wyldkin self, Wyldkin target, string moveId)
+    {
+        var move = GameData.GetMove(moveId);
+        return move.Power > 0
+            ? CalcDamageSplit(self, target, moveId, new FixedRandom(0.5)).Damage
+            : StatusWorth(self, target, move) * BestDamage(self, target);
+    }
+
+    /// <summary>Extra weight for a target a partner is already hitting this turn.</summary>
+    private const double PartnerBonus = 1.3;
+
+    /// <summary>Extra weight for a target already hurt, at its most wounded.</summary>
+    private const double WoundedBonus = 0.6;
+
+    /// <summary>Weight for a hit that finishes the target outright.</summary>
+    private const double KillBonus = 2.0;
+
+    /// <summary>
+    /// What a hit on this target is worth, given what the rest of the turn is
+    /// already doing to it and how much of it is left.
+    ///
+    /// Two foes scoring independently pick their target off a live damage roll,
+    /// so in a symmetric 2v2 they concentrated inside a turn and then moved on
+    /// to the other target the next one — hitting P0, P1, P0, P1 while the
+    /// player hit F0 every turn. Both sides dealt the same damage per hit and
+    /// the player won 77% of the time, purely because its damage all landed on
+    /// one creature and the foes' was spread over two. Weighting a wounded
+    /// target is what makes the choice persist across turns; the partner bonus
+    /// only ever coordinated within one.
+    ///
+    /// Capping at the HP left is the other half: a killing blow is worth what
+    /// it kills, not what it rolls, so the pair stops spending its biggest hit
+    /// on overkill a partner has already covered.
+    /// </summary>
+    private static double Focus(double score, Wyldkin target, int pending)
+    {
+        // Overkill is deliberately not avoided. The turn loop already moves an
+        // attack off a target that actually died, and it does that on the
+        // outcome rather than on an estimate — so steering away from a target a
+        // partner is merely *expected* to finish gives up a guaranteed kill
+        // whenever that partner misses or rolls low, and gains nothing when it
+        // does not. Measured: predicting overkill cost the pair 8 points of win
+        // rate against a player that simply aimed everything at one target and
+        // let the engine redirect.
+        var left = Math.Max(1, target.Hp - pending);
+        var worth = pending > 0 ? score * PartnerBonus : score;
+
+        return score >= left
+            ? worth * KillBonus
+            : worth * (1.0 + WoundedBonus * (1.0 - left / (double)target.MaxHp));
     }
 }

@@ -192,6 +192,9 @@ public partial class GameRoot : Node
 
     private void OnBattleFinished(string outcome)
     {
+        // Read before the scene goes: the battle is what knows whether anyone
+        // was carrying a Toll Purse when it ended.
+        var payout = _battle?.Payout ?? 0;
         if (_battle is not null) { _battle.QueueFree(); _battle = null; }
         _touch.ReleaseAll();
 
@@ -200,7 +203,7 @@ public partial class GameRoot : Node
             if (outcome == "won")
             {
                 if (npc.TrainerFlag is { } flag) _state.SetFlag(flag);
-                if (npc.Reward > 0) _state.Cinders += npc.Reward;
+                if (npc.Reward > 0) _state.Cinders += payout;
             }
             _trainerNpc = null;
         }
@@ -229,7 +232,7 @@ public partial class GameRoot : Node
             if (outcome == "won")
             {
                 story.OnWin?.Invoke();
-                if (story.Reward > 0) _state.Cinders += story.Reward;
+                if (story.Reward > 0) _state.Cinders += payout;
             }
             if (!_state.PartyWiped) story.OnEnd?.Invoke();
         }

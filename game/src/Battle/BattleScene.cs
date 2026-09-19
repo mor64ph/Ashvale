@@ -502,14 +502,21 @@ public partial class BattleScene : Node2D
         foreach (var c in _commands.Where(c => c.Kind != CommandKind.Move)) Apply(c);
 
         var queue = _commands.Where(c => c.Kind == CommandKind.Move).ToList();
+
+        // One target list for the whole planning pass, so the damage each foe
+        // has already committed can be carried into the next one's choice and
+        // the pair concentrates rather than splitting.
+        var targets = LiveAllies();
+        var mons = targets.Select(s => s.Mon!).ToList();
+        var committed = new int[mons.Count];
+
         foreach (var slot in _foes)
         {
-            if (slot.Mon is null) continue;
-            var targets = LiveAllies();
-            if (targets.Count == 0) break;
-            var (moveId, pick) = Combat.ChooseFoeAction(slot.Mon, targets.Select(s => s.Mon!).ToList(), _rng);
-            if (moveId is not null)
-                queue.Add(new Command { Kind = CommandKind.Move, User = slot, Target = targets[pick], Id = moveId });
+            if (slot.Mon is null || mons.Count == 0) continue;
+            var (moveId, pick) = Combat.ChooseFoeAction(slot.Mon, mons, _rng, committed);
+            if (moveId is null) continue;
+            queue.Add(new Command { Kind = CommandKind.Move, User = slot, Target = targets[pick], Id = moveId });
+            committed[pick] += Combat.CalcDamageSplit(slot.Mon, mons[pick], moveId, new FixedRandom(0.5)).Damage;
         }
 
         OrderBySpeed(queue);
@@ -520,19 +527,30 @@ public partial class BattleScene : Node2D
     }
 
     /// <summary>
-    /// Fastest first, ties random. Insertion sort rather than a comparison sort
-    /// because <see cref="Combat.AttackerMovesFirst"/> consumes randomness on a
-    /// tie and is therefore not a stable comparator; with two actors this makes
-    /// exactly the one call a single battle has always made.
+    /// Fastest first, ties uniformly random.
+    ///
+    /// This was an insertion sort over <see cref="Combat.AttackerMovesFirst"/>,
+    /// which flips a coin on every tie. That is fair for two actors and not for
+    /// four: an element only reaches the front by winning one coin flip per
+    /// place it moves, so the first thing inserted starts there while the last
+    /// has to win three in a row. The player's orders are always queued before
+    /// the foes', so on a field of four equally fast combatants the order was
+    /// biased toward the player's side purely by how the queue was built.
+    ///
+    /// Shuffling first and then sorting stably is uniform for any number of
+    /// actors, and cannot pick up an order the caller did not intend to impose.
     /// </summary>
     private void OrderBySpeed(List<Command> queue)
     {
-        for (var i = 1; i < queue.Count; i++)
-            for (var j = i; j > 0; j--)
-            {
-                if (Combat.AttackerMovesFirst(queue[j - 1].User.Mon!, queue[j].User.Mon!, _rng)) break;
-                (queue[j], queue[j - 1]) = (queue[j - 1], queue[j]);
-            }
+        for (var i = queue.Count - 1; i > 0; i--)
+        {
+            var j = _rng.Next(0, i + 1);
+            (queue[i], queue[j]) = (queue[j], queue[i]);
+        }
+
+        var ordered = queue.OrderByDescending(c => Combat.TurnSpeed(c.User.Mon!)).ToList();
+        queue.Clear();
+        queue.AddRange(ordered);
     }
 
     private void Apply(Command c)
@@ -632,7 +650,12 @@ public partial class BattleScene : Node2D
         }
 
         var result = Combat.CalcDamageSplit(user, target, moveId, _rng);
-        target.Hp = Math.Max(0, target.Hp - result.Damage);
+
+        // Name read before the charm is spent, or the line that reports it
+        // would have nothing left to name.
+        var charm = Held.NameOf(target);
+        var dealt = Held.Endure(target, result.Damage, out var endured);
+        target.Hp = Math.Max(0, target.Hp - dealt);
 
         // Pitched by effectiveness, so the player hears whether a hit landed
         // well before reading the line that says so.
@@ -643,6 +666,7 @@ public partial class BattleScene : Node2D
 
         if (result.Crit) Say("A critical hit!");
         if (Combat.EffectivenessText(result.Multiplier) is { } eff) Say(eff);
+        if (endured) Say($"{target.DisplayName}'s {charm} held it at one HP.");
 
         if (!target.IsFainted && _rng.NextDouble() < move.AilmentChance
             && Combat.Inflict(target, move.Inflicts, _rng))
@@ -652,6 +676,17 @@ public partial class BattleScene : Node2D
         }
 
         if (target.IsFainted) Say($"{target.DisplayName} fainted!");
+        else Pinch(targetSlot);
+    }
+
+    /// <summary>The holder's one second wind, whatever brought it low.</summary>
+    private void Pinch(Slot slot)
+    {
+        if (slot.Mon is not { } w) return;
+        var charm = Held.NameOf(w);
+        var healed = Held.PinchHeal(w);
+        if (healed <= 0) return;
+        Say($"{w.DisplayName}'s {charm} burns out, restoring {healed} HP.");
     }
 
     private void Residual(Slot slot)
@@ -669,6 +704,7 @@ public partial class BattleScene : Node2D
         slot.Fx.Hit(1.0);
         Say($"{w.DisplayName} is hurt by its {w.Ailment.ToString().ToLowerInvariant()}.");
         if (w.IsFainted) { slot.Fx.Faint(); Say($"{w.DisplayName} fainted!"); }
+        else Pinch(slot);
     }
 
     // ---- resolution ------------------------------------------------------
@@ -685,7 +721,8 @@ public partial class BattleScene : Node2D
 
         if (_foes.All(s => s.Mon is null))
         {
-            if (!Setup.IsWild && Setup.Reward > 0) Say($"Received {Setup.Reward} cinders.");
+            Payout = CinderPayout();
+            if (Payout > 0) Say($"Received {Payout} cinders.");
             End("won");
             return;
         }
@@ -705,6 +742,23 @@ public partial class BattleScene : Node2D
     }
 
     /// <summary>
+    /// Cinders this battle won, after any Toll Purse carried by a Wyldkin that
+    /// was still standing at the end. Zero until the battle is won; GameRoot
+    /// reads it and does the paying, so the figure said here and the figure
+    /// banked cannot drift apart.
+    /// </summary>
+    public int Payout { get; private set; }
+
+    private int CinderPayout()
+    {
+        if (Setup.IsWild || Setup.Reward <= 0) return 0;
+        var scale = _allies.Where(s => s.Mon is not null)
+                           .Select(s => Held.CinderMultiplier(s.Mon!))
+                           .DefaultIfEmpty(1.0).Max();
+        return (int)(Setup.Reward * scale);
+    }
+
+    /// <summary>
     /// XP for a defeated foe, split between everyone the player had on the
     /// field — including one that fainted on the same turn, which is how a
     /// single battle has always paid out.
@@ -714,9 +768,10 @@ public partial class BattleScene : Node2D
         var recipients = _allies.Where(s => s.Mon is not null).Select(s => s.Mon!).ToList();
         if (recipients.Count == 0) return;
 
-        var xp = Math.Max(1, defeated.XpReward / recipients.Count);
+        var share = Math.Max(1, defeated.XpReward / recipients.Count);
         foreach (var w in recipients)
         {
+            var xp = Math.Max(1, (int)(share * Held.XpMultiplier(w)));
             var levels = w.GainXp(xp);
             foreach (var level in levels) Say($"{w.DisplayName} grew to level {level}!");
             Say($"{w.DisplayName} gained {xp} XP.");

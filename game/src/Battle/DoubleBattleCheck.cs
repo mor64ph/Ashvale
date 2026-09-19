@@ -83,6 +83,7 @@ public static class DoubleBattleCheck
         if (shared == 0) failures.Add("no double battle ever split XP between two of the party");
 
         failures.AddRange(ReviveKeepsStateSane(host));
+        failures.AddRange(TwoASideIsFair(host, out var symmetric));
 
         if (failures.Count > 0)
         {
@@ -95,7 +96,68 @@ public static class DoubleBattleCheck
         GD.Print($"Double battles: {battles} played through BattleScene, " +
                  $"{Avg(presses, played, true):F0} inputs per 2v2 vs {Avg(presses, played, false):F0} per 1v1, " +
                  $"{shared} split XP two ways, outcomes {string.Join(", ", spread)}");
+        GD.Print($"Two a side is even: player wins {symmetric:F1}% of a fully symmetric 2v2");
         return true;
+    }
+
+    /// <summary>Win rate a symmetric 2v2 may sit at before it counts as rigged.</summary>
+    private const double FairBand = 15.0;
+
+    /// <summary>
+    /// Four identical creatures, one identical move each, and a player that
+    /// only ever presses confirm. Nothing is left for skill or data to explain,
+    /// so anything far from 50% is the turn loop taking a side.
+    ///
+    /// It was taking one hard. The foe AI scored its target off a live damage
+    /// roll, so a crit on the healthy target outweighed any reason to finish
+    /// the hurt one and the pair re-picked who to kill every turn — hitting one
+    /// ally, then the other, then back — while the player put every attack into
+    /// the same target. Same creatures, same damage per hit, and the player won
+    /// 77.2%. Asserted rather than printed because it came back twice while
+    /// being fixed: once when the fix only concentrated the pair within a single
+    /// turn, and once when avoiding a partner's overkill sent the second attack
+    /// away from a target the first merely might have killed.
+    /// </summary>
+    private static List<string> TwoASideIsFair(Node host, out double winRate)
+    {
+        var failures = new List<string>();
+        var ids = GameData.Species.Values.Where(s => s.Dex != 99).Select(s => s.Id).OrderBy(s => s).ToList();
+        var rng = new Random(616263);
+        int won = 0, n = 0;
+        winRate = 0;
+
+        for (var i = 0; i < 900 && n < 300; i++)
+        {
+            var id = ids[rng.Next(ids.Count)];
+            var level = 15 + rng.Next(20);
+
+            // A creature already past its threshold evolves the moment it earns
+            // XP, and only the player's side earns any — a real asymmetry, but
+            // not the one this is measuring.
+            if (Wyldkin.Create(id, level).PendingEvolution() is not null) continue;
+
+            var party = BattleAudit.OneMoveTeam(id, level, 2);
+            var team = BattleAudit.OneMoveTeam(id, level, 2);
+            if (party is null || team is null) continue;
+
+            try
+            {
+                if (Play(host, party, team, isDouble: true, seed: rng.Next()).Outcome == "won") won++;
+                n++;
+            }
+            catch (Exception ex)
+            {
+                failures.Add($"symmetric 2v2 fairness: {id} L{level} — {ex.Message}");
+                return failures;
+            }
+        }
+
+        if (n > 0) winRate = won * 100.0 / n;
+        if (n < 100) failures.Add($"symmetric 2v2 fairness: only {n} usable matchups, too few to judge");
+        else if (Math.Abs(winRate - 50.0) > FairBand)
+            failures.Add($"a fully symmetric 2v2 is not even: the player wins {winRate:F1}% of {n} " +
+                         "battles in which the two sides are indistinguishable");
+        return failures;
     }
 
     private static double Avg(Dictionary<bool, int> total, Dictionary<bool, int> count, bool key) =>
