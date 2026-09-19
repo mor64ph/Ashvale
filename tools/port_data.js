@@ -746,6 +746,372 @@ const MAP_FIXUPS = [
   },
 ];
 
+/* ---------------------------------------------------------------------------
+ * Road trainers: fixed levels, varied rosters, and the form the level implies.
+ * ------------------------------------------------------------------------- */
+
+/* The level a route's grass actually hands out, weighted by how often each
+ * entry comes up.
+ *
+ * Not `max(e.max)`: that is whatever the rarest entry tops out at, and it lies
+ * about the route. fenway's ceiling is L21, but that is one weight-1 marshmaw
+ * against eight entries that stop at L17-18, so a trainer built on the ceiling
+ * would out-level the whole map. Weighting by `w` puts fenway at L18, next to
+ * hollow_path's L18, which is where the two routes actually sit. */
+function wildLevelOf(map, mapId) {
+  const table = map.encounters && map.encounters.table;
+  if (!table || table.length === 0) {
+    throw new Error(`'${mapId}' has no encounter table to tune its trainers against — fixup is stale`);
+  }
+  const weight = table.reduce((a, e) => a + e.w, 0);
+  if (weight <= 0) throw new Error(`'${mapId}' encounter weights sum to ${weight} — fixup is stale`);
+  return Math.round(table.reduce((a, e) => a + e.max * e.w, 0) / weight);
+}
+
+function statTotal(species) {
+  return Object.values(species.base).reduce((a, b) => a + b, 0);
+}
+
+/* Every type a team could still be wearing and be the same character.
+ *
+ * The legacy team's own types, plus the types of everything those species
+ * evolve into — because several of these trainers are being re-authored as the
+ * evolved form their level already implied, and an evolution is allowed to
+ * bring a second type with it. Isla's bogbloom is pure Verdant and its
+ * evolution marshmaw is Verdant/Tide; a Reed-Keeper fielding that has not
+ * stopped being a Reed-Keeper. Anything outside this set has. */
+function identityTypes(wyldkin, team) {
+  const types = new Set();
+  for (const [id] of team) {
+    let cursor = id, guard = 0;
+    while (cursor && wyldkin[cursor] && guard++ < 10) {
+      for (const t of wyldkin[cursor].types) types.add(t);
+      cursor = wyldkin[cursor].evo && wyldkin[cursor].evo.to;
+    }
+  }
+  return types;
+}
+
+/* Every road trainer, as the legacy data authored them (`was`) and as they are
+ * rewritten (`now`). `was` is the precondition: if any of the ten is retired,
+ * renamed or re-teamed upstream, the port fails instead of quietly writing an
+ * authored roster over a newer one. The last entry of `now` is the ace. */
+const ROAD_TRAINERS = {
+  // ashen_reach — grass L12-17, weighted L15, so the ace band is L16-17.
+  t_bram: {
+    map: 'ashen_reach',
+    was: [['cinderkin', 14], ['cinderhound', 15]],
+    now: [['cinderkin', 16], ['cinderhound', 17]],
+  },
+  t_sela: {
+    map: 'ashen_reach',
+    was: [['dustcrow', 14], ['cindermouse', 15]],
+    now: [['dustcrow', 17]],
+  },
+  // quarry_pass — grass L13-17, weighted L16, ace band L17-18.
+  t_doss: {
+    map: 'quarry_pass',
+    was: [['slaglet', 15], ['gravelkin', 16]],
+    now: [['gravelkin', 17], ['basaltus', 18]],
+  },
+  t_wick: {
+    map: 'quarry_pass',
+    was: [['fizzle', 15], ['boltvole', 16]],
+    now: [['boltvole', 17], ['arclet', 18]],
+  },
+  // hollow_path — grass L15-19, weighted L18, ace band L19-20.
+  t_yew: {
+    map: 'hollow_path',
+    was: [['gloamkit', 17], ['sootmoth', 18]],
+    now: [['sootmoth', 18], ['umbrafang', 19]],
+  },
+  t_wardash: {
+    map: 'hollow_path',
+    was: [['echoling', 17], ['glimmermoth', 18]],
+    now: [['echoling', 19]],
+  },
+  // fenway — grass L15-21, weighted L18, ace band L19-20.
+  t_ruck: {
+    map: 'fenway',
+    was: [['brinelet', 17], ['puddlepup', 18]],
+    now: [['brinelet', 18], ['puddlepup', 19], ['sculkfin', 20]],
+  },
+  t_isla: {
+    map: 'fenway',
+    was: [['thornbud', 17], ['bogbloom', 18]],
+    now: [['bramblehorn', 19], ['marshmaw', 20]],
+  },
+  // salt_road — grass L17-22, weighted L20, ace band L21-22.
+  t_coll: {
+    map: 'salt_road',
+    was: [['brinelet', 19], ['sculkfin', 21]],
+    now: [['puddlepup', 20], ['sculkfin', 21]],
+  },
+  t_perr: {
+    map: 'salt_road',
+    was: [['driftling', 20], ['puddlepup', 21]],
+    now: [['puddlepup', 19], ['glimmermoth', 20], ['kitehawk', 21]],
+  },
+};
+
+/* The species whose stat block is the ceiling for a road trainer's ace.
+ *
+ * Elder Tovak's ace (game/src/World/StoryBeats.cs). He is the gate on Act 1's
+ * first half, so nothing standing in a road may be a bigger body than he is —
+ * a route trainer that out-stats the Elder is not a speed bump, it is a second
+ * Elder with no door in front of it. Named here rather than numbered, so the
+ * ceiling is read from the stat table and moves when the stat table does. */
+const ACE_CEILING_SPECIES = 'monolith';
+
+MAP_FIXUPS.push({
+  map: '*',
+  why:
+    'All ten road trainers carry `scale: true`, and scaling only ever goes up. ' +
+    'GameRoot.OnTrainerBattle computes `lvl = max(authored, partyAverage + ' +
+    '(boss ? 1 : -1))`, so a trainer is pinned to the party average plus one ' +
+    'and the authored level is dead the moment the party passes it. A fight ' +
+    'that is always exactly your average + 1 cannot threaten a party that has ' +
+    'ever won one, and cannot reward a party that went out of its way to ' +
+    'prepare. Measured over 6 baseline playthroughs: 34 road-trainer fights, ' +
+    '31 won and 3 lost — a 91% win rate, and two of the three losses were the ' +
+    'same fight (Doss, on the first attempt, before the party had a Stone ' +
+    'answer). After this rewrite, 6 more runs: 31 fights, 26 won and 5 lost, ' +
+    '84%. Still a speed bump, which is the point, but no longer free. ' +
+    'Only six of the ten are reachable within the budget at all — the harness ' +
+    'never entered fenway or salt_road in any of the 12 runs measured here, ' +
+    'so Ruck, Isla, Coll and Perr are tuned to the same derived rule as the ' +
+    'other six rather than to a number any playthrough has confirmed. ' +
+    'The scaling was also visibly rewriting the authored curve: Bram and Sela ' +
+    'are authored at L14/15 on a L12-17 route, and because the harness reaches ' +
+    'ashen_reach late they were fought at ace L17-L20 in every baseline run — ' +
+    'the route band said "early" and the fight said "late". ' +
+    'So `scale` is dropped outright rather than kept as a floor: authored is ' +
+    'ALREADY the floor in that expression, and the only thing keeping it is ' +
+    'what erases the curve. Gen 3/4 route trainers are fixed, tuned to the ' +
+    'route, and the difficulty comes from the route bands rising underneath ' +
+    'them. A backtracked route being easy is the convention working, not a bug. ' +
+    'Levels are derived, not typed: each route\'s ace sits one or two levels ' +
+    'above what its own grass actually hands out (wildLevelOf, weighted by ' +
+    'encounter rate), and the rest of the team steps down to it, so a roster ' +
+    'of three leads weaker than a roster of one. Roster sizes vary 1-3 instead ' +
+    'of all ten fielding exactly two, and every trainer keeps its type ' +
+    'identity — the angler fields Tide, the quarryhand fields Stone. ' +
+    'Five of the twenty slots were authored at or above their own evolution ' +
+    'threshold and so arrived as the weaker base form, because Wyldkin.Create ' +
+    'never evolves (game/src/Battle/Wyldkin.cs): Sela\'s cindermouse L15 ' +
+    '(evo@15), Wick\'s fizzle L15 (evo@15), Isla\'s bogbloom L18 (evo@18), ' +
+    'Coll\'s brinelet L19 (evo@19) and Perr\'s driftling L20 (evo@20). Counted ' +
+    'against the thresholds rescaleEvolutions actually produces, not against ' +
+    'the ones in legacy-web — gloamkit, thornbud and Ruck\'s brinelet look ' +
+    'like offenders on the legacy numbers and are not on the real ones. ' +
+    'Each is authored as the evolved species the level implies, and the ' +
+    'evolved-phase fixup at the end of this list asserts, after the rescale ' +
+    'has run, that no slot anywhere is left above its own threshold.',
+  apply(maps, data) {
+    // Precondition 1: the scaling roster is exactly the ten this table knows.
+    const scaling = [];
+    for (const [mapId, map] of Object.entries(maps)) {
+      for (const npc of map.npcs || []) if (npc.scale) scaling.push(`${mapId}/${npc.id}`);
+    }
+    const expected = Object.entries(ROAD_TRAINERS)
+      .map(([id, t]) => `${t.map}/${id}`).sort();
+    if (scaling.sort().join(' ') !== expected.join(' ')) {
+      throw new Error(
+        `the scaling roster is now ${scaling.join(', ') || '(nobody)'}, ` +
+        `not ${expected.join(', ')} — fixup is stale`);
+    }
+
+    const ceiling = data.wyldkin[ACE_CEILING_SPECIES];
+    if (!ceiling) throw new Error(`no species '${ACE_CEILING_SPECIES}' to take the ace ceiling from — fixup is stale`);
+    const ceilingTotal = statTotal(ceiling);
+
+    const lines = [];
+    const sizes = new Set();
+
+    for (const [id, want] of Object.entries(ROAD_TRAINERS)) {
+      const map = maps[want.map];
+      const npc = (map.npcs || []).find((n) => n.id === id);
+      if (!npc) throw new Error(`no trainer '${id}' in '${want.map}' — fixup is stale`);
+      if (npc.kind !== 'trainer') {
+        throw new Error(`'${want.map}/${id}' is a '${npc.kind}', not a trainer — fixup is stale`);
+      }
+
+      // Precondition 2: this is still the team the rewrite was written against.
+      const had = (npc.team || []).map((t) => `${t.s}:${t.lvl}`).join(',');
+      const wasStr = want.was.map(([s, l]) => `${s}:${l}`).join(',');
+      if (had !== wasStr) {
+        throw new Error(`'${want.map}/${id}' now fields ${had || '(nothing)'}, not ${wasStr} — fixup is stale`);
+      }
+
+      // The route's own band decides the ace, so the numbers move if the
+      // grass does. `boss` is what OnTrainerBattle reads to pick the ace.
+      const wild = wildLevelOf(map, want.map);
+      const ace = want.now[want.now.length - 1][1];
+      if (ace < wild + 1 || ace > wild + 2) {
+        throw new Error(
+          `'${id}' aces at L${ace}, outside L${wild + 1}-L${wild + 2} for '${want.map}' ` +
+          `(grass hands out L${wild}) — fixup is stale`);
+      }
+
+      // The trainers read as characters — an angler fields Tide, a quarryhand
+      // fields Stone — so the rewrite may re-level and re-size a team but not
+      // re-cast it.
+      const identity = identityTypes(data.wyldkin, want.was);
+
+      npc.team = want.now.map(([s, lvl], i) => {
+        const species = data.wyldkin[s];
+        if (!species) throw new Error(`no species '${s}' for '${id}' — fixup is stale`);
+        const stray = species.types.filter((t) => !identity.has(t));
+        if (stray.length) {
+          throw new Error(
+            `'${id}' would field ${s} (${species.types.join('/')}), bringing ${stray.join('/')} ` +
+            `into a trainer whose identity is ${[...identity].sort().join('/')}`);
+        }
+        const last = i === want.now.length - 1;
+        if (last && statTotal(species) > ceilingTotal) {
+          throw new Error(
+            `'${id}' would ace with ${s} (${statTotal(species)} base stats), above ` +
+            `${ACE_CEILING_SPECIES}'s ${ceilingTotal} — a road trainer may not out-stat the Elder`);
+        }
+        return last ? { s, lvl, boss: true } : { s, lvl };
+      });
+      delete npc.scale;
+
+      sizes.add(want.now.length);
+      lines.push(`${id} ${want.now.map(([s, l]) => `${s} L${l}`).join(' / ')}`);
+    }
+
+    // Postconditions: nothing still scales, and the rosters are not all one size.
+    const left = Object.entries(maps)
+      .flatMap(([mapId, m]) => (m.npcs || []).filter((n) => n.scale).map((n) => `${mapId}/${n.id}`));
+    if (left.length) throw new Error(`still scaling after the rewrite: ${left.join(', ')}`);
+    if (sizes.size < 2) throw new Error(`every road trainer still fields ${[...sizes][0]} — roster sizes did not vary`);
+    if (Math.min(...sizes) < 1 || Math.max(...sizes) > 3) {
+      throw new Error(`roster sizes are ${[...sizes].sort().join('/')}, outside the 1-3 the convention asks for`);
+    }
+
+    return `fixed ${lines.length} road trainers at authored levels (sizes ` +
+           `${[...sizes].sort().join('/')}), dropped scale: ${lines.join('; ')}`;
+  },
+});
+
+/* ---------------------------------------------------------------------------
+ * The Ashborn Legion, in its own buildings.
+ * ------------------------------------------------------------------------- */
+
+/* Legion grunts.
+ *
+ * Mono-type Ember and Ash, one or two each, deliberately below the road band:
+ * they are atmosphere and XP, not bosses. Coordinates keep the centre column
+ * and the approach to the door clear — addNpc refuses a solid, occupied or
+ * warp-sealing cell, and every grunt faces down an open lane so the spot
+ * actually fires (WorldScene.TrySpotTrainer, default sight 4).
+ *
+ * Ids are prefixed `legion_grunt_` because the Legion admin and boss are being
+ * written separately as story beats and place themselves. */
+const LEGION_COLORS = { hair: '#2a2a2a', body: '#5a3a3a', skin: '#c89060' };
+
+const LEGION_GRUNTS = [
+  { map: 'cinderhearth_barracks', id: 'legion_grunt_bunk', x: 2, y: 5, facing: 'right',
+    team: [['cindermouse', 13], ['ashkit', 14]], reward: 60,
+    intro: 'Legion Grunt: Nobody wanders into a Legion bunkroom. Put something up or turn around.',
+    after: 'Legion Grunt: ...I was off shift. That is what happened here.' },
+  { map: 'cinderhearth_barracks', id: 'legion_grunt_drill', x: 9, y: 2, facing: 'left',
+    team: [['pyrechit', 13], ['magmalet', 14]], reward: 60,
+    intro: 'Legion Grunt: Drill partner walked out on me. You will do.',
+    after: 'Legion Grunt: Log that as practice. Log it as practice.' },
+  { map: 'cinderhearth_barracks', id: 'legion_grunt_watch', x: 10, y: 6, facing: 'left',
+    team: [['sootmoth', 14]], reward: 50,
+    intro: 'Legion Grunt: Door watch. The whole job is that you do not get past me.',
+    after: 'Legion Grunt: Get past me, then.' },
+  { map: 'cinderhearth_command', id: 'legion_grunt_runner', x: 2, y: 4, facing: 'right',
+    team: [['dustcrow', 14]], reward: 50,
+    intro: 'Legion Grunt: Dispatches do not wait. Neither do I. Quick, now.',
+    after: 'Legion Grunt: Still faster than you on foot. That is the part that counts.' },
+  { map: 'cinderhearth_command', id: 'legion_grunt_clerk', x: 10, y: 6, facing: 'left',
+    team: [['cinderkin', 13], ['cindermouse', 14]], reward: 70,
+    intro: 'Legion Grunt: This is a command post, not a road. Whoever waved you in is on report.',
+    after: 'Legion Grunt: I am putting myself on report.' },
+];
+
+MAP_FIXUPS.push({
+  map: '*',
+  why:
+    'The Ashborn Legion is the antagonist and has not one battle anywhere in ' +
+    'it. It owns two maps — cinderhearth_barracks and cinderhearth_command — ' +
+    'and between them they hold one off-shift soldier, one commander, a ' +
+    'footlocker and a campaign table. The only Legion fight in the whole game ' +
+    'is Legion Scout Bram, who is an ordinary road trainer on ashen_reach. So ' +
+    'the faction the story is about is the one faction the player never has to ' +
+    'beat, and its headquarters are two empty rooms. ' +
+    'Grunts, to the Gen 3/4 convention: one or two Wyldkin of a thematic ' +
+    'mono-type, common and weak, whose job is to make the building feel ' +
+    'occupied. Ember and Ash, because that is what the Legion is, and L13-14 ' +
+    'so they sit below ashen_reach\'s own road band (ace L16-17) rather than ' +
+    'competing with it — the building is not a harder route, it is a place ' +
+    'with people in it. Every one of them is placed through addNpc, which ' +
+    'refuses a solid, occupied, sign, warp or warp-sealing cell, because the ' +
+    'flood-fill in WorldCheck.cs checks tiles and not actors and would not see ' +
+    'a grunt parked in the only doorway. ' +
+    'Plain trainers only: a `team`, a `trainerFlag` and a `reward`, no story ' +
+    'beat and no flag, because the Legion admin and boss are being authored ' +
+    'separately in StoryBeats.cs and place themselves. The `legion_grunt_` ' +
+    'prefix is the collision guard between the two.',
+  apply(maps, data) {
+    // Precondition: the Legion's own buildings really are empty of fights.
+    const owned = [...new Set(LEGION_GRUNTS.map((g) => g.map))];
+    for (const mapId of owned) {
+      const map = maps[mapId];
+      if (!map) throw new Error(`no map '${mapId}' to garrison — fixup is stale`);
+      const fights = (map.npcs || []).filter((n) => n.team);
+      if (fights.length) {
+        throw new Error(`'${mapId}' already holds ${fights.map((n) => n.id).join(', ')} — fixup is stale`);
+      }
+    }
+    // ...and that Bram really is the Legion's only fight in the world, which
+    // is the defect being fixed. Anything else named Legion means someone got
+    // here first and this fixup would be piling on rather than filling a gap.
+    const legionFights = Object.values(maps)
+      .flatMap((m) => (m.npcs || []).filter((n) => n.team && /Legion/.test(n.name || '')))
+      .map((n) => n.id);
+    if (legionFights.join(',') !== 't_bram') {
+      throw new Error(`the Legion already fields ${legionFights.join(', ') || 'nobody'}, not just t_bram — fixup is stale`);
+    }
+
+    const road = Object.values(ROAD_TRAINERS)
+      .flatMap((t) => t.now.map(([, lvl]) => lvl));
+    const roadFloor = Math.min(...road);
+
+    for (const g of LEGION_GRUNTS) {
+      if (!/^legion_grunt_/.test(g.id)) throw new Error(`'${g.id}' is missing the legion_grunt_ prefix`);
+      const team = g.team.map(([s, lvl], i) => {
+        const species = data.wyldkin[s];
+        if (!species) throw new Error(`no species '${s}' for '${g.id}' — fixup is stale`);
+        if (!species.types.some((t) => t === 'Ember' || t === 'Ash')) {
+          throw new Error(`'${g.id}' fields ${s} (${species.types.join('/')}), which is neither Ember nor Ash`);
+        }
+        if (lvl >= roadFloor) {
+          throw new Error(
+            `'${g.id}' fields ${s} at L${lvl}, at or above the road band's own floor of ` +
+            `L${roadFloor} — grunts are meant to be the weak ones`);
+        }
+        return i === g.team.length - 1 ? { s, lvl, boss: true } : { s, lvl };
+      });
+      if (team.length > 2) throw new Error(`'${g.id}' fields ${team.length}; a grunt fields one or two`);
+
+      addNpc(data, g.map, {
+        id: g.id, x: g.x, y: g.y, facing: g.facing, kind: 'trainer',
+        name: 'Legion Grunt', colors: LEGION_COLORS,
+        team, reward: g.reward, trainerFlag: g.id,
+        introText: g.intro, afterText: g.after,
+      });
+    }
+
+    const per = owned.map((m) => `${m} +${LEGION_GRUNTS.filter((g) => g.map === m).length}`);
+    return `garrisoned the Legion's two buildings with ${LEGION_GRUNTS.length} grunts (${per.join(', ')})`;
+  },
+});
+
 /* Salvage caches — the world half of the item tables.
  *
  * game/data/supply.json adds a Gear pocket (held items) and a Salvage pocket
@@ -806,6 +1172,55 @@ for (const cache of SALVAGE) {
     },
   });
 }
+
+/* Does every trainer in the world arrive as the form its level implies?
+ *
+ * Runs in the 'evolved' phase — after rescaleEvolutions, because that is what
+ * decides the thresholds, and it reads the encounter tables the fixups above
+ * finish writing. Nothing before it can see the final numbers.
+ *
+ * Wyldkin.Create (game/src/Battle/Wyldkin.cs) builds a species at a level and
+ * never evolves it, so a team slot authored at or above its own threshold
+ * silently fields the weaker base form: Salt-Diver Coll's brinelet L19 arrives
+ * with 262 base stats where sculkfin has 363, and nothing in the game says so.
+ * The teams above are authored as the evolved species instead. This is the
+ * guard on that: a pure assertion, so it cannot rot into a no-op — either
+ * every slot is below its threshold or the port stops. */
+MAP_FIXUPS.push({
+  map: '*',
+  phase: 'evolved',
+  why:
+    'Wyldkin.Create never evolves, so a trainer authored at or above its own ' +
+    'evolution threshold fields the base form and the authored stat line is a ' +
+    'lie. The thresholds are not fixed data — rescaleEvolutions rewrites all ' +
+    'of them from the encounter tables on every port — so this has to be ' +
+    'checked against the final numbers rather than the ones in legacy-web.',
+  apply(maps, data) {
+    const wrong = [];
+    let checked = 0;
+    for (const [mapId, map] of Object.entries(maps)) {
+      for (const npc of map.npcs || []) {
+        for (const slot of npc.team || []) {
+          checked++;
+          const species = data.wyldkin[slot.s];
+          if (!species) throw new Error(`'${mapId}/${npc.id}' fields unknown species '${slot.s}'`);
+          const evo = species.evo;
+          if (evo && evo.lvl <= slot.lvl) {
+            wrong.push(`${mapId}/${npc.id} ${slot.s} L${slot.lvl} evolves at L${evo.lvl} into ${evo.to}`);
+          }
+        }
+      }
+    }
+    if (checked === 0) throw new Error('no trainer teams left in the world to check — fixup is stale');
+    if (wrong.length) {
+      throw new Error(
+        `${wrong.length} trainer slots would arrive as the weaker base form:\n    ` +
+        wrong.join('\n    ') +
+        '\n  Author the evolved species, or drop the level below the threshold.');
+    }
+    return `all ${checked} trainer slots arrive as the form their level implies`;
+  },
+});
 
 /* trigger.run and map.onEnter are live functions in the legacy data, so
  * JSON.stringify drops them silently — which is why they never showed up when
@@ -945,14 +1360,32 @@ function portStoryHooks(maps) {
  * them — a fixup that spells out "the species that beat Stone" in a literal
  * list stops being true the moment the type chart or a learnset moves, and
  * would not fail when it does. */
-function applyFixups(data) {
+/* Fixups run in two passes, because one of them cannot be true yet on the
+ * first. 'maps' is everything that repairs the map data itself. 'evolved' runs
+ * after rescaleEvolutions, which rewrites every evolution threshold in the game
+ * from the encounter tables the 'maps' pass finishes writing — so a check about
+ * what level a creature evolves at is meaningless before it.
+ *
+ * An unknown phase, or a phase with nothing registered against it, is a typo
+ * that would silently skip a check, so both stop the port. */
+const FIXUP_PHASES = ['maps', 'evolved'];
+
+function applyFixups(data, phase) {
   const maps = data.maps;
-  console.log('\ncontent fixups:');
-  if (MAP_FIXUPS.length === 0) {
-    console.log('  none');
-    return;
-  }
+  if (!FIXUP_PHASES.includes(phase)) throw new Error(`unknown fixup phase '${phase}'`);
   for (const fix of MAP_FIXUPS) {
+    const at = fix.phase || 'maps';
+    if (!FIXUP_PHASES.includes(at)) {
+      throw new Error(`fixup on '${fix.map}' names unknown phase '${at}'`);
+    }
+  }
+
+  const due = MAP_FIXUPS.filter((fix) => (fix.phase || 'maps') === phase);
+  console.log(`\ncontent fixups (${phase}):`);
+  if (due.length === 0) {
+    throw new Error(`no fixups registered for phase '${phase}' — it would run as a silent no-op`);
+  }
+  for (const fix of due) {
     // '*' is a fixup that spans maps rather than repairing one.
     const target = fix.map === '*' ? maps : maps[fix.map];
     if (!target) throw new Error(`fixup targets unknown map '${fix.map}'`);
@@ -1215,7 +1648,7 @@ function main() {
   portStoryHooks(data.maps);
   portNpcTalk(data.maps);
   portVisibility(data.maps);
-  applyFixups(data);
+  applyFixups(data, 'maps');
   markIndoorTiles(data.tileDefs);
   addRival(data);
 
@@ -1223,6 +1656,10 @@ function main() {
   // thresholds are anchored to the encounter tables, and the special stats to
   // the learnsets Choke Dust was added to.
   rescaleEvolutions(data);
+
+  // Only now is it true that every threshold in the game is final, which is
+  // the one thing the trainer rosters have to be checked against.
+  applyFixups(data, 'evolved');
   const species = enrichSpecies(data.wyldkin, data.moves);
 
   console.log('\nwriting:');

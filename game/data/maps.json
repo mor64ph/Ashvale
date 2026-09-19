@@ -1608,7 +1608,6 @@
         "facing": "down",
         "kind": "trainer",
         "name": "Legion Scout Bram",
-        "scale": true,
         "colors": {
           "hair": "#2a2a2a",
           "body": "#5a3a3a",
@@ -1617,11 +1616,11 @@
         "team": [
           {
             "s": "cinderkin",
-            "lvl": 14
+            "lvl": 16
           },
           {
             "s": "cinderhound",
-            "lvl": 15,
+            "lvl": 17,
             "boss": true
           }
         ],
@@ -1637,7 +1636,6 @@
         "facing": "left",
         "kind": "trainer",
         "name": "Ash-Runner Sela",
-        "scale": true,
         "colors": {
           "hair": "#5a3a1a",
           "body": "#7a4a2a",
@@ -1646,11 +1644,7 @@
         "team": [
           {
             "s": "dustcrow",
-            "lvl": 14
-          },
-          {
-            "s": "cindermouse",
-            "lvl": 15,
+            "lvl": 17,
             "boss": true
           }
         ],
@@ -2001,7 +1995,6 @@
         "facing": "down",
         "kind": "trainer",
         "name": "Quarryhand Doss",
-        "scale": true,
         "colors": {
           "hair": "#4a4a4a",
           "body": "#6a6a72",
@@ -2009,12 +2002,12 @@
         },
         "team": [
           {
-            "s": "slaglet",
-            "lvl": 15
+            "s": "gravelkin",
+            "lvl": 17
           },
           {
-            "s": "gravelkin",
-            "lvl": 16,
+            "s": "basaltus",
+            "lvl": 18,
             "boss": true
           }
         ],
@@ -2030,7 +2023,6 @@
         "facing": "up",
         "kind": "trainer",
         "name": "Sparkhand Wick",
-        "scale": true,
         "colors": {
           "hair": "#3a3a4a",
           "body": "#4a5a6a",
@@ -2038,12 +2030,12 @@
         },
         "team": [
           {
-            "s": "fizzle",
-            "lvl": 15
+            "s": "boltvole",
+            "lvl": 17
           },
           {
-            "s": "boltvole",
-            "lvl": 16,
+            "s": "arclet",
+            "lvl": 18,
             "boss": true
           }
         ],
@@ -2538,7 +2530,6 @@
         "facing": "down",
         "kind": "trainer",
         "name": "Pilgrim Yew",
-        "scale": true,
         "colors": {
           "hair": "#c0b0d0",
           "body": "#4a3a6a",
@@ -2546,12 +2537,12 @@
         },
         "team": [
           {
-            "s": "gloamkit",
-            "lvl": 17
+            "s": "sootmoth",
+            "lvl": 18
           },
           {
-            "s": "sootmoth",
-            "lvl": 18,
+            "s": "umbrafang",
+            "lvl": 19,
             "boss": true
           }
         ],
@@ -2567,7 +2558,6 @@
         "facing": "up",
         "kind": "trainer",
         "name": "Hollow-Warden Esk",
-        "scale": true,
         "colors": {
           "hair": "#8a7a9a",
           "body": "#3a4a5a",
@@ -2576,11 +2566,7 @@
         "team": [
           {
             "s": "echoling",
-            "lvl": 17
-          },
-          {
-            "s": "glimmermoth",
-            "lvl": 18,
+            "lvl": 19,
             "boss": true
           }
         ],
@@ -2917,7 +2903,6 @@
         "facing": "down",
         "kind": "trainer",
         "name": "Fen-Angler Ruck",
-        "scale": true,
         "colors": {
           "hair": "#3a2a1a",
           "body": "#3a6a7a",
@@ -2926,11 +2911,15 @@
         "team": [
           {
             "s": "brinelet",
-            "lvl": 17
+            "lvl": 18
           },
           {
             "s": "puddlepup",
-            "lvl": 18,
+            "lvl": 19
+          },
+          {
+            "s": "sculkfin",
+            "lvl": 20,
             "boss": true
           }
         ],
@@ -2946,7 +2935,6 @@
         "facing": "up",
         "kind": "trainer",
         "name": "Reed-Keeper Isla",
-        "scale": true,
         "colors": {
           "hair": "#3a5a2a",
           "body": "#4a7a5a",
@@ -2954,12 +2942,12 @@
         },
         "team": [
           {
-            "s": "thornbud",
-            "lvl": 17
+            "s": "bramblehorn",
+            "lvl": 19
           },
           {
-            "s": "bogbloom",
-            "lvl": 18,
+            "s": "marshmaw",
+            "lvl": 20,
             "boss": true
           }
         ],
@@ -3261,7 +3249,6 @@
         "facing": "down",
         "kind": "trainer",
         "name": "Salt-Diver Coll",
-        "scale": true,
         "colors": {
           "hair": "#1a2a2a",
           "body": "#2a5a6a",
@@ -3269,8 +3256,8 @@
         },
         "team": [
           {
-            "s": "brinelet",
-            "lvl": 19
+            "s": "puddlepup",
+            "lvl": 20
           },
           {
             "s": "sculkfin",
@@ -3290,7 +3277,6 @@
         "facing": "left",
         "kind": "trainer",
         "name": "Coast-Warden Perr",
-        "scale": true,
         "colors": {
           "hair": "#5a4a3a",
           "body": "#4a6a6a",
@@ -3298,11 +3284,15 @@
         },
         "team": [
           {
-            "s": "driftling",
+            "s": "puddlepup",
+            "lvl": 19
+          },
+          {
+            "s": "glimmermoth",
             "lvl": 20
           },
           {
-            "s": "puddlepup",
+            "s": "kitehawk",
             "lvl": 21,
             "boss": true
           }
@@ -3576,6 +3566,58 @@
         "kind": "object",
         "sprite": "terminal",
         "text": "A campaign table. Pins mark patrol routes; black pins mark where patrols stopped reporting. The black outnumber the rest."
+      },
+      {
+        "id": "legion_grunt_runner",
+        "x": 2,
+        "y": 4,
+        "facing": "right",
+        "kind": "trainer",
+        "name": "Legion Grunt",
+        "colors": {
+          "hair": "#2a2a2a",
+          "body": "#5a3a3a",
+          "skin": "#c89060"
+        },
+        "team": [
+          {
+            "s": "dustcrow",
+            "lvl": 14,
+            "boss": true
+          }
+        ],
+        "reward": 50,
+        "trainerFlag": "legion_grunt_runner",
+        "introText": "Legion Grunt: Dispatches do not wait. Neither do I. Quick, now.",
+        "afterText": "Legion Grunt: Still faster than you on foot. That is the part that counts."
+      },
+      {
+        "id": "legion_grunt_clerk",
+        "x": 10,
+        "y": 6,
+        "facing": "left",
+        "kind": "trainer",
+        "name": "Legion Grunt",
+        "colors": {
+          "hair": "#2a2a2a",
+          "body": "#5a3a3a",
+          "skin": "#c89060"
+        },
+        "team": [
+          {
+            "s": "cinderkin",
+            "lvl": 13
+          },
+          {
+            "s": "cindermouse",
+            "lvl": 14,
+            "boss": true
+          }
+        ],
+        "reward": 70,
+        "trainerFlag": "legion_grunt_clerk",
+        "introText": "Legion Grunt: This is a command post, not a road. Whoever waved you in is on report.",
+        "afterText": "Legion Grunt: I am putting myself on report."
       }
     ],
     "warps": [
@@ -3638,6 +3680,86 @@
         },
         "text": "A footlocker left unlocked at shift change.",
         "emptyText": "Empty — and someone's going to notice."
+      },
+      {
+        "id": "legion_grunt_bunk",
+        "x": 2,
+        "y": 5,
+        "facing": "right",
+        "kind": "trainer",
+        "name": "Legion Grunt",
+        "colors": {
+          "hair": "#2a2a2a",
+          "body": "#5a3a3a",
+          "skin": "#c89060"
+        },
+        "team": [
+          {
+            "s": "cindermouse",
+            "lvl": 13
+          },
+          {
+            "s": "ashkit",
+            "lvl": 14,
+            "boss": true
+          }
+        ],
+        "reward": 60,
+        "trainerFlag": "legion_grunt_bunk",
+        "introText": "Legion Grunt: Nobody wanders into a Legion bunkroom. Put something up or turn around.",
+        "afterText": "Legion Grunt: ...I was off shift. That is what happened here."
+      },
+      {
+        "id": "legion_grunt_drill",
+        "x": 9,
+        "y": 2,
+        "facing": "left",
+        "kind": "trainer",
+        "name": "Legion Grunt",
+        "colors": {
+          "hair": "#2a2a2a",
+          "body": "#5a3a3a",
+          "skin": "#c89060"
+        },
+        "team": [
+          {
+            "s": "pyrechit",
+            "lvl": 13
+          },
+          {
+            "s": "magmalet",
+            "lvl": 14,
+            "boss": true
+          }
+        ],
+        "reward": 60,
+        "trainerFlag": "legion_grunt_drill",
+        "introText": "Legion Grunt: Drill partner walked out on me. You will do.",
+        "afterText": "Legion Grunt: Log that as practice. Log it as practice."
+      },
+      {
+        "id": "legion_grunt_watch",
+        "x": 10,
+        "y": 6,
+        "facing": "left",
+        "kind": "trainer",
+        "name": "Legion Grunt",
+        "colors": {
+          "hair": "#2a2a2a",
+          "body": "#5a3a3a",
+          "skin": "#c89060"
+        },
+        "team": [
+          {
+            "s": "sootmoth",
+            "lvl": 14,
+            "boss": true
+          }
+        ],
+        "reward": 50,
+        "trainerFlag": "legion_grunt_watch",
+        "introText": "Legion Grunt: Door watch. The whole job is that you do not get past me.",
+        "afterText": "Legion Grunt: Get past me, then."
       }
     ],
     "warps": [
