@@ -204,15 +204,23 @@ function reportSpecialStats(species, typeLean) {
   }
 }
 
-function enrichSpecies(wyldkin, moves) {
+/* Evolution lines, walked once. The legacy data only stores the forward `evo`
+ * link, so stage, line length and the root have to be derived; both
+ * enrichSpecies and rescaleEvolutions need the same derivation. */
+function lineIndex(wyldkin) {
   const ids = Object.keys(wyldkin);
 
-  // Reverse evolution links — the legacy data only stored forward `evo`.
   const evolvesFrom = {};
   for (const id of ids) {
     const evo = wyldkin[id].evo;
     if (evo && evo.to) evolvesFrom[evo.to] = id;
   }
+
+  const rootOf = (id) => {
+    let root = id, guard = 0;
+    while (evolvesFrom[root] && guard++ < 10) root = evolvesFrom[root];
+    return root;
+  };
 
   const stageOf = (id) => {
     let stage = 1, cursor = id, guard = 0;
@@ -220,14 +228,186 @@ function enrichSpecies(wyldkin, moves) {
     return stage;
   };
 
-  const lineLengthOf = (id) => {
-    let root = id, guard = 0;
-    while (evolvesFrom[root] && guard++ < 10) root = evolvesFrom[root];
-    let len = 1, cursor = root;
-    guard = 0;
-    while (wyldkin[cursor] && wyldkin[cursor].evo && guard++ < 10) { cursor = wyldkin[cursor].evo.to; len++; }
-    return len;
+  const chainFrom = (id) => {
+    const chain = [id];
+    let cursor = id, guard = 0;
+    while (wyldkin[cursor] && wyldkin[cursor].evo && guard++ < 10) {
+      cursor = wyldkin[cursor].evo.to;
+      chain.push(cursor);
+    }
+    return chain;
   };
+
+  const lineLengthOf = (id) => chainFrom(rootOf(id)).length;
+
+  // One entry per line, root first, in dex order of the root.
+  const lines = [...new Set(ids.map(rootOf))]
+    .sort((a, b) => wyldkin[a].dex - wyldkin[b].dex)
+    .map(chainFrom);
+
+  return { evolvesFrom, rootOf, stageOf, lineLengthOf, lines };
+}
+
+/* Evolution thresholds the world cannot reach.
+ *
+ * Every level this game ever offers is measured, not assumed: the wild
+ * encounter tables run L3-22, the ten map trainers field L14-21, and the two
+ * Act 1 Elders anchor on L13 and L18. The only content above L22 anywhere is
+ * the Warden's Trial at L40-46, which sits in StoryBeats.cs and is a cliff
+ * above everything the world offers rather than a place the curve leads to.
+ *
+ * Against that, the legacy thresholds ask for L14-30 for a second form and
+ * L30-42 for a third: 24 of the 31 final forms need a level above the wild
+ * ceiling, and all 20 three-stage lines need L30-42. So three quarters of the
+ * roster's final forms are art and stat blocks and dex entries that no
+ * playthrough can reach — the same defect the salvage caches above exist to
+ * fix, one table over. (Measured: the playthrough harness's best creature
+ * finished Act 1 at L24 after 20,000 actions.)
+ *
+ * The author's pacing is kept and only the scale is changed, because the
+ * scale is what was outside the game. Each group of thresholds is rescaled
+ * rank-preserving into a band the world reaches — a line that evolved latest
+ * still evolves latest.
+ *
+ * The rescale alone would have traded one inconsistency for another. Pulling
+ * every threshold down to L12-22 leaves the tables handing out forms at levels
+ * they should already have grown out of: Fenway offers Thornbud at L15-18, and
+ * a straight rescale had it evolving at L13. Measured, the plain rescale put
+ * 16 wild entries and 9 trainer Wyldkin above their own threshold, against 5
+ * and 4 in the legacy data. So a second, opposite floor is taken from the same
+ * tables: an evolution never fires below the deepest level the world still
+ * offers that form in the wild. With both, it is 1 wild entry and 0 trainers —
+ * better than the data shipped with. The one that is left, salt_road's
+ * driftling at L18-21, is forced by the source: a first-stage creature offered
+ * at the very top of the world cannot also finish a three-form line under it.
+ */
+const EVO_BANDS = {
+  // 3-stage lines get a third of the curve each; 2-stage lines get a half.
+  first3: [12, 16],
+  second3: [18, 22],
+  only2: [14, 20],
+};
+
+function rescaleEvolutions(data) {
+  const { wyldkin, maps } = data;
+
+  const tables = Object.values(maps).filter((m) => m.encounters && m.encounters.table);
+  const cap = Math.max(...tables.flatMap((m) => m.encounters.table.map((e) => e.max)));
+  if (cap !== 22) {
+    throw new Error(`the wild tables now top out at L${cap}, not L22 — the evolution rescale is stale`);
+  }
+
+  // The deepest level the world still offers each form in the wild.
+  const wildTop = {};
+  for (const m of tables) {
+    for (const e of m.encounters.table) wildTop[e.s] = Math.max(wildTop[e.s] ?? 0, e.max);
+  }
+
+  const { lines } = lineIndex(wyldkin);
+  const threeStage = lines.filter((l) => l.length === 3);
+  const twoStage = lines.filter((l) => l.length === 2);
+  if (threeStage.length !== 20 || twoStage.length !== 11) {
+    throw new Error(`expected 20 three-stage and 11 two-stage lines, found ${threeStage.length} and ${twoStage.length} — the evolution rescale is stale`);
+  }
+
+  const finalForms = lines.filter((l) => l.length > 1).map((l) => l[l.length - 1]);
+  const unreachable = finalForms.filter((id) => {
+    const chain = lines.find((l) => l.includes(id));
+    return Math.max(...chain.slice(0, -1).map((s) => wyldkin[s].evo.lvl)) > cap;
+  });
+  if (unreachable.length === 0) {
+    throw new Error('every final form is already reachable below the wild ceiling — the evolution rescale is stale');
+  }
+
+  const squeeze = (values, [lo, hi]) => {
+    const a = Math.min(...values), b = Math.max(...values);
+    return (v) => (a === b ? lo : Math.round(lo + (v - a) * (hi - lo) / (b - a)));
+  };
+
+  const before = {};
+  for (const line of lines) {
+    for (const id of line.slice(0, -1)) before[id] = wyldkin[id].evo.lvl;
+  }
+
+  const firsts = threeStage.map((l) => before[l[0]]);
+  const seconds = threeStage.map((l) => before[l[1]]);
+  const onlys = twoStage.map((l) => before[l[0]]);
+  const toFirst = squeeze(firsts, EVO_BANDS.first3);
+  const toSecond = squeeze(seconds, EVO_BANDS.second3);
+  const toOnly = squeeze(onlys, EVO_BANDS.only2);
+
+  for (const line of lines) {
+    if (line.length === 1) continue;
+    const steps = [];
+    for (let i = 0; i < line.length - 1; i++) {
+      const to = line.length === 3 ? (i === 0 ? toFirst : toSecond) : toOnly;
+      let lvl = to(before[line[i]]);
+      // Floor: never fire before the world stops offering this form in the wild.
+      lvl = Math.max(lvl, wildTop[line[i]] ?? 0);
+      // Floor: two levels of actually being the middle form.
+      if (i > 0) lvl = Math.max(lvl, steps[i - 1] + 2);
+      // Ceiling: leave two levels of room for each step still to come.
+      lvl = Math.min(lvl, cap - 2 * (line.length - 2 - i));
+      steps.push(lvl);
+      wyldkin[line[i]].evo.lvl = lvl;
+    }
+  }
+
+  // The rescale is only worth having if the result is actually reachable and
+  // still in order — a line that evolves twice at the same level, or after the
+  // world stops levelling anyone, is the defect again in a smaller size.
+  const fail = [];
+  for (const line of lines) {
+    if (line.length === 1) continue;
+    const steps = line.slice(0, -1).map((id) => wyldkin[id].evo.lvl);
+    if (Math.max(...steps) > cap) fail.push(`${line.join('>')} completes at L${Math.max(...steps)}, above the L${cap} ceiling`);
+    for (let i = 1; i < steps.length; i++) {
+      if (steps[i] - steps[i - 1] < 2) {
+        fail.push(`${line.join('>')} evolves at L${steps.join(' then L')} — under two levels of being the middle form`);
+      }
+    }
+    if (Math.min(...steps) < 5) fail.push(`${line.join('>')} evolves at L${Math.min(...steps)}, before the game hands out anything`);
+  }
+  if (fail.length) {
+    console.error('\nFAIL: rescaled evolution thresholds are not sane:');
+    for (const f of fail) console.error('  ' + f);
+    process.exit(1);
+  }
+
+  // The opposite failure, counted both ways round: a table that hands out a
+  // form at a level it should already have grown out of. Reported rather than
+  // asserted at zero, because salt_road's driftling cannot be made to fit.
+  const stranded = (at) => {
+    const out = [];
+    for (const m of tables) {
+      for (const e of m.encounters.table) {
+        const lvl = at[e.s];
+        if (lvl !== undefined && e.max > lvl) out.push(`${e.s} L${e.min}-${e.max} evo@${lvl}`);
+      }
+    }
+    return out;
+  };
+  const now = {};
+  for (const id of Object.keys(before)) now[id] = wyldkin[id].evo.lvl;
+  const wasStranded = stranded(before);
+  const isStranded = stranded(now);
+
+  const span = (v) => `L${Math.min(...v)}-${Math.max(...v)}`;
+  const nowFirst = threeStage.map((l) => wyldkin[l[0]].evo.lvl);
+  const nowSecond = threeStage.map((l) => wyldkin[l[1]].evo.lvl);
+  const nowOnly = twoStage.map((l) => wyldkin[l[0]].evo.lvl);
+  console.log('\nevolution thresholds (rescaled — see rescaleEvolutions):');
+  console.log(`  world's own level ceiling: L${cap} (highest wild encounter anywhere)`);
+  console.log(`  ${unreachable.length} of ${finalForms.length} final forms needed a level above it; now 0`);
+  console.log(`  20 three-stage lines: ${span(firsts)} -> ${span(nowFirst)} then ${span(seconds)} -> ${span(nowSecond)}`);
+  console.log(`  11 two-stage lines:   ${span(onlys)} -> ${span(nowOnly)}`);
+  console.log(`  wild entries offered above their own threshold: ${wasStranded.length} -> ${isStranded.length}` +
+              (isStranded.length ? ` (${isStranded.join('; ')})` : ''));
+}
+
+function enrichSpecies(wyldkin, moves) {
+  const ids = Object.keys(wyldkin);
+  const { evolvesFrom, stageOf, lineLengthOf } = lineIndex(wyldkin);
 
   const { special, typeLean } = deriveSpecialStats(wyldkin, moves, stageOf);
 
@@ -431,6 +611,139 @@ const MAP_FIXUPS = [
       return 'put bogbloom on Route 1, so the road to Tovak carries an answer to Stone';
     },
   },
+  {
+    map: 'circle_stone',
+    why:
+      'The Circle of Stone carries no answer to its own Elder, and it is the ' +
+      'map the fight is actually prepared on. Tovak anchors on monolith L13, ' +
+      'pure Stone, which only Tide and Verdant out-trade; the Circle offers ' +
+      'three Stone (one of them Stone/Ash), three Spark, one Ember and one ' +
+      'Ash/Gale. Measured over 1,000 seeds of the real battle loop at L13 vs ' +
+      'monolith L13, the best of those eight is ferrospine at 1.3% and five ' +
+      'of them win 0.0%. ' +
+      'Route 1 was given bogbloom for this reason already, but Route 1 is one ' +
+      'screen the player crosses once: the Circle is where a beaten ' +
+      'challenger stands. The playthrough harness spent 18,900 of its 20,000 ' +
+      'actions inside circle_stone and stone_hall, lost to Tovak five times ' +
+      'at party L7/L8/L8/L9/L10, and finished holding Elari, Cindermouse, ' +
+      'Zephpip, Cinderhound, Dustcrow and Arcwisp — not one of them Tide or ' +
+      'Verdant, because the map it was standing on had neither to offer. ' +
+      'One entry of each type rather than one species, because the lesson is ' +
+      'the chart and the chart offers exactly two answers; a single entry ' +
+      'makes one species the password instead of making the type the point. ' +
+      'Each is offered from the level its super-effective move arrives up to ' +
+      "the table's own L12 ceiling, because an answer caught below that level " +
+      'is not an answer — the same trap the bogbloom fixup above recorded ' +
+      "about puddlepup's Tidal Crash. Against monolith L13 (46 HP), by the " +
+      'same formula the audit prints: thornpup L8 carries Vine Whip for 8, ' +
+      'needs six hits and dies in three; thornpup L12 carries Thornburst for ' +
+      '16, kills in three and survives four. So the bands are derived from ' +
+      'the learnset, not typed in. ' +
+      'Weight 2 matches seven of the eight entries already there, which puts ' +
+      'the pair at a fifth of the Circle’s encounters — findable without ' +
+      'being handed over, and the other four fifths still build the wrong party.',
+    apply(map, data) {
+      const table = map.encounters && map.encounters.table;
+      if (!table) throw new Error('circle_stone has no encounter table — fixup is stale');
+
+      const answerTypes = ['Tide', 'Verdant'];
+      const beats = Object.entries(data.types.chart)
+        .filter(([, row]) => row.Stone > 1)
+        .map(([t]) => t)
+        .sort();
+      if (beats.join(',') !== answerTypes.join(',')) {
+        throw new Error(`Stone is now beaten by ${beats.join(', ') || 'nothing'}, not Tide and Verdant — fixup is stale`);
+      }
+
+      const already = table
+        .map((e) => e.s)
+        .filter((s) => data.wyldkin[s].types.some((t) => answerTypes.includes(t)));
+      if (already.length) {
+        throw new Error(`circle_stone already carries a Stone answer (${already.join(', ')}) — fixup is stale`);
+      }
+
+      const ceiling = Math.max(...table.map((e) => e.max));
+      if (ceiling !== 12) {
+        throw new Error(`circle_stone's band now tops out at L${ceiling}, not L12 — fixup is stale`);
+      }
+
+      const added = [];
+      for (const [id, move] of [['thornpup', 'thornburst'], ['marshsprout', 'tidalcrash']]) {
+        const species = data.wyldkin[id];
+        if (!species) throw new Error(`no species '${id}' to put in the Circle — fixup is stale`);
+        if (!species.types.some((t) => answerTypes.includes(t))) {
+          throw new Error(`${id} is ${species.types.join('/')} and no longer answers Stone — fixup is stale`);
+        }
+        const entry = (species.learnset || []).find((e) => e.move === move);
+        if (!entry) throw new Error(`${id} no longer learns ${move} — fixup is stale`);
+        if (entry.lvl > ceiling) {
+          throw new Error(`${id} learns ${move} at L${entry.lvl}, above the table's L${ceiling} ceiling — fixup is stale`);
+        }
+        table.push({ s: id, min: entry.lvl, max: ceiling, w: 2 });
+        added.push(`${id} (${species.types.join('/')}) L${entry.lvl}-${ceiling}`);
+      }
+      return `put ${added.join(' and ')} in the Circle's grass, so the Elder's own town carries an answer to him`;
+    },
+  },
+  {
+    map: 'stone_hall',
+    why:
+      'There is nowhere to heal between Emberreach and Crossreed, and the ' +
+      'first Elder sits in the gap. The whole game has four heal points — ' +
+      'emberreach_forge, crossreed_inn, weft_green, tidereach_wharf — and ' +
+      'crossreed is past Tovak. circle_stone has a shop and no rest; ' +
+      'stone_hall, whose own warden calls it "where challengers wait for ' +
+      'Elder Tovak", has neither. So the only way to face him a second time ' +
+      'with a whole party is to LOSE on purpose, because the wipe path is ' +
+      'what heals and respawns you. That is not a difficulty setting, it is a ' +
+      'missing room: the fight is meant to teach a type matchup and instead ' +
+      'teaches that defeat is a mechanic. ' +
+      'Hung on the warden who is already standing in the hall rather than on ' +
+      'a new NPC, because the hall needs no new furniture — it needs the one ' +
+      'thing its own dialogue already offers. Both of his authored lines are ' +
+      'kept and neither is invented: "Sit. Steady your breathing." is the ' +
+      'rest, and the mason line is what he says when nobody needs it. ' +
+      'Healing also sets the haven, so a wipe now returns the challenger to ' +
+      'the hall one door from the Elder instead of to Emberreach.',
+    apply(map, data) {
+      const npc = (map.npcs || []).find((n) => n.id === 'sh_warden');
+      if (!npc) throw new Error("no npc 'sh_warden' in stone_hall to make a healer — fixup is stale");
+      if (npc.talkAction) {
+        throw new Error(`stone_hall/sh_warden already runs a '${npc.talkAction.kind}' action — fixup is stale`);
+      }
+
+      const havens = Object.entries(data.maps)
+        .filter(([, m]) => (m.npcs || []).some((n) => n.talkAction && n.talkAction.kind === 'heal'))
+        .map(([id]) => id)
+        .sort();
+      for (const near of ['stone_hall', 'circle_stone']) {
+        if (havens.includes(near)) {
+          throw new Error(`'${near}' already has somewhere to heal — fixup is stale`);
+        }
+      }
+      if (havens.length !== 4) {
+        throw new Error(`expected 4 heal points in the world, found ${havens.length} (${havens.join(', ')}) — fixup is stale`);
+      }
+
+      const said = npc.talk;
+      if (!Array.isArray(said) || said.length !== 2) {
+        throw new Error(`stone_hall/sh_warden no longer says exactly 2 lines — fixup is stale, and would drop them`);
+      }
+      const [rest, mason] = said;
+      if (!/Sit\. Steady your breathing\./.test(rest)) {
+        throw new Error(`stone_hall/sh_warden's first line is no longer the invitation to rest: "${rest}" — fixup is stale`);
+      }
+
+      delete npc.talk;
+      npc.talkAction = {
+        kind: 'heal',
+        restedText: mason,
+        pages: [rest, 'Your party is fully restored.'],
+      };
+      return 'made the Stone Warden a healer, so the hall outside Tovak is somewhere to recover ' +
+             'rather than the only room in Act 1 with nothing in it';
+    },
+  },
 ];
 
 /* Salvage caches — the world half of the item tables.
@@ -627,7 +940,13 @@ function portStoryHooks(maps) {
               `-> ${names.size} named beats (${[...names].sort().join(', ')})`);
 }
 
-function applyFixups(maps) {
+/* `data` is handed to every fixup alongside its map so a precondition can be
+ * asserted against the real tables rather than against a hard-coded copy of
+ * them — a fixup that spells out "the species that beat Stone" in a literal
+ * list stops being true the moment the type chart or a learnset moves, and
+ * would not fail when it does. */
+function applyFixups(data) {
+  const maps = data.maps;
   console.log('\ncontent fixups:');
   if (MAP_FIXUPS.length === 0) {
     console.log('  none');
@@ -637,7 +956,7 @@ function applyFixups(maps) {
     // '*' is a fixup that spans maps rather than repairing one.
     const target = fix.map === '*' ? maps : maps[fix.map];
     if (!target) throw new Error(`fixup targets unknown map '${fix.map}'`);
-    const what = fix.apply(target);
+    const what = fix.apply(target, data);
     console.log(`  ${fix.map}: ${what}`);
   }
 }
@@ -892,14 +1211,19 @@ function main() {
   const data = loadLegacy();
 
   console.log(`  ${'ash'.padEnd(16)} ${strengthenAsh(data)}`);
-  const species = enrichSpecies(data.wyldkin, data.moves);
 
   portStoryHooks(data.maps);
   portNpcTalk(data.maps);
   portVisibility(data.maps);
-  applyFixups(data.maps);
+  applyFixups(data);
   markIndoorTiles(data.tileDefs);
   addRival(data);
+
+  // Both of these read tables the steps above finish writing: the evolution
+  // thresholds are anchored to the encounter tables, and the special stats to
+  // the learnsets Choke Dust was added to.
+  rescaleEvolutions(data);
+  const species = enrichSpecies(data.wyldkin, data.moves);
 
   console.log('\nwriting:');
   write('types.json', data.types);

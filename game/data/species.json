@@ -85,7 +85,7 @@
       }
     ],
     "evolvesTo": "emberat",
-    "evolvesAtLevel": 16,
+    "evolvesAtLevel": 15,
     "evolvesFrom": null,
     "stage": 1,
     "lineLength": 3,
@@ -130,7 +130,7 @@
       }
     ],
     "evolvesTo": "infernat",
-    "evolvesAtLevel": 32,
+    "evolvesAtLevel": 19,
     "evolvesFrom": "cindermouse",
     "stage": 2,
     "lineLength": 3,
@@ -270,7 +270,7 @@
       }
     ],
     "evolvesTo": "quagmire",
-    "evolvesAtLevel": 34,
+    "evolvesAtLevel": 22,
     "evolvesFrom": "bogbloom",
     "stage": 2,
     "lineLength": 3,
@@ -827,7 +827,7 @@
       }
     ],
     "evolvesTo": "sculkfin",
-    "evolvesAtLevel": 16,
+    "evolvesAtLevel": 19,
     "evolvesFrom": null,
     "stage": 1,
     "lineLength": 3,
@@ -872,7 +872,7 @@
       }
     ],
     "evolvesTo": "maelkin",
-    "evolvesAtLevel": 34,
+    "evolvesAtLevel": 22,
     "evolvesFrom": "brinelet",
     "stage": 2,
     "lineLength": 3,
@@ -1007,7 +1007,7 @@
       }
     ],
     "evolvesTo": "galvanox",
-    "evolvesAtLevel": 33,
+    "evolvesAtLevel": 19,
     "evolvesFrom": "fizzle",
     "stage": 2,
     "lineLength": 3,
@@ -1097,7 +1097,7 @@
       }
     ],
     "evolvesTo": "umbrafang",
-    "evolvesAtLevel": 17,
+    "evolvesAtLevel": 18,
     "evolvesFrom": null,
     "stage": 1,
     "lineLength": 3,
@@ -1142,7 +1142,7 @@
       }
     ],
     "evolvesTo": "duskwarden",
-    "evolvesAtLevel": 36,
+    "evolvesAtLevel": 20,
     "evolvesFrom": "gloamkit",
     "stage": 2,
     "lineLength": 3,
@@ -1232,7 +1232,7 @@
       }
     ],
     "evolvesTo": "bramblehorn",
-    "evolvesAtLevel": 16,
+    "evolvesAtLevel": 18,
     "evolvesFrom": null,
     "stage": 1,
     "lineLength": 3,
@@ -1277,7 +1277,7 @@
       }
     ],
     "evolvesTo": "verdethorn",
-    "evolvesAtLevel": 35,
+    "evolvesAtLevel": 20,
     "evolvesFrom": "thornbud",
     "stage": 2,
     "lineLength": 3,
@@ -1367,7 +1367,7 @@
       }
     ],
     "evolvesTo": "kitehawk",
-    "evolvesAtLevel": 15,
+    "evolvesAtLevel": 20,
     "evolvesFrom": null,
     "stage": 1,
     "lineLength": 3,
@@ -1412,7 +1412,7 @@
       }
     ],
     "evolvesTo": "stormcrest",
-    "evolvesAtLevel": 34,
+    "evolvesAtLevel": 22,
     "evolvesFrom": "driftling",
     "stage": 2,
     "lineLength": 3,
@@ -1506,7 +1506,7 @@
       }
     ],
     "evolvesTo": "mnemoth",
-    "evolvesAtLevel": 30,
+    "evolvesAtLevel": 20,
     "evolvesFrom": null,
     "stage": 1,
     "lineLength": 2,
@@ -1596,7 +1596,7 @@
       }
     ],
     "evolvesTo": "basaltus",
-    "evolvesAtLevel": 20,
+    "evolvesAtLevel": 16,
     "evolvesFrom": null,
     "stage": 1,
     "lineLength": 2,
@@ -1686,7 +1686,7 @@
       }
     ],
     "evolvesTo": "magmalith",
-    "evolvesAtLevel": 22,
+    "evolvesAtLevel": 17,
     "evolvesFrom": null,
     "stage": 1,
     "lineLength": 2,
@@ -1805,7 +1805,7 @@
       }
     ],
     "evolvesTo": "orasovran",
-    "evolvesAtLevel": 16,
+    "evolvesAtLevel": 14,
     "evolvesFrom": null,
     "stage": 1,
     "lineLength": 2,
@@ -1899,7 +1899,7 @@
       }
     ],
     "evolvesTo": "sparkcrest",
-    "evolvesAtLevel": 21,
+    "evolvesAtLevel": 16,
     "evolvesFrom": null,
     "stage": 1,
     "lineLength": 2,
@@ -2093,7 +2093,7 @@
       }
     ],
     "evolvesTo": "bogjaw",
-    "evolvesAtLevel": 28,
+    "evolvesAtLevel": 19,
     "evolvesFrom": null,
     "stage": 1,
     "lineLength": 3,
@@ -2138,7 +2138,7 @@
       }
     ],
     "evolvesTo": "reefreign",
-    "evolvesAtLevel": 42,
+    "evolvesAtLevel": 22,
     "evolvesFrom": "bognib",
     "stage": 2,
     "lineLength": 3,
@@ -2228,7 +2228,7 @@
       }
     ],
     "evolvesTo": "ashfang",
-    "evolvesAtLevel": 23,
+    "evolvesAtLevel": 15,
     "evolvesFrom": null,
     "stage": 1,
     "lineLength": 3,
@@ -2273,7 +2273,7 @@
       }
     ],
     "evolvesTo": "ashguard",
-    "evolvesAtLevel": 37,
+    "evolvesAtLevel": 20,
     "evolvesFrom": "pyrechit",
     "stage": 2,
     "lineLength": 3,
@@ -2363,7 +2363,7 @@
       }
     ],
     "evolvesTo": "flintcrag",
-    "evolvesAtLevel": 15,
+    "evolvesAtLevel": 12,
     "evolvesFrom": null,
     "stage": 1,
     "lineLength": 3,
@@ -2408,7 +2408,7 @@
       }
     ],
     "evolvesTo": "gravcrest",
-    "evolvesAtLevel": 30,
+    "evolvesAtLevel": 18,
     "evolvesFrom": "quartzmite",
     "stage": 2,
     "lineLength": 3,
@@ -2498,7 +2498,7 @@
       }
     ],
     "evolvesTo": "pinionsnout",
-    "evolvesAtLevel": 28,
+    "evolvesAtLevel": 19,
     "evolvesFrom": null,
     "stage": 1,
     "lineLength": 3,
@@ -2543,7 +2543,7 @@
       }
     ],
     "evolvesTo": "stratuscolossus",
-    "evolvesAtLevel": 42,
+    "evolvesAtLevel": 22,
     "evolvesFrom": "vanepip",
     "stage": 2,
     "lineLength": 3,
@@ -2633,7 +2633,7 @@
       }
     ],
     "evolvesTo": "frondtitan",
-    "evolvesAtLevel": 28,
+    "evolvesAtLevel": 19,
     "evolvesFrom": null,
     "stage": 1,
     "lineLength": 2,
@@ -2723,7 +2723,7 @@
       }
     ],
     "evolvesTo": "ripplehusk",
-    "evolvesAtLevel": 26,
+    "evolvesAtLevel": 17,
     "evolvesFrom": null,
     "stage": 1,
     "lineLength": 3,
@@ -2768,7 +2768,7 @@
       }
     ],
     "evolvesTo": "kelpmane",
-    "evolvesAtLevel": 40,
+    "evolvesAtLevel": 21,
     "evolvesFrom": "marshsprout",
     "stage": 2,
     "lineLength": 3,
@@ -2903,7 +2903,7 @@
       }
     ],
     "evolvesTo": "mnemomaw",
-    "evolvesAtLevel": 14,
+    "evolvesAtLevel": 12,
     "evolvesFrom": null,
     "stage": 1,
     "lineLength": 3,
@@ -2948,7 +2948,7 @@
       }
     ],
     "evolvesTo": "solacecolossus",
-    "evolvesAtLevel": 30,
+    "evolvesAtLevel": 18,
     "evolvesFrom": "wistnib",
     "stage": 2,
     "lineLength": 3,
@@ -3038,7 +3038,7 @@
       }
     ],
     "evolvesTo": "ashreign",
-    "evolvesAtLevel": 17,
+    "evolvesAtLevel": 14,
     "evolvesFrom": null,
     "stage": 1,
     "lineLength": 2,
@@ -3132,7 +3132,7 @@
       }
     ],
     "evolvesTo": "sableguard",
-    "evolvesAtLevel": 23,
+    "evolvesAtLevel": 17,
     "evolvesFrom": null,
     "stage": 1,
     "lineLength": 2,
@@ -3231,7 +3231,7 @@
       }
     ],
     "evolvesTo": "fluxcrag",
-    "evolvesAtLevel": 24,
+    "evolvesAtLevel": 15,
     "evolvesFrom": null,
     "stage": 1,
     "lineLength": 3,
@@ -3276,7 +3276,7 @@
       }
     ],
     "evolvesTo": "ampcrest",
-    "evolvesAtLevel": 38,
+    "evolvesAtLevel": 21,
     "evolvesFrom": "arcling",
     "stage": 2,
     "lineLength": 3,
@@ -3367,7 +3367,7 @@
       }
     ],
     "evolvesTo": "cirroclaw",
-    "evolvesAtLevel": 21,
+    "evolvesAtLevel": 14,
     "evolvesFrom": null,
     "stage": 1,
     "lineLength": 3,
@@ -3412,7 +3412,7 @@
       }
     ],
     "evolvesTo": "driftmaw",
-    "evolvesAtLevel": 35,
+    "evolvesAtLevel": 20,
     "evolvesFrom": "loftpip",
     "stage": 2,
     "lineLength": 3,
@@ -3503,7 +3503,7 @@
       }
     ],
     "evolvesTo": "smoulderhide",
-    "evolvesAtLevel": 23,
+    "evolvesAtLevel": 15,
     "evolvesFrom": null,
     "stage": 1,
     "lineLength": 3,
@@ -3548,7 +3548,7 @@
       }
     ],
     "evolvesTo": "ashsovran",
-    "evolvesAtLevel": 37,
+    "evolvesAtLevel": 20,
     "evolvesFrom": "ashkit",
     "stage": 2,
     "lineLength": 3,
@@ -3683,7 +3683,7 @@
       }
     ],
     "evolvesTo": "grimclaw",
-    "evolvesAtLevel": 26,
+    "evolvesAtLevel": 17,
     "evolvesFrom": null,
     "stage": 1,
     "lineLength": 3,
@@ -3728,7 +3728,7 @@
       }
     ],
     "evolvesTo": "duskmaw",
-    "evolvesAtLevel": 40,
+    "evolvesAtLevel": 21,
     "evolvesFrom": "pallpup",
     "stage": 2,
     "lineLength": 3,
@@ -3818,7 +3818,7 @@
       }
     ],
     "evolvesTo": "bloomsnout",
-    "evolvesAtLevel": 26,
+    "evolvesAtLevel": 17,
     "evolvesFrom": null,
     "stage": 1,
     "lineLength": 3,
@@ -3863,7 +3863,7 @@
       }
     ],
     "evolvesTo": "frondarch",
-    "evolvesAtLevel": 40,
+    "evolvesAtLevel": 21,
     "evolvesFrom": "thornpup",
     "stage": 2,
     "lineLength": 3,
@@ -3953,7 +3953,7 @@
       }
     ],
     "evolvesTo": "ionreign",
-    "evolvesAtLevel": 21,
+    "evolvesAtLevel": 16,
     "evolvesFrom": null,
     "stage": 1,
     "lineLength": 2,
@@ -4048,7 +4048,7 @@
       }
     ],
     "evolvesTo": "ferrotitan",
-    "evolvesAtLevel": 21,
+    "evolvesAtLevel": 16,
     "evolvesFrom": null,
     "stage": 1,
     "lineLength": 2,
@@ -4187,7 +4187,7 @@
       }
     ],
     "evolvesTo": "kitejaw",
-    "evolvesAtLevel": 15,
+    "evolvesAtLevel": 12,
     "evolvesFrom": null,
     "stage": 1,
     "lineLength": 3,
@@ -4232,7 +4232,7 @@
       }
     ],
     "evolvesTo": "gustarch",
-    "evolvesAtLevel": 30,
+    "evolvesAtLevel": 18,
     "evolvesFrom": "zephpip",
     "stage": 2,
     "lineLength": 3,
@@ -4322,7 +4322,7 @@
       }
     ],
     "evolvesTo": "kindlecrag",
-    "evolvesAtLevel": 23,
+    "evolvesAtLevel": 15,
     "evolvesFrom": null,
     "stage": 1,
     "lineLength": 3,
@@ -4367,7 +4367,7 @@
       }
     ],
     "evolvesTo": "scaldtitan",
-    "evolvesAtLevel": 37,
+    "evolvesAtLevel": 20,
     "evolvesFrom": "magmalet",
     "stage": 2,
     "lineLength": 3,
@@ -4515,7 +4515,7 @@
       }
     ],
     "evolvesTo": "screemane",
-    "evolvesAtLevel": 26,
+    "evolvesAtLevel": 18,
     "evolvesFrom": null,
     "stage": 1,
     "lineLength": 2,
