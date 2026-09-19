@@ -62,6 +62,18 @@ public partial class GameRoot : Node
         GD.Print("[root] title");
     }
 
+    // The surface Playthrough drives the whole game through. It starts a real
+    // new game and then reads what the player would see, so the harness gets
+    // GameRoot's actual wiring — the world/battle handoff, the reward payout
+    // and the wipe handling — rather than a second copy of it that could agree
+    // with itself while the shipped flow was broken.
+
+    internal void BeginNewGame() => OnNewGame();
+    internal WorldScene? DrivenWorld => _world;
+    internal BattleScene? DrivenBattle => _battle;
+    internal GameState DrivenState => _state;
+    internal DialogueBox DrivenDialogue => _dialogue;
+
     // ---- title actions ---------------------------------------------------
 
     private void OnNewGame() => EnterWorld(GameState.NewGame());

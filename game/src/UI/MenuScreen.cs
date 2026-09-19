@@ -159,6 +159,10 @@ public abstract partial class MenuScreen : CanvasLayer
 
     protected virtual void OnCancel() => Close();
 
+    /// <summary>Closes from outside, as a cancel press would. Used by the
+    /// playthrough harness, which has to be able to leave a shop.</summary>
+    internal void Dismiss() => OnCancel();
+
     protected void Close()
     {
         Visible = false;

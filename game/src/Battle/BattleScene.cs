@@ -81,6 +81,19 @@ public partial class BattleScene : Node2D
     public int FoesOut => _foes.Count(s => s.Mon is not null);
     public IEnumerable<Wyldkin> OnFieldNow => Field().Where(s => s.Mon is not null).Select(s => s.Mon!);
 
+    // Playthrough drives battles with a policy rather than by mashing confirm,
+    // so on top of the above it needs to see whose turn it is, what it is
+    // aiming at, and where each cursor currently sits. Read-only: every choice
+    // is still made by moving a cursor and pressing confirm.
+    internal Wyldkin? ActingMon => _acting < _allies.Count ? _allies[_acting].Mon : null;
+    internal List<Wyldkin> FoesOnField => LiveFoes().Select(s => s.Mon!).ToList();
+    internal IReadOnlyList<string> MenuChoices => MenuItems;
+    internal IReadOnlyList<string> BagChoices => UsableItems();
+    internal int MenuCursor => _menuIndex;
+    internal int MoveCursor => _moveIndex;
+    internal int ListCursor => _listIndex;
+    internal bool Wild => Setup.IsWild;
+
     private readonly List<Slot> _allies = new();
     private readonly List<Slot> _foes = new();
     private readonly List<Command> _commands = new();

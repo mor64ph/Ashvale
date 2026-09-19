@@ -20,6 +20,16 @@ public partial class Boot : Node2D
         // out of the default path on purpose — it plays hundreds of thousands
         // of battles and takes minutes, where this harness has to be cheap
         // enough to run on every change.
+        // The one check that plays the game rather than a part of it:
+        // `tools/godot.sh --headless -- --play`. Opt-in for the same reason as
+        // the audit — it runs thousands of actions and real battles.
+        if (OS.GetCmdlineUserArgs().Contains("--play"))
+        {
+            await Playthrough.Run(this);
+            GetTree().Quit(0);
+            return;
+        }
+
         if (AuditScale() is { } scale)
         {
             GameData.Load();

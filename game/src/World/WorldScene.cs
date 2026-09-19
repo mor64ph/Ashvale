@@ -907,6 +907,39 @@ public partial class WorldScene : Node2D
     public void OfferQuestById(string questId, string speaker) =>
         OfferQuest(new NpcData { Id = questId, Name = speaker }, questId);
 
+    // The surface Playthrough drives the overworld through, and the whole of
+    // it. Kept deliberately small and read-only apart from Face/Act: the
+    // harness is meant to play the game the player's way, through WalkOnto and
+    // an interact press, not to reach in and set state the player cannot.
+
+    /// <summary>Where the player is standing.</summary>
+    internal Vector2I PlayerCell => _playerCell;
+
+    /// <summary>The map they are standing on.</summary>
+    internal string CurrentMapId => _mapId;
+
+    internal MapData CurrentMap => _map;
+
+    /// <summary>True while dialogue, a menu or a spotting trainer owns input.</summary>
+    internal bool IsBusy => Busy;
+
+    /// <summary>NPCs currently on the map and not gated away by a flag.</summary>
+    internal IEnumerable<NpcData> NpcsHere => VisibleNpcs();
+
+    /// <summary>Turns on the spot, so the next <see cref="Act"/> faces a target.</summary>
+    internal void Face(string direction) => _facing = direction;
+
+    /// <summary>One confirm press on the overworld: talk, read, or cast.</summary>
+    internal void Act() => Interact();
+
+    /// <summary>A screen is up — a shop, the bag, the map — and is holding
+    /// input. Talking to a shopkeeper opens one, so a harness that only knows
+    /// how to turn dialogue pages will sit in front of it forever.</summary>
+    internal bool MenuOpen => _menu is not null;
+
+    /// <summary>Backs out of whatever screen is up, as cancel would.</summary>
+    internal void CloseMenu() => _menu?.Dismiss();
+
     public void ShowCredits() => EmitSignal(SignalName.CreditsRequested);
 
     /// <summary>

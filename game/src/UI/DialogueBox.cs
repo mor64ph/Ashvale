@@ -186,14 +186,7 @@ public partial class DialogueBox : CanvasLayer
             if (!answeredNo && !@event.IsActionPressed("confirm")) return;
 
             GetViewport().SetInputAsHandled();
-            var yes = _yesSelected && !answeredNo;
-            var onYes = _onYes;
-            var onNo = _onNo;
-            _choosing = false;
-            _onYes = _onNo = null;
-            IsOpen = false;
-            _root.Visible = false;
-            if (yes) onYes?.Invoke(); else onNo?.Invoke();
+            Answer(_yesSelected && !answeredNo);
             return;
         }
 
@@ -201,6 +194,23 @@ public partial class DialogueBox : CanvasLayer
 
         // Swallow input while open so the player cannot walk mid-conversation.
         GetViewport().SetInputAsHandled();
+        Advance();
+    }
+
+    /// <summary>Whether the box is waiting on a yes/no rather than a page turn.</summary>
+    public bool IsAsking => _choosing;
+
+    /// <summary>
+    /// One confirm press, with no input event behind it.
+    ///
+    /// Extracted from <see cref="_Input"/> rather than reimplemented so the
+    /// playthrough harness turns pages through the same code the player does —
+    /// a second copy would drift, and a harness that agrees only with itself
+    /// proves nothing.
+    /// </summary>
+    public void Advance()
+    {
+        if (!IsOpen || _choosing) return;
 
         if (Revealing)
         {
@@ -212,6 +222,20 @@ public partial class DialogueBox : CanvasLayer
         if (_pages.Count > 0) { NextPage(); return; }
 
         Close();
+    }
+
+    /// <summary>Answers an open <see cref="Ask"/>.</summary>
+    public void Answer(bool yes)
+    {
+        if (!IsOpen || !_choosing) return;
+
+        var onYes = _onYes;
+        var onNo = _onNo;
+        _choosing = false;
+        _onYes = _onNo = null;
+        IsOpen = false;
+        _root.Visible = false;
+        if (yes) onYes?.Invoke(); else onNo?.Invoke();
     }
 
     private void Close()
