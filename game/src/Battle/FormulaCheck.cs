@@ -191,13 +191,20 @@ public static class FormulaCheck
                 failures.Add($"{tag}: turn speed expected {e.BattleSpdAttacker}, got {Combat.TurnSpeed(attacker)}");
 
             // Special moves are re-priced by SpAtk/SpDef, which legacy has no
-            // equivalent for; SplitCheck owns those. Everything else the
-            // battle loop subtracts must still be legacy's number.
+            // equivalent for; SplitCheck owns those. Everything else the battle
+            // loop subtracts must still be legacy's number, read through the one
+            // pacing scalar the live path applies — the fixture stays the record
+            // of what the JS did, and the divergence is stated here rather than
+            // baked into it.
             if (GameData.GetMove(c.Move).Category != MoveCategory.Spec)
             {
                 var played = Combat.CalcDamageSplit(attacker, defender, c.Move, new FixedRandom(fx.FixedRoll));
-                if (played.Damage != e.PlayedDamage)
-                    failures.Add($"{tag}: damage as played expected {e.PlayedDamage}, got {played.Damage}");
+                var want = e.PlayedDamage <= 0
+                    ? e.PlayedDamage
+                    : Math.Max(1, (int)Math.Floor(e.PlayedDamage * Combat.PaceScale));
+                if (played.Damage != want)
+                    failures.Add($"{tag}: damage as played expected {want}, got {played.Damage} " +
+                                 $"(legacy {e.PlayedDamage} at pace {Combat.PaceScale})");
             }
 
             var bondFull = Combat.BondChance(defender, 1.0);

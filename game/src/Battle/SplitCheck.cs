@@ -72,6 +72,11 @@ public static class SplitCheck
         return failures;
     }
 
+    /// <summary>The live path's pacing scalar, applied the same way
+    /// <see cref="Combat"/> applies it — floor, with a floor of 1.</summary>
+    private static int Paced(int damage) =>
+        damage <= 0 ? damage : Math.Max(1, (int)Math.Floor(damage * Combat.PaceScale));
+
     /// <summary>The legacy triple-floor, written out again so this check does
     /// not simply agree with whatever Combat happens to compute.</summary>
     private static int ExpectedDamage(Wyldkin attacker, Wyldkin defender, Move move,
@@ -116,20 +121,27 @@ public static class SplitCheck
 
                 if (move.Category != MoveCategory.Spec)
                 {
-                    if (split != legacy)
-                        failures.Add($"{tag}: {move.Category} move diverged from legacy ({split.Damage} vs {legacy.Damage})");
+                    // Still the legacy figure, now read through the one pacing
+                    // scalar the live path applies. Weakening this to "close
+                    // enough" would give up the property it exists for — that
+                    // the split never quietly retuned the physical half — so it
+                    // asserts the exact paced value instead.
+                    var want = Paced(legacy.Damage);
+                    if (split.Damage != want)
+                        failures.Add($"{tag}: {move.Category} move is {split.Damage}, expected {want} " +
+                                     $"(legacy {legacy.Damage} at pace {Combat.PaceScale})");
                     continue;
                 }
 
                 specialCases++;
                 if (move.Power <= 0) continue;
 
-                var expected = ExpectedDamage(attacker, defender, move,
-                    attacker.EffectiveSpAtk, defender.EffectiveSpDef, roll);
+                var expected = Paced(ExpectedDamage(attacker, defender, move,
+                    attacker.EffectiveSpAtk, defender.EffectiveSpDef, roll));
                 if (split.Damage != expected)
                     failures.Add($"{tag}: special damage {split.Damage}, expected {expected} from SpAtk/SpDef");
 
-                if (split.Damage != legacy.Damage) diverged++;
+                if (split.Damage != Paced(legacy.Damage)) diverged++;
             }
         }
 
@@ -140,7 +152,7 @@ public static class SplitCheck
                          "the split is doing nothing");
 
         if (failures.Count == 0)
-            GD.Print($"Physical/special split: phys+status match legacy, " +
+            GD.Print($"Physical/special split: phys+status match legacy at pace {Combat.PaceScale}, " +
                      $"{diverged}/{specialCases} special cases re-priced by SpAtk/SpDef");
         return failures;
     }
