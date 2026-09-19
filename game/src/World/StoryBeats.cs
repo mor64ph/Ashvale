@@ -45,7 +45,7 @@ public sealed class StoryBeats
     {
         "wokeEmberreach", "accusationDone", "metElari", "leaveEmberreach",
         "sigil1", "sigil2",
-        "cerisTalkedOnce", "coriumVisible", "act1done", "championBeaten",
+        "cerisTalkedOnce", "metCeris", "coriumVisible", "act1done", "championBeaten",
         // The rival. metVesna is the gate every later Vesna scene checks.
         "metVesna", "vesnaRoadDone", "circleStoneArrival", "vesnaStoneMet",
         "beatVesna1", "vesnaVergeDone", "vesnaHollowDone", "vesnaWeftSighted",
@@ -175,6 +175,14 @@ public sealed class StoryBeats
 
     private void Ceris()
     {
+        // The main quest's "meet Ceris" step waits on metCeris, which only a
+        // floor trigger at route2 (9,7)/(10,7) sets — while the conversation
+        // itself sets cerisTalkedOnce. Arriving from Crossreed lands the player
+        // on row 5, the same row Ceris stands on, so it is entirely possible to
+        // meet Ceris, talk to Ceris, leave, and have the step that says "meet
+        // Ceris" stay unticked for the rest of the game. Talking is meeting.
+        _state.SetFlag("metCeris");
+
         if (!_state.SetFlag("cerisTalkedOnce"))
         {
             _dialogue.Say("Ceris: Think on it. That's all I ask. We'll know each other again.");
@@ -565,9 +573,16 @@ public sealed class StoryBeats
             return;
         }
 
+        // Asked, not assumed. SetFlag returns false the second time, so this
+        // branch is the one a player lands on after LOSING — and it used to
+        // walk them straight back into the same fight with no way to decline.
+        // Vesna's own battles grant nothing that gates anything, so being
+        // unable to say "not yet" was pure cost.
         if (!_state.SetFlag("vesnaStoneMet"))
         {
-            _dialogue.Say("Vesna: Still here. Still not talking. Come on, then.", onDone: VesnaStoneBattle);
+            _dialogue.Ask("Vesna: Still here. Still not talking. Again, then?",
+                onYes: VesnaStoneBattle,
+                onNo: () => _dialogue.Say("Vesna: Sensible. An entry taken too early isn't an entry, it's noise."));
             return;
         }
 
@@ -681,9 +696,14 @@ public sealed class StoryBeats
             return;
         }
 
+        // Same again, and it matters more here: this ace is Max(18, average+2),
+        // so it climbs with the party and cannot be out-grown. A player who
+        // loses and walks back past her was refought on contact, forever.
         if (!_state.SetFlag("vesnaWeftMet"))
         {
-            _dialogue.Say("Vesna: Again. And don't hold anything back this time — it wastes the entry.", onDone: VesnaWeftBattle);
+            _dialogue.Ask("Vesna: Again? And don't hold anything back this time — it wastes the entry.",
+                onYes: VesnaWeftBattle,
+                onNo: () => _dialogue.Say("Vesna: Then go and be ready. I'd rather file a real result than a quick one."));
             return;
         }
 
@@ -799,6 +819,15 @@ public sealed class StoryBeats
         var (name, team) = Gauntlet[index];
         var last = index == Gauntlet.Length - 1;
 
+        // This run's result, not the record of every run. OnEnd used to read
+        // the championBeaten flag, which a previous clear leaves set forever —
+        // so re-running the Trial and failing the last stage printed "the stray
+        // who walked in and won" and announced a 2,500-cinder reward that was
+        // never paid. Losing normally wipes the party and OnEnd does not fire
+        // at all, which hid it; a battle lost while something is still standing
+        // — no PP, empty bag, nobody to switch to — reaches it.
+        var wonThisTime = false;
+
         _world.StartStoryBattle(new WorldScene.StoryBattle
         {
             Foes = team.Select(t => Wyldkin.Create(t.Species, t.Level)).ToList(),
@@ -808,6 +837,7 @@ public sealed class StoryBeats
                         (last ? ", Champion of the Weft, steps up!" : " steps up!"),
             OnWin = () =>
             {
+                wonThisTime = true;
                 if (!last) return;
                 _state.SetFlag("championBeaten");
                 _state.Cinders += GauntletReward;
@@ -815,7 +845,7 @@ public sealed class StoryBeats
             OnEnd = () =>
             {
                 // A loss ends the run: the Trial is explicitly "no rest between".
-                if (_state.Flag("championBeaten") && last)
+                if (wonThisTime && last)
                 {
                     _dialogue.Say(new[]
                     {
