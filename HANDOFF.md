@@ -124,6 +124,7 @@ python -m tools.audio.build     # regenerate all procedural audio
 | Review tooling | `--shot-menu <screen\|battle>` renders any screen; the shot harness takes `--map`, `--at=x,y`, `--time` and `--weather` |
 | Review tooling | `--shot-menu <screen|battle>` and `--map=<id>` render any screen or map to a PNG; `--at=x,y` walks the player onto a cell first, which is the only way to photograph anything that happens on arrival |
 | Packaging | Windows + Linux + **Android APK**, self-verifying via `--self-check` |
+| Playthrough harness | `--play` drives the real `GameRoot` from a new save to the credits: walks, talks, shops, equips, fights with a policy, grinds after a loss. `--from=sigil1\|sigil2` starts at a checkpoint; `--budget=N` sets the action cap. **Act 1 completes.** See §7 |
 
 ### Not done
 
@@ -343,9 +344,10 @@ Roughly in order of value per unit effort:
 
 - **Run the APK on a real phone** (§4). It builds; nobody has played it. This
   is the only item here blocked purely on hardware.
-- **Play the game end to end.** Everything is verified headlessly or from
-  screenshots. Nobody has sat down and played Act 1 through on the Godot
-  build, and that is the gap most likely to be hiding something.
+- **Play the game end to end, by hand.** An automated player now finishes it
+  (§7), but a human never has. What the harness cannot see is everything it
+  does not use: input feel, step animation, timing, and whether any of it is
+  legible on a phone.
 - **More Act 1 writing, before any Act 2 writing.** 6,721 measured words across
   32 maps and 128 NPCs. Crossreed, Cinderhearth, Voltspire, Cael Hollow,
   Reedhollow and Tidereach are walkable, populated and nearly silent.
@@ -378,7 +380,49 @@ Roughly in order of value per unit effort:
 
 ---
 
-## 7. Layout
+## 7. The playthrough harness
+
+```bash
+tools/godot.sh --headless -- --play                 # new save -> credits
+tools/godot.sh --headless -- --play --from=sigil2   # start past Elder Sable
+tools/godot.sh --headless -- --play --budget=60000  # raise the action cap
+```
+
+`game/src/Core/Playthrough.cs` drives the real `GameRoot` — its world/battle
+handoff, reward payout and wipe handling — through the three surfaces a player
+has: walk onto a cell, press confirm, move a cursor. It flood-fills each map,
+talks to everything, takes every door and floor trigger, shops and equips held
+items with real Cinders, fights with a policy rather than by mashing confirm,
+and grinds in a level-appropriate band after losing to a trainer.
+
+**Act 1 completes from a new save** — the first thing that has ever finished
+this game. Measured over 9 runs: **7 reached `act1done`**, in 9,070–16,918
+actions and 39–88 battles, ending around L18–21 with Elari in the party every
+time.
+
+The other 2 did not, and they were not slow — they were **stuck**, at 8 and 10
+maps, burning the whole budget without clearing the first sigil. Progress is
+bimodal: clearing it opens the south gate and everything past it compounds, so
+a run either breaks through and snowballs to ~25 maps or circles the same few.
+Raising `--budget` does not rescue those runs. **That failure mode is the
+remaining known defect.**
+
+Read it as a competent player, not an average one, and know what it does not
+cover: input mapping, step animation, timing, and anything that only goes
+wrong on a device. It steps by arrival rather than by walking, so the movement
+code itself is exercised only at its endpoints. Three player actions go
+through the model rather than their screens — bag items outside battle,
+giving a held item, reordering the party — so those screens stay unproven.
+Buying is deliberately not among them: it moves a cursor in the real
+`ShopScreen` and spends real Cinders, because a harness that granted itself
+stock would be measuring a game nobody can play.
+
+Runs are **not deterministic** — the live path seeds `SystemRandom` from the
+clock. A single run proves nothing; compare batches.
+
+---
+
+## 8. Layout
 
 ```
 ashvale/
