@@ -342,6 +342,14 @@ that can actually set its flag. If you add a gated warp, add its flag to
 
 Roughly in order of value per unit effort:
 
+- **Promote the five endgame creatures into the roster.** The Still Three,
+  Chronarch and the thing casting Elari's shadow are designed and chosen —
+  `design/05-STORY-BIBLE.md` §12 names each one and its draft. They are
+  deliberately NOT in the roster: `tools/sprite/build.py` asserts exactly 100,
+  and the Kinlog denominator, dex numbering and sprite budget all read off it.
+  Promoting them to 105 also needs placement, or it is five creatures nobody can
+  reach. Read §12's four lessons first — especially that Memory-primary forces a
+  pink body.
 - **Run the APK on a real phone** (§4). It builds; nobody has played it. This
   is the only item here blocked purely on hardware.
 - **Play the game end to end, by hand.** An automated player now finishes it

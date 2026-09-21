@@ -1,52 +1,96 @@
-"""CHRONARCH — five body plans for the apex of the time apparatus. Memory, 64px.
+"""CHRONARCH — five animals for the apex of the time apparatus. Memory, 64px.
 
-Working name only; the five naming candidates are argued in the report, not
-here. Nothing in this module is registered with `@creature`, so the shipped
-roster stays at 100 and `python -m tools.sprite.build --check` never sees it.
+Working name only; the naming candidates are argued in the report, not here.
+Nothing in this module is registered with `@creature`, so the shipped roster
+stays at 100 and `python -m tools.sprite.build --check` never sees it.
 
-THE BRIEF, restated as constraints these five are checked against:
+RULE ZERO, AND WHY IT IS RULE ZERO
+----------------------------------
+The previous five designs for this slot were rejected for reading as abstract
+sculpture: a beam on eleven legs that renders as a bench, a stack of plates, an
+outline nested inside itself. They were chasing silhouette novelty, because
+that is the thing validate.check_roster_uniqueness can measure, and novelty of
+topology is easiest to get by abandoning anatomy.
 
-  * Memory, pure, 64x64. Corium's 128 is the documented single exception
-    (design/00 s7), so scale cannot carry any of this.
-  * Not a dragon, not a clock, not an hourglass. No radial dial, no waisted
-    twin-lobe, no wings above a serpent neck — those three reads are checked
-    against by eye on the contact sheet's black-fill row.
-  * INEVITABLE, not powerful. Elari's family is quiet: a moth-wisp that says
-    "we've done this before". Nothing here rears, roars, spreads or threatens.
-    Every one of the five is in a posture it has already been in for a long
-    time — loaded, cut, carrying, walking, or looking backward.
-  * design/00 s2 q3: a cost, visible. Each design gives up a specific thing.
-  * design/00 s3.2: asymmetry. All five are asymmetric on purpose even though
-    a standalone elite ships as stage 1 (elari/monolith/verdania all do) and
-    would not be checked.
+So the order of operations is inverted here. Each of these five is an animal
+first — a snake, a grazing beast, a stooped walker, a moth, a risen serpent —
+and the uniqueness score is a bar it has to clear afterward, not the thing it
+is aiming at. Every one of the five has:
 
-WHAT DISTINGUISHES THEM IS TOPOLOGY, NOT PROPORTION — validate.py normalises to
-a 32x32 grid before measuring IoU, so "same shape, different size" is the same
-shape. The five differ by: an interior void containing a solid (nested), a
-comb of unequal teeth (gait), a stepped cantilever (strata), two masses joined
-by one filament across a missing band (shear), and a closed loop with a large
-enclosed hole (backwatcher).
+    a head that is a separate mass from the body, with a jaw line drawn as a
+    real elevation step so a face is findable at a glance;
+    a torso you could put a ribcage in;
+    limbs (or a body doing the limbs' job) that attach where limbs attach;
+    a front and a back.
 
-Measured against the shipped roster with validate.check_roster_uniqueness's
-own comparison, worst case per design (the bar is 0.86):
+If it stops being obvious which end you would walk toward, it is wrong,
+however good the idea.
 
-    nested      0.67 magmalet      gait         0.62 puddlepup
-    strata      0.60 ashreign      shear        0.62 ampchit
-    backwatcher 0.58 gravelkin     worst pair among the five: 0.47
+THE ROSTER'S OWN VOCABULARY
+---------------------------
+game/data/species.json gives all 100 shipped creatures a `legacyShape`, and
+every one of them is an animal: blob 18, bird 13, beast 11, golem 9, mouse 6,
+hound 6, serpent 6, bug 6, wisp 5, bloom 5, mound 5, rock 4, moth 3, stone 2,
+titan 1. Each design below commits to one and honours it:
 
-ELARI'S TWO PLANTED SECRETS (design/05 s5) ARE NOT TOUCHED. The six-winged
-half-beat shadow and the shared note with Corium stay locked. `nested` and
-`gait` rhyme with phase — a thing present at more than one moment at once —
-without stating a mechanism, and neither is a shadow and neither makes a sound.
+    unshed        serpent     a snake, coiled, at rest
+    driftback     beast       a standing grazer with its head down
+    overshoulder  beast       a stooped walker looking behind itself
+    restwing      moth        a moth at rest, wings closed over its back
+    vigil         serpent     a snake risen into a column
 
-ONE THING IN THE BRIEF IS NOT TRUE OF THE BUILD. Chronarch is described as the
-only pure-Memory creature on the roster. game/data/species.json already carries
-eight: echoling, mnemoth, reveriekit, orasovran, wistnib, mnemomaw,
-solacecolossus and reveriewarden. Pure Memory is the type's normal state, not a
-reserved slot, so none of these five leans on being the undiluted form; they
-lean on being the only Memory creature that is not made of glass panels and
-lenses. Four of the eight are (mnemoth, orasovran, solacecolossus, reveriekit),
-which is the real family resemblance worth breaking from.
+BREAKING THE GLASS FAMILY
+-------------------------
+Pure Memory is not a reserved slot — echoling, mnemoth, reveriekit, orasovran,
+wistnib, mnemomaw, solacecolossus and reveriewarden are already there. Four of
+those eight are built from glass panels and lenses, and that is the family
+resemblance worth breaking. So:
+
+    NO design here uses the `glass` or `quartz` material, and NO design here
+    uses the `instrument` eye. The five take husk, ash, bone, membrane and
+    soot, and slit / occluded / void / compound / slit.
+
+Memory still shows in the surface treatment design/00 s6 asks for — doubled
+edges, an after-image offset — but it is drawn as a second overlapping wing, a
+second shed body, a second outline of horn, never as a lens.
+
+INEVITABLE, NOT POWERFUL
+------------------------
+Elari's family is quiet. Nothing here rears at the viewer, spreads, roars or
+braces. Four of the five are in a posture they have plainly been holding for a
+long time, and the fifth is walking without looking where it is going. The
+"time" idea is carried by what each one has kept rather than by any apparatus:
+a skin it never finished leaving, a drift that settled on it, a direction it
+looks in, a wing it stopped opening, a length of itself that has set solid.
+
+NOT THE THREE OBVIOUS ANSWERS. No clock face, no dial, no hourglass, no
+waisted twin-lobe, and no long-necked armoured quadruped with wings — checked
+by eye on the black-fill row of the 768px sheet, which is also where these
+were ranked. The previous round ranked off 4x thumbnails and got it wrong.
+
+MEASURED, with validate.check_roster_uniqueness's own comparison, against all
+100 shipped silhouettes. The bar is 0.86; worst case per design:
+
+    unshed       0.54 ionreign      driftback  0.69 quagmire
+    overshoulder 0.58 magmalith     restwing   0.52 kindlecrag
+    vigil        0.49 magmalith     worst pair among the five: 0.53
+
+Mirror-IoU runs 0.41-0.56 against a 0.94 cap, so all five satisfy design/00
+s3.2 on their own rather than on a technicality — each carries one authored
+asymmetry (a snapped crest scute, a broken horn, a healed-off wrist, a
+snapped antenna, a snapped fan blade) on top of an already one-sided pose.
+
+THREE THINGS THE 768px PASS CHANGED, none of which showed at 4x: the snake's
+coils were one fused lump until the strands were pulled 2-3px apart; the
+moth's hindwing streamers were reading as two extra legs until they were
+thinned and hung clear of the last tarsus; and driftback carried four white
+accent bars across its back that came out looking like glass panels — the
+exact tell these five exist to break — so they were deleted.
+
+ELARI'S PLANTED SECRETS (design/05 s5) ARE NOT TOUCHED. `restwing` is a moth
+and Elari is a moth-wisp, which is a rhyme the brief invites; it has two
+antennae, four legs on the ground, one pair of closed wings and no shadow
+behaviour of any kind, and it makes no sound. Nothing here counts anything.
 """
 from __future__ import annotations
 
@@ -61,379 +105,493 @@ R = 64
 
 
 # ===========================================================================
-# 1 · NESTED — the one that argues phase with negative space
+# 1 · UNSHED — a snake still wearing the animal it used to be
 # ===========================================================================
 #
-# One outline, drawn at three scales: solid at full size, carved OUT of itself
-# at half, and solid again inside that void at a third. Black fill is a mass,
-# a hole shaped like the mass, and the mass again inside the hole.
+# A big constrictor at rest: three loops of coil on the ground, the neck
+# rising out of the pile, the head held low and level above its own body. It
+# is a snake. That is the whole first read.
 #
-# Every other creature in the roster is one thing. Duskwarden comes closest —
-# "the creature is the smaller part of its own silhouette" — but that is a
-# mantle framing a body, two different shapes. This is one shape at three
-# depths, which is the only way I found to put repetition in a static fill
-# without drawing a strip of frames.
+# The idea is in one detail: it never finished shedding. The skin of its
+# previous, smaller self is still attached at the tail and lies behind it in a
+# long torn ribbon, and one section of the coil is still sleeved in that old
+# skin, gone hard, so that length of body has not bent in years.
 
-#: The signature outline in unit space, centred on (0, 0). A standing mass
-#: facing left, deliberately down to EIGHT vertices: a steep front, a peaked
-#: crown, one long straight back, and a deep notch between the feet. The
-#: eleven-vertex version of this read fine at full size and turned to porridge
-#: at 0.29, and the whole design depends on the smallest copy being legible.
-_HUNCH = [(-14, 18), (-16, -2), (-8, -22), (4, -25), (9, -12),
-          (16, 14), (6, 19), (-3, 14)]
-#: The brow plate, jutting forward over where a face would be.
-_PLATE = [(-23, -10), (-13, -16), (-10, -8), (-19, -4)]
-
-
-def _hunch(cx: float, cy: float, k: float, pts=_HUNCH):
-    return polygon(R, [(cx + x * k, cy + y * k) for x, y in pts])
-
-
-@draft("chronarch", "it is present at three scales at once, and only the smallest one has eyes")
-def nested() -> CreatureArt:
+@draft("chronarch", "a coiled snake that never finished leaving its last body behind")
+def unshed() -> CreatureArt:
     s = Sprite(R)
 
-    # --- the outermost, and the oldest -----------------------------------
-    s.add(_hunch(30, 34, 1.00), elevation=0.45)
-    s.add(_hunch(30, 34, 1.00, _PLATE), elevation=0.52)
-    # Annealing dashes across the back — the glass material read, kept to two
-    # short marks. At 64px a Memory accent is very nearly white: a continuous
-    # line down the back splits the body in two, and a round one reads as a
-    # mouth. Both were tried; this is what is left.
-    for ax, ay in ((36.5, 24.0), (40.5, 32.5)):
-        s.add(polygon(R, [(ax, ay), (ax + 2.4, ay + 4.6), (ax + 1.2, ay + 5.0), (ax - 1.2, ay + 0.4)]),
-              elevation=0.50, accent=True)
+    # --- the coils ---------------------------------------------------------
+    # One continuous tube you can trace: neck -> right along the top loop ->
+    # U-turn at the right -> back left -> U-turn at the left -> right along
+    # the ground -> tail. The strands are deliberately kept 2-3px APART so
+    # background shows between them; three touching sausages merge into a
+    # single lump at fill, which is exactly what the first pass did.
+    s.add(capsule(R, 26.0, 36.0, 47.0, 37.0, 3.5, 3.5), elevation=0.38)
+    s.add(capsule(R, 47.0, 37.0, 51.5, 41.0, 3.5, 3.5), elevation=0.40)
+    s.add(capsule(R, 51.5, 41.0, 49.0, 45.6, 3.5, 3.5), elevation=0.42)
+    s.add(capsule(R, 49.0, 45.6, 16.0, 46.4, 3.5, 3.5), elevation=0.44)
+    s.add(capsule(R, 16.0, 46.4, 11.0, 50.0, 3.5, 3.6), elevation=0.46)
+    s.add(capsule(R, 11.0, 50.0, 14.0, 55.2, 3.6, 3.8), elevation=0.48)
+    s.add(capsule(R, 14.0, 55.2, 50.0, 56.0, 3.8, 3.6), elevation=0.50)
 
-    # THE COST: the brow plate is snapped off at the tip. The outer form has
-    # been in the world longest and it is the only one carrying damage.
-    s.add(polygon(R, [(5, 22), (11, 24.5), (9, 29), (4, 27)]), subtract=True)
+    # THE COST: a sleeve of unshed skin gripping the middle loop, gone hard.
+    # Straight-sided where the body is round, torn open at the near end — the
+    # one length of a snake that cannot coil any more.
+    # Drawn WIDER than the body it is gripping, so it silhouettes as a collar
+    # with square shoulders on a round animal.
+    s.add(polygon(R, [(22.0, 41.4), (36.0, 42.0), (36.0, 50.8), (22.0, 50.2)]),
+          elevation=0.43)
+    for ty in (41.8, 44.8, 47.8):
+        s.add(polygon(R, [(22.4, ty), (17.6, ty + 0.4), (18.4, ty + 2.2), (22.6, ty + 2.0)]),
+              elevation=0.41)
 
-    # --- the void, carved in the SAME outline -----------------------------
-    # High in the body and slightly forward, not centred, so the outer form
-    # keeps its crown, its brow plate and both feet and still reads as an
-    # animal rather than a ring. The hole edge is left to the renderer: a
-    # painted rim at this scale goes to flat white and eats both smaller
-    # copies, which I tried and which cost the design its whole argument.
-    s.add(_hunch(28, 32, 0.48), subtract=True)
-    s.add(_hunch(28, 32, 0.48, _PLATE), subtract=True)
+    # --- neck, out of the pile --------------------------------------------
+    s.add(capsule(R, 26.5, 37.0, 25.0, 28.0, 3.8, 3.6), elevation=0.56)
+    s.add(capsule(R, 25.0, 28.0, 21.0, 22.0, 3.6, 3.4), elevation=0.58)
 
-    # --- the innermost, standing in the gap it left -----------------------
-    s.add(_hunch(27.8, 32, 0.31), elevation=0.72)
-    s.add(_hunch(27.8, 32, 0.31, _PLATE), elevation=0.74)
-    s.add(ellipse(R, 27.6, 33.8, 1.1, 1.0), elevation=0.80, emissive=True)
+    # --- the head ----------------------------------------------------------
+    # Broad at the hinge, blunt at the snout, held level over its own body.
+    # 19px long on a 64px sprite: a head you cannot miss and cannot mistake
+    # for another loop of the body.
+    s.add(polygon(R, [(22.0, 17.4), (24.4, 22.0), (21.4, 25.6), (9.0, 26.6),
+                      (3.4, 22.6), (6.6, 17.6), (14.0, 15.8)]), elevation=0.64)
+    # The jaw is a separate mass at a lower elevation, so the occlusion pass
+    # draws the mouth line for free. This is what makes the face findable.
+    s.add(polygon(R, [(5.6, 24.0), (20.6, 25.2), (19.4, 29.0), (7.4, 27.8)]),
+          elevation=0.52)
+
+    # Signature crest: three big scutes over the skull, each taller than the
+    # last, running back into two smaller ones on the neck. The middle one is
+    # snapped off flat — the asymmetry, and the only damage on it.
+    s.add(polygon(R, [(6.0, 18.6), (9.4, 11.6), (12.6, 17.0), (15.6, 11.0),
+                      (16.4, 15.6), (19.6, 8.6), (23.6, 15.4), (24.8, 20.0),
+                      (20.0, 20.6), (7.4, 20.8)]), elevation=0.72)
+    s.add(polygon(R, [(15.2, 11.4), (17.0, 11.0), (16.6, 14.0), (15.0, 14.2)]),
+          subtract=True)
+    s.add(polygon(R, [(24.0, 16.6), (27.4, 12.0), (29.6, 17.4), (28.4, 23.4),
+                      (24.2, 22.2)]), elevation=0.66)
+
+    # --- what it is dragging ----------------------------------------------
+    # The old skin, still attached at the tail: a hollow SHEET trailing back
+    # along the ground, wider than the body because nothing is inside it and
+    # ragged all the way round. Drawn as a tall curl it read as a raised tail
+    # and as a fin; lying flat and torn, it reads as something shed.
+    s.add(polygon(R, [(46.0, 48.6), (53.0, 47.2), (56.6, 43.4), (58.6, 47.0),
+                      (62.6, 44.0), (61.0, 48.8), (63.8, 50.4), (59.0, 52.6),
+                      (62.0, 55.4), (53.0, 56.6), (46.0, 57.2)]),
+          elevation=0.28)
+    # Torn through in two places — it has been lain on for years.
+    s.add(polygon(R, [(52.8, 49.2), (57.6, 48.0), (58.0, 49.6), (53.2, 50.8)]),
+          subtract=True)
+    s.add(polygon(R, [(50.4, 53.2), (56.0, 52.6), (56.2, 54.0), (50.6, 54.6)]),
+          subtract=True)
+
+    # The seam where the new body leaves the old skin — the only light on it.
+    for dx in (24.0, 31.0):
+        s.add(polygon(R, [(dx, 42.6), (dx + 3.0, 42.8), (dx + 3.0, 43.6), (dx, 43.4)]),
+              elevation=0.60, emissive=True)
+    # A bleached patch on the husk, where the dead skin has gone pale.
+    s.add(polygon(R, [(57.0, 50.0), (60.4, 49.4), (60.6, 51.0), (57.2, 51.6)]),
+          elevation=0.32, accent=True)
 
     return CreatureArt(
-        s, pal.build(["Memory"], "glass", "instrument"), "instrument",
-        # The only eyes on the whole creature are on the copy you have to lean
-        # in to find. Nothing at full scale is looking at you.
-        [Eye(25.3, 27.7, 0.9)],
+        s, pal.build(["Memory"], "husk", "slit"), "slit",
+        [Eye(9.8, 20.9, 1.6)],
         stage=3,
-        notes=("one outline at 1.0 / 0.50 hole / 0.30 solid — mass, void shaped "
-               "like the mass, mass again. Eyes on the innermost only; the "
-               "outer form's forward plate is snapped off. Renderer features: "
-               "emissive core + palette cycling on the rim index, so the ring "
-               "drifts inward and the three copies never agree on a phase."))
+        notes=("coiled snake at rest, head held level above its own loops; the "
+               "unshed skin of its previous body is still attached at the tail "
+               "and torn out behind it, and one loop is sleeved in that skin "
+               "gone hard. Renderer features: palette cycling along the husk "
+               "index so the trailing skin never quite matches the body it came "
+               "off, plus emissive in the seam."))
 
 
 # ===========================================================================
-# 2 · GAIT — one step, shown all the way through, at once
+# 2 · DRIFTBACK — the one with a dune on it
 # ===========================================================================
 #
-# A long low beam on many legs, where every leg is at a different point in the
-# SAME stride. The leg row is therefore a travelling wave frozen in the fill,
-# and the black silhouette is a bar over a comb of unequal teeth. Nothing else
-# in the roster has a periodic edge; basaltus's columns are the nearest and
-# they are seven fat prisms rising off a solid base, not thirty thin ones
-# hanging off one.
+# An enormous four-legged grazer standing still with its head down. Not
+# armoured, not plated, not winged — heavy shoulders, four pillar legs, a long
+# low skull near the ground, one swept horn of bone.
+#
+# What has happened to it is that ash has been settling on its back long
+# enough to become landscape: a wind-carved drift with a shallow windward slope
+# running up from the haunch and a steep lee face overhanging the shoulder.
+# Nothing about the creature acknowledges it.
 
-@draft("chronarch", "you are not watching it walk, you are watching the fact that it will have walked")
-def gait() -> CreatureArt:
+@draft("chronarch", "a grazing beast that has been standing still long enough for the ash to become terrain")
+def driftback() -> CreatureArt:
     s = Sprite(R)
 
-    # --- the beam ---------------------------------------------------------
-    # Shallow, tapering, and very nearly level: a body with no posture at all,
-    # so the legs carry the whole reading.
-    s.add(polygon(R, [(3, 20.5), (57, 18.0), (59, 25.0), (5, 28.5)]), elevation=0.50)
-    s.add(ellipse(R, 18, 23.5, 11.0, 5.4, rot=-0.045), elevation=0.56)
-    # A blunt prow, hanging BELOW the body line, with no face on it. It is the
-    # leading end only because it is the end that is further along.
-    s.add(polygon(R, [(1.5, 21), (10, 20.5), (12, 32), (4.5, 30.5)]), elevation=0.44)
-    s.add(polygon(R, [(3.5, 25.5), (9.5, 25.0), (9.8, 26.6), (3.8, 27.2)]),
-          elevation=0.47, accent=True)
+    # --- the animal underneath --------------------------------------------
+    s.add(ellipse(R, 35.0, 35.0, 17.5, 9.5, rot=-0.05), elevation=0.44)
+    s.add(ellipse(R, 24.0, 30.5, 9.5, 8.0), elevation=0.50)      # shoulder
+    s.add(ellipse(R, 47.5, 36.5, 9.0, 8.5), elevation=0.40)      # haunch
+    s.add(capsule(R, 23.0, 31.5, 13.5, 40.0, 5.4, 4.0), elevation=0.46)   # neck
 
-    # --- the wave ---------------------------------------------------------
-    # phase advances a fixed amount per leg, so lift and reach are one cycle
-    # sampled at eleven points. Read left to right it is a stride; read as a
-    # shape it is a sawtooth nothing in the roster shares.
-    for i in range(11):
-        lx = 9.0 + i * 3.4
-        phase = i * 0.78
-        lift = (1.0 + math.cos(phase)) * 0.5          # 1 == fully raised
-        reach = math.sin(phase) * 5.0
-        hip_y = 25.0 + (lx - 3.0) * 0.045
-        foot_y = 52.0 - 15.0 * lift
-        knee_x = lx - reach * 0.35
-        knee_y = (hip_y + foot_y) * 0.5
-        s.add(capsule(R, lx, hip_y, knee_x, knee_y, 1.6, 1.15), elevation=0.30 - i * 0.004)
-        s.add(capsule(R, knee_x, knee_y, lx + reach, foot_y, 1.15, 0.8),
-              elevation=0.26 - i * 0.004)
-        if lift < 0.22:                                # planted: it has a foot
-            s.add(polygon(R, [(lx + reach - 2.2, foot_y - 0.6), (lx + reach + 2.4, foot_y - 1.0),
-                              (lx + reach + 2.0, foot_y + 1.4), (lx + reach - 1.8, foot_y + 1.4)]),
-                  elevation=0.22)
-        if lift > 0.72:                                # raised: the toe shows
-            s.add(ellipse(R, lx + reach, foot_y, 1.6, 1.2), elevation=0.36, accent=True)
+    # Long heavy skull, carried low, snout almost on the ground.
+    s.add(polygon(R, [(3.0, 42.6), (7.2, 38.0), (14.6, 36.6), (18.2, 40.2),
+                      (16.2, 46.2), (7.6, 47.6), (2.4, 45.4)]), elevation=0.54)
+    s.add(polygon(R, [(4.0, 45.2), (16.6, 44.6), (15.2, 49.6), (5.6, 49.0)]),
+          elevation=0.44)                                        # jaw, grazing
 
-    # THE COST: the last three legs fused into one dead column years ago. It
-    # is out of phase with nothing — it never left the ground — and the
-    # creature has been dragging it ever since. Also the only asymmetry.
-    s.add(capsule(R, 48, 25, 49.5, 52, 3.4, 4.2), elevation=0.34)
-    s.add(polygon(R, [(44, 51), (55, 50.5), (56, 55), (43.5, 55.5)]), elevation=0.30)
-    s.add(capsule(R, 53, 24, 55, 46, 1.5, 1.0), elevation=0.28)   # a stub of the third
+    # Signature horn: one long blade of bone off the brow, arcing FORWARD over
+    # the lowered skull and turning down to point at the ground in front of
+    # the snout. It clears the skull by two pixels, so at fill there is sky
+    # between horn and head and the hook reads as a horn and not as a jaw.
+    s.add(polygon(R, [(13.0, 36.8), (16.4, 34.4), (11.6, 29.8), (5.4, 29.0),
+                      (1.2, 32.4), (0.2, 38.4), (2.6, 38.8), (4.0, 34.2),
+                      (8.2, 32.2), (12.2, 34.6)]), elevation=0.68)
+    # THE COST / the asymmetry: the other horn is a broken stub, and the
+    # fracture is authored into the outline rather than carved out of it — a
+    # subtracted notch here punches a square hole in the drift behind it.
+    s.add(polygon(R, [(15.4, 35.6), (17.6, 33.2), (18.4, 34.6), (20.4, 32.8),
+                      (21.2, 35.4), (17.0, 37.4)]), elevation=0.60)
 
-    # Light in the seam the wave runs along — dashed, not a continuous rib.
-    for dx in (12, 24, 36):
-        s.add(polygon(R, [(dx, 25.6), (dx + 5, 25.4), (dx + 5, 26.6), (dx, 26.9)]),
-              elevation=0.62, emissive=True)
+    # --- the drift ---------------------------------------------------------
+    # Long shallow windward slope from the rump, peaking over the shoulders,
+    # then a lee lip that OVERHANGS forward with a scour notch carved under
+    # it. Wind came from behind, for a very long time. The zig at the top left
+    # is the whole point: without the undercut this is a shoulder hump.
+    s.add(polygon(R, [(54.0, 33.5), (50.0, 28.0), (42.0, 22.0), (33.0, 16.5),
+                      (26.0, 12.0), (21.0, 10.8), (14.2, 12.2), (17.8, 15.8),
+                      (12.6, 18.6), (18.2, 24.0), (23.0, 29.0), (40.0, 32.5),
+                      (52.0, 35.0)]), elevation=0.62)
+    # The line where the drift stops being weather and starts being animal,
+    # and it is the only bright thing on the creature. A Memory accent at
+    # 64px is very nearly white: the wind ripples this carried in the previous
+    # pass came out as four white bars laid across the back, which read as
+    # glass panels — the exact family tell these five exist to break.
+    for gx in (30.0, 42.0):
+        s.add(polygon(R, [(gx, 31.8), (gx + 2.8, 32.2), (gx + 2.8, 32.9), (gx, 32.5)]),
+              elevation=0.58, emissive=True)
+
+    # --- what it stands on -------------------------------------------------
+    s.add(capsule(R, 24.0, 41.0, 22.6, 56.6, 4.4, 3.8), elevation=0.30)
+    s.add(capsule(R, 30.0, 41.6, 30.6, 55.4, 3.2, 2.7), elevation=0.22)
+    s.add(capsule(R, 46.0, 42.0, 47.6, 56.6, 4.8, 4.0), elevation=0.28)
+    s.add(capsule(R, 52.0, 41.0, 53.6, 55.0, 3.4, 2.8), elevation=0.20)
+    for fx, fy, fw in ((22.6, 56.6, 4.8), (30.6, 55.4, 3.4), (47.6, 56.6, 5.2),
+                       (53.6, 55.0, 3.6)):
+        s.add(polygon(R, [(fx - fw, fy), (fx + fw, fy - 0.5),
+                          (fx + fw * 0.9, fy + 2.6), (fx - fw * 0.9, fy + 2.8)]),
+              elevation=0.18)
+    # THE SECOND COST: the drift has run down the near foreleg and set, so the
+    # leg is sheathed to the knee in a straight-sided casing of ash.
+    s.add(polygon(R, [(18.6, 40.6), (28.4, 40.0), (27.4, 49.6), (19.8, 50.0)]),
+          elevation=0.26)
+
+    # Tail: heavy, matted, hanging clear of the haunch. It is not doing
+    # anything — the trailing element, and the back of the animal.
+    s.add(capsule(R, 54.0, 33.0, 60.6, 48.0, 2.6, 1.1), elevation=0.24)
+    s.add(ellipse(R, 61.0, 51.0, 2.4, 3.6, rot=0.18), elevation=0.22)
 
     return CreatureArt(
-        s, pal.build(["Memory"], "rebar", "none"), "none", [],
+        s, pal.build(["Memory"], "ash", "occluded"), "occluded",
+        [Eye(7.6, 41.2, 1.8)],
         stage=3,
-        notes=("one stride sampled across eleven legs; the leg row is a "
-               "travelling wave held still. Faceless prow, trailing three legs "
-               "fused into a dead column. Renderer features: palette cycling "
-               "along the leg index so the wave appears to travel without a "
-               "single frame of animation, plus mesh deform on the beam."))
+        notes=("standing four-legged grazer, head down, one long swept horn and "
+               "one broken stub; an ash drift with a wind-carved overhanging lip "
+               "has settled along its back and set down the near foreleg. Eyes "
+               "crusted over. Renderer features: dissolve-to-ash shader hook on "
+               "the drift's lee lip so it sheds constantly and never gets "
+               "smaller, plus emissive along the drift line."))
 
 
 # ===========================================================================
-# 3 · STRATA — inevitability as a load already taken
+# 3 · OVERSHOULDER — it is walking, and it is not looking where it is going
 # ===========================================================================
 #
-# An inverted stack: widest plate on top, each one under it smaller and set
-# further right, cantilevered off a narrow core and standing on two mismatched
-# legs it has no business supporting. Black fill is a stepped downward wedge
-# with real gaps in it — a staircase on one flank and a near-vertical cliff on
-# the other, which is the least organic outline of the five and the only one
-# that reads as a thing that should already have fallen.
+# A heavy stooped walker, built front-first: long forelimbs planted, short
+# folded hindquarters, deep chest, huge shoulders. A ground sloth's weight, a
+# bear's bearing. The head sits high on a short thick neck and is turned all
+# the way back over the shoulder, so the muzzle points the opposite way from
+# every limb on the creature.
+#
+# That is the whole design and it is one pose, not a mechanism. The body says
+# forward and the face says behind, and both are unhurried.
 
-@draft("chronarch", "it is not holding time up, it is what time has settled onto")
-def strata() -> CreatureArt:
+@draft("chronarch", "a heavy walker with its face turned back the way it came")
+def overshoulder() -> CreatureArt:
     s = Sprite(R)
 
-    # A narrow core runs the full height and the plates cantilever off it.
-    # Without a core the top slab floats away as its own object; with the
-    # plates merely touching, they fuse into a single wedge and the stack
-    # disappears. Core plus real 1.2px gaps is what makes the black fill read
-    # as strata rather than as one lump.
-    s.add(polygon(R, [(30, 12), (38.5, 12), (38, 49), (30.5, 49)]), elevation=0.38)
+    # --- the mass ----------------------------------------------------------
+    s.add(ellipse(R, 44.0, 42.0, 11.0, 9.2), elevation=0.38)             # hindquarters
+    s.add(ellipse(R, 29.0, 36.0, 14.0, 11.0, rot=0.14), elevation=0.46)  # chest
+    s.add(ellipse(R, 19.5, 28.0, 10.5, 8.6), elevation=0.54)             # shoulders
 
-    # Explicit rather than a formula: two plates deliberately buck the trend,
-    # because a stack that steps by a constant amount reads as masonry and
-    # this is supposed to have settled rather than been built. Plates 0-3 sit
-    # low against their own pitch, closing the gap above the broken one — the
-    # settling is in the coordinates, not in the notes.
-    plates = [
-        (30.0, 15.2, 17.0, 0.50),
-        (31.5, 20.8, 14.2, 0.44),
-        (30.8, 26.4, 13.0, 0.52),
-        (33.0, 32.0, 10.2, 0.46),
-        (32.2, 36.4, 9.6, 0.54),
-        (34.6, 42.0, 6.8, 0.48),
-        (34.0, 47.6, 5.4, 0.56),
-    ]
-    chips = ((0.0, 0.8), (1.4, 0.0), (0.0, 1.6), (1.0, 0.3), (0.0, 1.2), (1.3, 0.0), (0.5, 0.7))
+    # --- forelimbs, long and planted --------------------------------------
+    s.add(capsule(R, 17.0, 33.0, 14.0, 54.5, 4.4, 3.6), elevation=0.34)
+    s.add(polygon(R, [(8.8, 53.2), (19.6, 52.2), (20.6, 57.4), (9.2, 58.4)]),
+          elevation=0.32)
+    for cx in (10.4, 14.4, 18.4):                                        # claws
+        s.add(polygon(R, [(cx - 1.4, 57.0), (cx + 1.4, 56.8), (cx + 0.2, 60.2)]),
+              elevation=0.30)
+    # THE COST: the far forelimb ends at the wrist and healed round. It hangs
+    # down into the open space under the belly, stops well short of the
+    # ground, and the gap beneath it is in the silhouette.
+    s.add(capsule(R, 25.0, 36.0, 27.6, 49.0, 3.2, 2.9), elevation=0.24)
+    s.add(ellipse(R, 27.8, 50.0, 3.1, 2.4), elevation=0.22)
 
-    # --- the stack --------------------------------------------------------
-    # Elevations ALTERNATE rather than climb: shade() only draws an occlusion
-    # contour where the step is worth 12% of the sprite's whole elevation
-    # range, and a monotonic 0.03 per plate is under it — a climbing stack
-    # comes out with no seams at all.
-    for i, (cx, cy, hw, elev) in enumerate(plates):
-        a, b = chips[i]
-        s.add(polygon(R, [(cx - hw + a, cy + 2.2), (cx - hw, cy - 2.2),
-                          (cx + hw - b, cy - 2.5), (cx + hw, cy + 1.9)]), elevation=elev)
-        # The underside lip of each overhang, catching light from below.
-        s.add(polygon(R, [(cx - hw + a, cy + 1.5), (cx - hw + a + 4.5, cy + 1.3),
-                          (cx - hw + a + 4.0, cy + 2.1), (cx - hw + a, cy + 2.3)]),
-              elevation=elev - 0.04, accent=True)
+    # --- hind legs, short and folded --------------------------------------
+    s.add(ellipse(R, 46.0, 44.0, 8.0, 7.4), elevation=0.42)      # haunch, contoured
+    s.add(capsule(R, 45.0, 46.0, 47.0, 54.2, 4.2, 3.4), elevation=0.30)
+    s.add(polygon(R, [(41.0, 53.4), (52.4, 52.8), (53.2, 57.6), (41.2, 58.2)]),
+          elevation=0.28)
+    s.add(capsule(R, 52.5, 44.0, 55.4, 52.0, 3.0, 2.5), elevation=0.20)
+    s.add(polygon(R, [(51.6, 51.2), (59.0, 50.6), (59.6, 54.6), (51.8, 55.2)]),
+          elevation=0.18)
+    s.add(capsule(R, 52.0, 39.0, 60.6, 41.6, 2.8, 1.4), elevation=0.26)   # short tail
 
-    # --- the head, hung off the flank, below its own shelf ----------------
-    # Not on top. The only face is underneath, out past the edge of the thing
-    # it carries, in that thing's shadow, pointed at the ground.
-    s.add(capsule(R, 21.0, 26.4, 16.5, 31.5, 2.1, 1.7), elevation=0.55)
-    s.add(ellipse(R, 13.0, 34.0, 5.8, 4.7, rot=0.28), elevation=0.59)
-    s.add(polygon(R, [(7.8, 35.6), (14.8, 37.2), (13.8, 39.6), (8.2, 38.0)]), elevation=0.57)
+    # --- neck and the turned head -----------------------------------------
+    s.add(capsule(R, 19.5, 28.0, 21.5, 18.5, 5.0, 4.2), elevation=0.58)
+    # The skull points RIGHT while every limb points left. Blunt muzzle, deep
+    # cheek, and a jaw at its own elevation so the mouth line draws itself.
+    s.add(polygon(R, [(19.2, 13.2), (24.6, 9.6), (31.8, 10.4), (39.2, 15.4),
+                      (34.4, 19.2), (24.6, 20.2), (19.0, 17.4)]), elevation=0.66)
+    s.add(polygon(R, [(23.6, 17.4), (37.6, 16.6), (37.8, 20.0), (25.0, 21.4)]),
+          elevation=0.56)
 
-    # --- what it stands on ------------------------------------------------
-    # One leg does all of it; the other withered because it never had to.
-    s.add(capsule(R, 33.0, 49.0, 32.0, 57.0, 3.7, 3.1), elevation=0.34)
-    s.add(polygon(R, [(27.5, 56.0), (37.5, 55.5), (38.5, 60.5), (27.0, 61.0)]), elevation=0.30)
-    s.add(capsule(R, 38.0, 49.0, 39.6, 53.5, 1.5, 1.0), elevation=0.28)
+    # Signature crest: ONE heavy horn off the brow, thick at the root and
+    # recurved so the tip turns back down. Two slim ones read as ears at this
+    # scale — that is what the first pass did, and it made a rabbit.
+    s.add(polygon(R, [(27.0, 10.0), (26.2, 4.6), (21.0, 1.0), (13.0, 0.4),
+                      (7.6, 3.2), (6.4, 7.2), (9.2, 7.6), (11.4, 4.6),
+                      (16.4, 4.4), (20.6, 6.8), (22.8, 11.2), (23.6, 14.2)]),
+          elevation=0.70)
+    # Its broken twin, a stump on the far side of the skull.
+    s.add(polygon(R, [(29.6, 9.4), (28.0, 5.4), (24.0, 3.6), (22.4, 5.4),
+                      (25.6, 7.4), (27.0, 11.0)]), elevation=0.50)
+    s.add(polygon(R, [(23.0, 3.8), (26.0, 5.0), (25.2, 6.6), (22.4, 5.4)]),
+          subtract=True)
+    s.add(polygon(R, [(7.2, 4.4), (10.4, 5.0), (10.0, 6.6), (6.8, 6.2)]),
+          elevation=0.74, accent=True)                           # polished tip
 
-    # THE COST: the fifth plate failed at the overhang and most of it is gone.
-    # Carved open from the left edge rather than slotted through the middle —
-    # a slot leaves the plate's own outer tip floating in the gaps, attached
-    # to nothing, which is a fragment and not a fracture.
-    s.add(polygon(R, [(20.5, 33.6), (26.5, 33.2), (26.8, 39.4), (20.8, 39.8)]), subtract=True)
-    s.add(polygon(R, [(26.9, 34.6), (28.3, 34.4), (28.5, 38.4), (27.1, 38.6)]),
-          elevation=0.70, emissive=True)
+    # Trailing element: a fringe of charred strands off the jaw and throat,
+    # hanging down into the open air behind the turned head so it reads
+    # against the background instead of disappearing into the chest.
+    for tx, ty, bx, by, r0 in ((25.0, 21.6, 25.8, 36.4, 1.6),
+                               (28.8, 21.0, 30.8, 33.4, 1.4),
+                               (32.2, 20.2, 35.4, 29.8, 1.2),
+                               (35.2, 19.2, 39.2, 26.0, 1.0)):
+        s.add(capsule(R, tx, ty, bx, by, r0, 0.35), elevation=0.40)
+
+    # The one lit thing, and it is low on the chest, well away from the face.
+    # Anything lit near that jaw reads as bared teeth, which is the opposite
+    # of what this creature is doing.
+    s.add(polygon(R, [(21.8, 30.2), (23.8, 30.8), (23.7, 31.6), (21.7, 31.0)]),
+          elevation=0.62, emissive=True)
 
     return CreatureArt(
-        s, pal.build(["Memory"], "shale", "instrument"), "instrument",
-        # One lens, on the hanging head, aimed down.
-        [Eye(11.2, 35.2, 1.8)],
+        s, pal.build(["Memory"], "bone", "void"), "void",
+        # Both sockets read, because the head is turned toward the viewer as
+        # well as backward. It is the only face in the five that looks out.
+        [Eye(30.4, 13.4, 1.8), Eye(34.8, 14.8, 1.3)],
         stage=3,
-        notes=("inverted stepped stack — widest plate on top, cantilevered over "
-               "two mismatched legs. Face hangs off the flank below its own "
-               "shelf. One plate cracked through and the stack settled into the "
-               "gap. Renderer features: rim lighting to separate seven "
-               "near-parallel plates, plus emissive in the single crack."))
+        notes=("stooped forelimb-heavy walker, head turned back over the "
+               "shoulder so the muzzle opposes every limb; one swept horn, a "
+               "charred throat fringe, far forelimb healed off at the wrist. "
+               "Renderer features: mesh deform on the neck so the head is the "
+               "only part that moves at idle, plus rim lighting to keep the "
+               "turned skull off the shoulder mass behind it."))
 
 
 # ===========================================================================
-# 4 · SHEAR — one body at two times, and you can see the difference from here
+# 4 · RESTWING — a moth that stopped opening
 # ===========================================================================
 #
-# A standing form cut once, cleanly, all the way through, at the waist. The
-# upper half sits five pixels right and three pixels up of where it belongs.
-# Every part crossing the cut — torso, both arms — is displaced by exactly the
-# same offset, which is what makes it read as one registration error rather
-# than as an injury. One drawn filament of glass still joins the halves.
+# An enormous moth at rest, in profile: heavy furred thorax, six legs on the
+# ground, abdomen tapering back, and both wings closed down over the back in
+# the roof a moth actually holds them in. Antennae swept up and forward in
+# feathered bone, which is what carries it at a glance.
 #
-# The cut is not damage. Nothing about the edges is ragged.
+# The far wing sits a few pixels out of register with the near one, so the
+# creature has two leading edges. That is the Memory material read (design/00
+# s6, "doubled edges") drawn as anatomy instead of as a lens.
 
-_DX, _DY, _CUT = 5.0, 3.0, 34.0
-
-
-@draft("chronarch", "it is not broken and it is not in two places, it is at two times")
-def shear() -> CreatureArt:
+@draft("chronarch", "an enormous moth at rest, with one wing it has not opened in a long time")
+def restwing() -> CreatureArt:
     s = Sprite(R)
 
-    # --- below the cut ----------------------------------------------------
-    # Flat top edge at y = CUT, authored rather than carved, so the mating
-    # face is exactly straight at both ends of the shear. Narrow hips under
-    # wide shoulders: the proportions are wrong for a person on purpose.
-    s.add(polygon(R, [(24, _CUT), (41, _CUT), (43.5, 43), (20, 43)]), elevation=0.48)
-    s.add(capsule(R, 27, 41, 23, 56, 3.2, 2.6), elevation=0.34)
-    s.add(capsule(R, 37, 41, 42, 56, 3.0, 2.4), elevation=0.30)
-    for fx in (23, 42):
-        s.add(polygon(R, [(fx - 3.6, 55), (fx + 3.4, 54.6), (fx + 3.0, 59), (fx - 3.4, 59.4)]),
-              elevation=0.26)
-    # The forelimb, below the cut. It reaches the ground; this walks on it.
-    s.add(capsule(R, 19, _CUT, 16.5, 46, 2.1, 1.7), elevation=0.40)
-    s.add(polygon(R, [(12.5, 45), (19.5, 44.4), (19.8, 48), (12.8, 48.6)]), elevation=0.36)
+    # --- body --------------------------------------------------------------
+    s.add(ellipse(R, 20.5, 31.5, 8.0, 8.6), elevation=0.52)              # thorax
+    s.add(capsule(R, 26.0, 34.0, 42.0, 41.0, 6.5, 3.0), elevation=0.40)  # abdomen
+    for sx in (31.0, 35.5, 39.0):                                        # segments
+        s.add(polygon(R, [(sx, 30.0), (sx + 1.2, 30.2), (sx + 2.4, 44.0), (sx + 1.0, 43.8)]),
+              elevation=0.38)
 
-    # --- above the cut, displaced by exactly (_DX, -_DY) ------------------
-    s.add(polygon(R, [(21 + _DX, _CUT - _DY), (44 + _DX, _CUT - _DY),
-                      (42 + _DX, 20 - _DY), (36 + _DX, 13 - _DY),
-                      (25 + _DX, 14 - _DY), (20 + _DX, 23 - _DY)]), elevation=0.50)
-    # A long low head-plate jutting forward and down off the shoulder mass —
-    # not a skull on a neck. Nothing about this is upright-bipedal.
-    s.add(polygon(R, [(13 + _DX, 20 - _DY), (26 + _DX, 15 - _DY),
-                      (28 + _DX, 22 - _DY), (16 + _DX, 26 - _DY)]), elevation=0.54)
-    s.add(ellipse(R, 28 + _DX, 17 - _DY, 4.8, 4.2, rot=-0.12), elevation=0.58)
-    s.add(capsule(R, 24 + _DX, 24 - _DY, 19 + _DX, _CUT - _DY, 2.4, 2.1), elevation=0.42)
-    # THE COST: the other forelimb ends at the elbow and always did.
-    s.add(capsule(R, 42 + _DX, 23 - _DY, 47 + _DX, 31 - _DY, 2.3, 1.9), elevation=0.38)
+    # --- head, clearly its own mass, forward of and below the thorax ------
+    s.add(ellipse(R, 11.5, 34.5, 5.4, 5.0), elevation=0.60)
+    s.add(capsule(R, 10.0, 38.4, 7.2, 41.6, 1.5, 0.8), elevation=0.56)   # palps
 
-    # One filament of glass drawn out across the missing band. It is the only
-    # thing still joining the two halves and it is a pixel and a half wide.
-    s.add(capsule(R, 41, _CUT, 46, _CUT - _DY, 0.9, 0.7), elevation=0.44, accent=True)
+    # --- the closed wings --------------------------------------------------
+    # A moth at rest holds its wings as a ROOF: one long straight leading edge
+    # sloping down toward the tail, a pointed apex behind the body, and a
+    # scalloped trailing margin. The first pass drew two overlapping ovals and
+    # got a beetle — the straight leading edge is what makes it a moth.
+    #
+    # Far wing first, offset up and back: two leading edges, a beat apart.
+    s.add(polygon(R, [(13.6, 22.2), (23.0, 22.6), (35.0, 25.2), (46.0, 30.0),
+                      (53.0, 39.0), (46.6, 40.0), (37.0, 36.4), (26.0, 32.0),
+                      (16.4, 27.6)]), elevation=0.38)
+    s.add(polygon(R, [(15.0, 24.6), (24.0, 25.0), (36.0, 28.0), (48.0, 33.0),
+                      (57.0, 43.4), (48.8, 46.4), (38.0, 44.0), (28.0, 40.4),
+                      (18.6, 34.0)]), elevation=0.48)
+    # Veins, as elevation steps rather than paint — they contour themselves.
+    for vx, vy in ((37.0, 29.6), (45.0, 34.0), (50.0, 41.0)):
+        s.add(capsule(R, 19.0, 28.0, vx, vy, 1.2, 0.5), elevation=0.50)
+    # Scalloped trailing margin: real notches, carved, and placed on the
+    # lower-RIGHT edge where the wing is against the background. Notched over
+    # the legs they cost a moth and bought nothing.
+    for nx, ny in ((41.4, 45.6), (47.0, 45.4), (52.0, 43.4)):
+        s.add(polygon(R, [(nx, ny + 2.4), (nx + 2.6, ny - 2.4), (nx + 4.4, ny + 2.6)]),
+              subtract=True)
+    s.add(polygon(R, [(27.0, 25.8), (32.0, 26.9), (31.9, 27.8), (26.9, 26.7)]),
+          elevation=0.52, accent=True)                            # the doubled edge, lit
 
-    # The two cut faces, lit. The whole design is these two bars: the upper one
-    # sits five right and three up of the lower, and they are the same edge.
-    s.add(polygon(R, [(21 + _DX, _CUT - _DY - 1.2), (44 + _DX, _CUT - _DY - 1.2),
-                      (44 + _DX, _CUT - _DY), (21 + _DX, _CUT - _DY)]),
-          elevation=0.66, emissive=True)
-    s.add(polygon(R, [(24, _CUT), (41, _CUT), (41, _CUT + 1.2), (24, _CUT + 1.2)]),
-          elevation=0.64, emissive=True)
+    # THE COST: the far wing is crusted to the thorax along its whole base.
+    # It has not opened in long enough for ash to bridge the joint and set.
+    s.add(polygon(R, [(13.0, 20.0), (21.0, 19.0), (23.0, 24.2), (15.4, 26.0)]),
+          elevation=0.44)
+    for cy in (21.2, 23.0):
+        s.add(polygon(R, [(15.6, cy), (19.2, cy - 0.5), (19.3, cy + 0.2), (15.7, cy + 0.7)]),
+              elevation=0.46)
 
-    # An empty socket where the second eye is not. Carved last, so it is a
-    # genuine hole through the skull rather than a dark patch painted on it.
-    s.add(ellipse(R, 34.4, 13.2, 1.8, 1.7), subtract=True)
+    # --- antennae: the crest ----------------------------------------------
+    # Feathered bone, swept up and forward, big enough to carry the creature
+    # at a glance. Unequal, and the near one is snapped — the asymmetry.
+    s.add(capsule(R, 13.6, 28.6, 4.6, 10.6, 2.0, 0.9), elevation=0.66)
+    for t in (0.18, 0.36, 0.54, 0.72, 0.88):
+        ax = 13.6 + (4.6 - 13.6) * t
+        ay = 28.6 + (10.6 - 28.6) * t
+        s.add(capsule(R, ax, ay, ax - 4.2, ay - 1.6, 0.9, 0.35), elevation=0.64)
+        s.add(capsule(R, ax, ay, ax + 3.4, ay - 2.8, 0.8, 0.35), elevation=0.62)
+    s.add(capsule(R, 16.4, 27.6, 11.6, 15.0, 1.8, 1.2), elevation=0.58)
+    for t in (0.28, 0.56):
+        ax = 16.4 + (11.6 - 16.4) * t
+        ay = 27.6 + (15.0 - 27.6) * t
+        s.add(capsule(R, ax, ay, ax - 3.4, ay - 1.4, 0.8, 0.35), elevation=0.56)
+    s.add(ellipse(R, 11.6, 14.6, 1.7, 1.3), elevation=0.60)       # the snapped end
+
+    # --- six legs, four of them legible at this scale ---------------------
+    for x0, y0, x1, y1, r0 in ((15.5, 37.5, 12.4, 50.0, 2.2),
+                               (20.0, 39.5, 19.0, 51.6, 2.0),
+                               (25.5, 40.5, 26.6, 50.6, 1.8),
+                               (30.5, 41.0, 32.6, 49.4, 1.6)):
+        s.add(capsule(R, x0, y0, x1, y1, r0, 1.1), elevation=0.34 - (x0 - 15.5) * 0.004)
+        s.add(polygon(R, [(x1 - 2.4, y1), (x1 + 2.2, y1 - 0.4), (x1 + 1.8, y1 + 1.8),
+                          (x1 - 2.2, y1 + 2.0)]), elevation=0.18)
+
+    # --- trailing: two ribbed hindwing tails, off the wing APEX ------------
+    # Thin, long, and hung to the RIGHT of the wing tip rather than under the
+    # body: drawn thick and vertical they came out as two more legs, which is
+    # what the previous pass did and it turned the moth into a beetle.
+    s.add(capsule(R, 55.0, 43.0, 61.0, 53.0, 1.3, 0.5), elevation=0.24)
+    s.add(polygon(R, [(59.6, 50.0), (63.2, 51.4), (61.8, 58.4), (59.0, 56.0)]),
+          elevation=0.22)
+    s.add(capsule(R, 52.0, 44.6, 55.0, 51.0, 1.1, 0.45), elevation=0.20)
+    s.add(polygon(R, [(53.6, 49.4), (56.4, 50.4), (55.4, 55.2), (52.8, 53.4)]),
+          elevation=0.18)
+
+    # Thorax light: one hairline at the wing root, where a moth is warmest.
+    s.add(polygon(R, [(17.6, 28.8), (21.4, 29.4), (21.4, 30.3), (17.6, 29.7)]),
+          elevation=0.58, emissive=True)
 
     return CreatureArt(
-        s, pal.build(["Memory"], "quartz", "occluded"), "occluded",
-        # One eye, crusted shut. The other socket is a hole in the silhouette.
-        [Eye(28.2, 14.6, 1.7)],
+        s, pal.build(["Memory"], "membrane", "compound"), "compound",
+        # Two dark domes, filling most of the head. Nothing glossy on it.
+        [Eye(9.6, 33.2, 2.2), Eye(14.0, 34.4, 1.6)],
         stage=3,
-        notes=("one body cut once at the waist; everything above the cut is "
-               "offset by exactly (+5, -3) and the missing band is never "
-               "returned. Both arms are cut by the same offset. A single glass "
-               "filament joins the halves. Renderer features: chromatic-offset "
-               "shader on the upper half only, plus emissive on the two cut "
-               "faces — the halves must not share a colour register."))
+        notes=("moth at rest in profile: closed roof wings with the far wing a "
+               "few pixels out of register, feathered bone antennae swept "
+               "forward, one snapped; the far wing is crusted to the thorax and "
+               "has not opened in years. Renderer features: chromatic offset on "
+               "the far wing only, so the two leading edges never agree, plus "
+               "heat shimmer over the thorax."))
 
 
 # ===========================================================================
-# 5 · BACKWATCHER — the front of it has no face and never needed one
+# 5 · VIGIL — a snake standing up, and stopping
 # ===========================================================================
 #
-# A heavy low crouch with its neck arced all the way back over its own spine,
-# so the head hangs behind the haunch looking at the ground it has crossed.
-# The neck, back and head close a loop, so the black fill carries one large
-# enclosed void — and that void is at the BACK of the creature, which is where
-# nothing in this roster puts one.
+# The same animal as `unshed` in family and nothing else in shape: an enormous
+# serpent that lifted the front of itself off the ground into a slow S and has
+# stayed there. The coil base is a real pile of body; the column tapers; the
+# head is bowed at the top with the snout angled down, not reared at you.
 #
-# Where the head should be there is a healed socket. It is the plainest, most
-# animal design of the five, and the argument it makes is the bluntest.
+# A serpent doing both jobs, which is the third thing the brief allows instead
+# of legs. Its crest is a fan of bare bone rays behind the skull — separate
+# rays, no webbing, so the silhouette has actual notches in it and there is no
+# chance of it reading as a hood.
 
-@draft("chronarch", "it faces backward because that is the only direction with anything in it")
-def backwatcher() -> CreatureArt:
+@draft("chronarch", "a serpent that stood up a long time ago and has not come down")
+def vigil() -> CreatureArt:
     s = Sprite(R)
 
-    # --- the crouch -------------------------------------------------------
-    # A FLAT-BACKED slab of a body, not a barrel: the top edge is a straight
-    # line, which is what stops the four-legged read sliding into "dog".
-    s.add(polygon(R, [(10, 33), (41, 30.5), (45, 40), (40, 46), (13, 45)]), elevation=0.46)
-    s.add(ellipse(R, 38, 40, 7.8, 7.2), elevation=0.44)                 # the haunch
-    s.add(polygon(R, [(8, 32.5), (15, 31), (17, 41.5), (9.5, 43)]), elevation=0.42)
+    # --- the pile it rose out of ------------------------------------------
+    # Two loops with real background between them, turning at the left, and
+    # the tail laid out flat to the right. One fused mound of coil reads as a
+    # rock with a snake on it; the gap is what makes it a snake all the way
+    # down.
+    s.add(capsule(R, 14.0, 55.0, 46.0, 55.6, 4.0, 4.0), elevation=0.44)
+    s.add(capsule(R, 11.0, 50.0, 14.0, 55.0, 4.0, 4.0), elevation=0.42)
+    s.add(capsule(R, 16.0, 44.2, 11.0, 50.0, 4.0, 4.0), elevation=0.40)
+    s.add(capsule(R, 16.0, 44.2, 41.0, 44.8, 4.0, 4.4), elevation=0.38)
+    s.add(capsule(R, 46.0, 55.6, 60.0, 57.4, 4.0, 1.6), elevation=0.46)
 
-    # Folded limbs, tucked under. Nothing is braced; it is resting, and it has
-    # been resting for a while.
-    s.add(capsule(R, 15, 44, 13.5, 51, 2.6, 2.2), elevation=0.28)
-    s.add(capsule(R, 22, 45, 20.5, 52, 2.4, 2.0), elevation=0.24)
-    s.add(capsule(R, 29, 45, 30, 52, 2.4, 2.0), elevation=0.22)
-    # THE COST, part one: the near hind leg fused straight where the other
-    # three are folded. It has not bent in a long time.
-    s.add(capsule(R, 38, 45, 41, 54, 3.2, 2.8), elevation=0.32)
-    for fx, fy in ((13.5, 51), (20.5, 52), (30, 52), (41, 54)):
-        s.add(ellipse(R, fx, fy + 1.4, 3.0, 1.7), elevation=0.20)
+    # --- the column --------------------------------------------------------
+    s.add(capsule(R, 40.0, 44.6, 34.0, 36.0, 4.6, 4.0), elevation=0.50)
+    s.add(capsule(R, 34.0, 36.0, 30.0, 26.0, 4.0, 3.6), elevation=0.52)
+    s.add(capsule(R, 30.0, 26.0, 33.0, 17.0, 3.6, 3.3), elevation=0.54)
+    s.add(capsule(R, 33.0, 17.0, 30.5, 11.5, 3.3, 3.1), elevation=0.56)
 
-    # --- the neck, arced back over the spine ------------------------------
-    # Deliberately NOT circular. A circular arc reads as a handle; this rises
-    # steeply, runs nearly flat across the top, then drops down past the haunch
-    # so the head hangs BELOW the body line at the back.
-    s.add(capsule(R, 32, 31, 37, 18, 3.8, 2.6), elevation=0.52)
-    s.add(capsule(R, 37, 18, 51, 14, 2.6, 2.2), elevation=0.54)
-    s.add(capsule(R, 51, 14, 57, 25, 2.2, 2.4), elevation=0.52)
-    s.add(capsule(R, 57, 25, 51, 39, 2.4, 3.0), elevation=0.50)
-    s.add(ellipse(R, 48, 46, 6.2, 4.6, rot=-0.34), elevation=0.60)
-    s.add(polygon(R, [(42.5, 45.5), (51, 48), (49, 52.5), (42, 50)]), elevation=0.56)  # jaw
+    # THE COST: the lowest length of the column has set solid — a straight
+    # casing of fused crust over a body that should be curving. Below this
+    # line it does not bend any more, so it cannot lie back down.
+    s.add(polygon(R, [(36.2, 46.2), (44.0, 44.4), (38.4, 34.8), (31.6, 36.6)]),
+          elevation=0.46)
+    for cy in (39.0, 43.2):
+        s.add(polygon(R, [(33.6, cy), (38.6, cy - 1.8), (39.0, cy - 1.0), (34.0, cy + 0.8)]),
+              elevation=0.60, emissive=True)                      # the crack in it
 
-    # Chromatic doubling along the outside of the arc — the Memory material
-    # read (design/00 s6), kept on the neck so it does not fill the void.
-    for ax, ay in ((35.2, 22.0), (43.0, 16.2), (53.0, 16.5), (56.4, 28.0)):
-        s.add(ellipse(R, ax, ay, 1.5, 1.1), elevation=0.64, accent=True)
+    # --- the bowed head ----------------------------------------------------
+    s.add(polygon(R, [(31.5, 6.6), (35.2, 9.6), (33.6, 15.4), (27.2, 19.4),
+                      (21.2, 20.4), (18.6, 16.4), (23.0, 10.0), (27.0, 7.0)]),
+          elevation=0.66)
+    s.add(polygon(R, [(20.2, 16.8), (30.2, 15.4), (30.6, 19.4), (22.6, 21.6)]),
+          elevation=0.56)                                         # jaw, mouth line
 
-    # The throat, lit: the one warm thing on it, and it points backward too.
-    s.add(polygon(R, [(49.5, 40.5), (53.5, 39.5), (54, 42.5), (50, 43.6)]),
-          elevation=0.70, emissive=True)
+    # --- the fan: four bare rays, separately rooted, one snapped ----------
+    # No webbing between them. A webbed fan behind a raised serpent's skull is
+    # a hood, and a hood is somebody else's creature.
+    # They are BLADES, not spines: 3px at the root tapering to a point. Drawn
+    # thin they read as antennae, and a raised serpent with antennae is an
+    # insect with the wrong number of everything.
+    fan = ((31.6, 8.4, 44.4, 2.4, 3.2), (33.6, 11.0, 47.4, 9.2, 3.0),
+           (34.2, 14.4, 45.0, 19.0, 2.8), (33.8, 17.6, 40.0, 22.6, 2.4))
+    for i, (rx, ry, tx, ty, r0) in enumerate(fan):
+        s.add(capsule(R, rx, ry, tx, ty, r0, 1.1), elevation=0.44 - i * 0.02)
+    s.add(ellipse(R, 40.2, 22.8, 2.4, 2.0), elevation=0.38)       # the snapped stump
+    s.add(polygon(R, [(41.0, 3.8), (44.2, 2.4), (44.8, 3.8), (41.6, 5.2)]),
+          elevation=0.46, accent=True)
 
-    # THE COST, part two: a cauterised socket at the prow where a forward head
-    # used to attach. Ringed, then holed, so the silhouette shows the absence.
-    s.add(ellipse(R, 10.5, 36.5, 2.8, 2.5), elevation=0.50, accent=True)
-    s.add(ellipse(R, 10.2, 36.5, 1.3, 1.2), subtract=True)
+    # --- trailing: a tattered fringe down the back of the column ----------
+    # Kept below the lowest fan blade so the two do not tangle into one
+    # thicket at the shoulder.
+    for pts in (((34.2, 28.0), (40.0, 31.2), (37.0, 37.6), (32.6, 33.6)),
+                ((35.6, 36.0), (41.8, 39.6), (38.6, 45.4), (34.2, 41.2)),
+                ((38.6, 43.6), (44.0, 46.6), (41.0, 51.0), (37.2, 47.4))):
+        s.add(polygon(R, list(pts)), elevation=0.34)
 
     return CreatureArt(
-        s, pal.build(["Memory"], "membrane", "instrument"), "instrument",
-        # Two lenses, both on the reversed head, both aimed the way it came.
-        [Eye(46.6, 45.2, 1.7), Eye(50.4, 46.6, 1.5)],
+        s, pal.build(["Memory"], "soot", "slit"), "slit",
+        [Eye(22.6, 13.6, 1.6)],
         stage=3,
-        notes=("crouched, neck arced back over the spine, head hanging behind "
-               "the haunch; the loop encloses a large void at the REAR of the "
-               "silhouette. No face at the front at all — a healed socket where "
-               "one attached. One hind leg fused straight. Renderer features: "
-               "heat-shimmer/refraction hook on the enclosed void so the "
-               "background inside it lags, plus emissive throat."))
+        notes=("serpent risen from its own coils into a tapering S, head bowed "
+               "at the top with the snout angled at the ground; a fan of five "
+               "bare bone rays behind the skull, one snapped, and a tattered "
+               "fringe down the back. The lowest length of the column has set "
+               "solid and cannot uncoil. Renderer features: palette cycling "
+               "down the column index so the set section reads colder than the "
+               "living one, plus emissive in its crack."))

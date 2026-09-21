@@ -660,10 +660,10 @@ code. Thirteen of the fourteen are still open.
 2. **What is the Memory type?** It sits in a table with Stone and Tide as though
    it were an element. Elari, Corium's note, the echoling and the whole
    time-travel apparatus hang off it. Nothing says what it *is*.
-3. **The Still Three and Chronarch: what are they?** Wyldkin, people, places,
-   states? If Wyldkin, the roster is closed at 100 with all art authored and
-   validated, so adding them has a real cost in `design/01`–`03` and
-   `tools/sprite/`.
+3. ~~**The Still Three and Chronarch: what are they?**~~ **Resolved: Wyldkin.**
+   The author's full story draft (2026-09-20) makes them creatures — three
+   guardians and a fourth that holds time's direction — and a fifth mythical
+   was added alongside them. **Designed, not yet in the roster.** See §12.
 4. **What is the Cinder Court?** Nothing is established. Act 1 could plant it
    cheaply — there are unused institutions sitting in Cael Hollow and
    Cinderhearth — but only once it means something.
@@ -735,3 +735,57 @@ discovered.
 - **Re-measure §9 after any content pass.** The number in that table is the only
   honest answer to "how far along is the story", and it should never be
   estimated.
+
+---
+
+## 12. The five endgame creatures **[DESIGNED / NOT IN ROSTER]**
+
+Resolves §10.3 and §10.11's first half. The author's full story draft makes the
+Still Three and Chronarch **creatures**, and a fifth mythical was added beside
+them: the thing that casts Elari's six-winged shadow.
+
+Each was designed five ways and one chosen. The chosen designs live in
+`tools/sprite/drafts/*.py` and render via `python -m tools.sprite.hires <family>`
+at 768px with a matching black fill.
+
+| Role | Type | Design | Working name |
+|---|---|---|---|
+| The one that **remembers** | Memory/Stone | `stillkeeper.keeper_bowed` | **Namestone** |
+| The one that **grieves** | Memory/Tide | `stillmourner.veilhart` | **Mournmere** |
+| The one that **endures** | Memory/Ember | `stillwarden.coalbearer` | **Longember** |
+| Holds time's direction | Memory | `chronarch.driftback` | **Weatherkin** |
+| Casts Elari's shadow | Memory/Umbra | `laterwing.looks_back` | **Aftwing** |
+
+**They are deliberately NOT in the shipped roster.** The roster is asserted at
+exactly 100 in `tools/sprite/build.py`, and the Kinlog denominator, the dex
+numbering and the sprite-budget report all read off it. Promoting these five to
+105 is an Act 2 task, not an Act 1 one — and five creatures a player cannot
+reach would be this project's signature defect committed on purpose.
+
+### What locking these five taught, which applies to any future creature
+
+- **The trio shares a skeleton.** All three are standing beasts — four limbs,
+  raised neck, distinct head, trailing element, 1.2–1.5× as tall as wide. The
+  variation is crest, bearing, trailing element and material. A first attempt
+  gave all three unrelated topologies and none of them read as a set.
+- **Stay in the roster's own vocabulary.** Every shipped creature carries a
+  `legacyShape`, and all fifteen values are animals. A first attempt optimised
+  for silhouette novelty and produced rings, cairns, kilns and a bench — none of
+  which is in the language the other hundred speak.
+- **Judge large.** Four of five designers ranked their own work off 4x
+  thumbnails and every ranking was wrong at 768px. `tools/sprite/hires.py`
+  exists for this.
+- **Memory-primary forces a pink body.** `palette.build` takes `base` from
+  `types[0]`'s core alone and material only scales saturation about each pixel's
+  own luma, so a light core cannot be darkened. All five are Memory-primary, so
+  all five render mauve. Fix by flipping the duals to `Stone/Memory`,
+  `Tide/Memory`, `Ember/Memory`, `Umbra/Memory` — which is arguably more correct,
+  since Memory is what they *are*, not what they are made of. Check the Ember
+  one specifically: Memory's accent is near-white, so its embers would render
+  white.
+
+### Midjourney prompts
+
+Written and held outside the repo. If the five are ever drawn by hand or by an
+image model rather than composed from geometry, the anatomy, materials and
+one-visible-cost for each are recorded in the chosen draft's docstring.
