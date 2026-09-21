@@ -519,6 +519,18 @@ public static class Playthrough
 
         /// <summary>When each doorway was last walked through, for round-robin.</summary>
         private readonly Dictionary<string, int> _lastUsed = new();
+
+        /// <summary>
+        /// Maps with nobody left to talk to since the last flag change.
+        ///
+        /// This is the signal for where to go back to, and counting un-done
+        /// NPCs was the wrong one: Progressed() clears every done-marker, so a
+        /// count is the map's whole population for every map at once, and
+        /// "prefer the most unfinished" becomes "always walk to the biggest
+        /// town". That cost three runs their ending and tripled the measured
+        /// playtime. Swept-or-not is per-map state that actually changes.
+        /// </summary>
+        private readonly HashSet<string> _swept = new();
         private int _hops;
 
         private string _onMap = "";
@@ -564,12 +576,29 @@ public static class Playthrough
         private const int GrindCeiling = 5;
 
         private int _grindTo;
+
+        /// <summary>
+        /// Actions this grind has been allowed to spend.
+        ///
+        /// Grinding had no budget: it ran until the party reached _grindTo, and
+        /// if the XP never arrived it never stopped. Measured on two failing
+        /// runs — 45,000 actions, 11 maps of the 32, only 170 interact presses,
+        /// and roughly 40,000 of those actions spent walking. A party that
+        /// cannot climb in the grass it is allowed to survive in will walk
+        /// forever, hopping between maps looking for better grass, and the run
+        /// ends without ever going south. A grind is worth giving up on.
+        /// </summary>
+        private int _grindSpent;
+
+        /// <summary>Actions one grind may spend before the walk moves on.</summary>
+        private const int GrindBudget = 2000;
         public int GrindBattles;
 
         public void GrindAfterLoss(GameState state, int foeTopLevel)
         {
             var top = TopLevel(state);
             _grindTo = Math.Clamp(foeTopLevel, top + GrindFloor, top + GrindCeiling);
+            _grindSpent = 0;
         }
 
         /// <summary>A flag changed, so everything refused before may now answer.</summary>
@@ -577,6 +606,7 @@ public static class Playthrough
         {
             _done.Clear();
             _blocked.Clear();
+            _swept.Clear();
             _idle = 0;
             _hopsSinceProgress = 0;
         }
@@ -723,7 +753,13 @@ public static class Playthrough
             // until it has actually grown.
             if (_grindTo > 0)
             {
-                if (TopLevel(state) >= _grindTo) { _grindTo = 0; _done.Clear(); }
+                // Reached the target, or spent long enough trying. Either way
+                // the walk goes back to making progress.
+                if (TopLevel(state) >= _grindTo || ++_grindSpent > GrindBudget)
+                {
+                    _grindTo = 0;
+                    _done.Clear();
+                }
                 else
                 {
                     GrindBattles++;
@@ -1239,6 +1275,11 @@ public static class Playthrough
                 return false;
             }
 
+            // Nothing left to say here, so this map is swept until something
+            // changes. That is what makes the walk go back for Ash-Marshal
+            // Dain, whose map becomes un-swept the moment his drillmaster falls.
+            if (talk.Count == 0) _swept.Add(_onMap);
+
             if (talk.Count > 0)
             {
                 var t = talk.OrderBy(x => x.cost).First();
@@ -1295,7 +1336,7 @@ public static class Playthrough
             // signal for where to go next.
             var door = fresh.Count > 0
                 ? fresh.OrderBy(x => x.cost).First()
-                : back.OrderByDescending(x => Unfinished(x.to))
+                : back.OrderBy(x => _swept.Contains(x.to))
                       .ThenBy(x => _lastUsed.GetValueOrDefault(x.key, -1))
                       .ThenBy(x => x.cost).First();
             _lastUsed[door.key] = _hops++;
@@ -1306,22 +1347,6 @@ public static class Playthrough
         }
 
         /// <summary>Any reachable exit, for when the grass is somewhere else.</summary>
-        /// <summary>
-        /// How many people on a map the walk has not spoken to since the last
-        /// flag change. Counted from the static table rather than from having
-        /// been there, so a map can be chosen for who is waiting on it.
-        /// Triggers are not counted — those clear against the game's own flag
-        /// and are already gone from the goal list once fired.
-        /// </summary>
-        private int Unfinished(string mapId)
-        {
-            if (!GameData.Maps.TryGetValue(mapId, out var map)) return 0;
-            var n = 0;
-            foreach (var npc in map.Npcs)
-                if (!_done.Contains($"{mapId}:npc:{npc.Id}:{npc.X},{npc.Y}")) n++;
-            return n;
-        }
-
         private bool TakeAnyDoor(WorldScene world)
         {
             var map = world.CurrentMap;

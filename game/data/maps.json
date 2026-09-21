@@ -1616,11 +1616,11 @@
         "team": [
           {
             "s": "cinderkin",
-            "lvl": 16
+            "lvl": 15
           },
           {
             "s": "cinderhound",
-            "lvl": 17,
+            "lvl": 16,
             "boss": true
           }
         ],
@@ -1644,7 +1644,7 @@
         "team": [
           {
             "s": "dustcrow",
-            "lvl": 17,
+            "lvl": 16,
             "boss": true
           }
         ],
@@ -2003,11 +2003,11 @@
         "team": [
           {
             "s": "gravelkin",
-            "lvl": 17
+            "lvl": 15
           },
           {
             "s": "basaltus",
-            "lvl": 18,
+            "lvl": 16,
             "boss": true
           }
         ],
@@ -2031,11 +2031,11 @@
         "team": [
           {
             "s": "boltvole",
-            "lvl": 17
+            "lvl": 15
           },
           {
             "s": "arclet",
-            "lvl": 18,
+            "lvl": 16,
             "boss": true
           }
         ],
@@ -2538,11 +2538,11 @@
         "team": [
           {
             "s": "sootmoth",
-            "lvl": 18
+            "lvl": 16
           },
           {
             "s": "umbrafang",
-            "lvl": 19,
+            "lvl": 17,
             "boss": true
           }
         ],
@@ -2566,7 +2566,7 @@
         "team": [
           {
             "s": "echoling",
-            "lvl": 19,
+            "lvl": 17,
             "boss": true
           }
         ],
@@ -2911,15 +2911,15 @@
         "team": [
           {
             "s": "brinelet",
-            "lvl": 18
+            "lvl": 16
           },
           {
             "s": "puddlepup",
-            "lvl": 19
+            "lvl": 17
           },
           {
             "s": "sculkfin",
-            "lvl": 20,
+            "lvl": 18,
             "boss": true
           }
         ],
@@ -2943,11 +2943,11 @@
         "team": [
           {
             "s": "bramblehorn",
-            "lvl": 19
+            "lvl": 17
           },
           {
             "s": "marshmaw",
-            "lvl": 20,
+            "lvl": 18,
             "boss": true
           }
         ],
@@ -3257,11 +3257,11 @@
         "team": [
           {
             "s": "puddlepup",
-            "lvl": 20
+            "lvl": 19
           },
           {
             "s": "sculkfin",
-            "lvl": 21,
+            "lvl": 20,
             "boss": true
           }
         ],
@@ -3285,15 +3285,15 @@
         "team": [
           {
             "s": "puddlepup",
-            "lvl": 19
+            "lvl": 18
           },
           {
             "s": "glimmermoth",
-            "lvl": 20
+            "lvl": 19
           },
           {
             "s": "kitehawk",
-            "lvl": 21,
+            "lvl": 20,
             "boss": true
           }
         ],

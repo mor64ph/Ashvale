@@ -765,7 +765,17 @@ function wildLevelOf(map, mapId) {
   }
   const weight = table.reduce((a, e) => a + e.w, 0);
   if (weight <= 0) throw new Error(`'${mapId}' encounter weights sum to ${weight} — fixup is stale`);
-  return Math.round(table.reduce((a, e) => a + e.max * e.w, 0) / weight);
+  // The MIDPOINT of each band, not its top.
+  //
+  // Anchoring on `max` assumed a party arrives at the ceiling of the grass it
+  // walked through, and it does not — it arrives around the middle, because it
+  // fights what it meets rather than grinding to cap. Measured on the Quarry
+  // Pass: the ace came out at L18 and the party turned up at L14-16, so every
+  // trainer on the route was two to four levels above it. A run that lost there
+  // ground, retried and lost again, and two playthroughs in five spent their
+  // whole 45,000-action budget in that loop without reaching the second Elder.
+  return Math.round(
+    table.reduce((a, e) => a + ((e.min + e.max) / 2) * e.w, 0) / weight);
 }
 
 function statTotal(species) {
@@ -797,60 +807,60 @@ function identityTypes(wyldkin, team) {
  * renamed or re-teamed upstream, the port fails instead of quietly writing an
  * authored roster over a newer one. The last entry of `now` is the ace. */
 const ROAD_TRAINERS = {
-  // ashen_reach — grass L12-17, weighted L15, so the ace band is L16-17.
+  // ashen_reach — midpoint-weighted grass; ace band L15-L16.
   t_bram: {
     map: 'ashen_reach',
     was: [['cinderkin', 14], ['cinderhound', 15]],
-    now: [['cinderkin', 16], ['cinderhound', 17]],
+    now: [['cinderkin', 15], ['cinderhound', 16]],
   },
   t_sela: {
     map: 'ashen_reach',
     was: [['dustcrow', 14], ['cindermouse', 15]],
-    now: [['dustcrow', 17]],
+    now: [['dustcrow', 16]],
   },
-  // quarry_pass — grass L13-17, weighted L16, ace band L17-18.
+  // quarry_pass — midpoint-weighted grass; ace band L15-L16.
   t_doss: {
     map: 'quarry_pass',
     was: [['slaglet', 15], ['gravelkin', 16]],
-    now: [['gravelkin', 17], ['basaltus', 18]],
+    now: [['gravelkin', 15], ['basaltus', 16]],
   },
   t_wick: {
     map: 'quarry_pass',
     was: [['fizzle', 15], ['boltvole', 16]],
-    now: [['boltvole', 17], ['arclet', 18]],
+    now: [['boltvole', 15], ['arclet', 16]],
   },
-  // hollow_path — grass L15-19, weighted L18, ace band L19-20.
+  // hollow_path — midpoint-weighted grass; ace band L17-L18.
   t_yew: {
     map: 'hollow_path',
     was: [['gloamkit', 17], ['sootmoth', 18]],
-    now: [['sootmoth', 18], ['umbrafang', 19]],
+    now: [['sootmoth', 16], ['umbrafang', 17]],
   },
   t_wardash: {
     map: 'hollow_path',
     was: [['echoling', 17], ['glimmermoth', 18]],
-    now: [['echoling', 19]],
+    now: [['echoling', 17]],
   },
-  // fenway — grass L15-21, weighted L18, ace band L19-20.
+  // fenway — midpoint-weighted grass; ace band L17-L18.
   t_ruck: {
     map: 'fenway',
     was: [['brinelet', 17], ['puddlepup', 18]],
-    now: [['brinelet', 18], ['puddlepup', 19], ['sculkfin', 20]],
+    now: [['brinelet', 16], ['puddlepup', 17], ['sculkfin', 18]],
   },
   t_isla: {
     map: 'fenway',
     was: [['thornbud', 17], ['bogbloom', 18]],
-    now: [['bramblehorn', 19], ['marshmaw', 20]],
+    now: [['bramblehorn', 17], ['marshmaw', 18]],
   },
-  // salt_road — grass L17-22, weighted L20, ace band L21-22.
+  // salt_road — midpoint-weighted grass; ace band L20-L21.
   t_coll: {
     map: 'salt_road',
     was: [['brinelet', 19], ['sculkfin', 21]],
-    now: [['puddlepup', 20], ['sculkfin', 21]],
+    now: [['puddlepup', 19], ['sculkfin', 20]],
   },
   t_perr: {
     map: 'salt_road',
     was: [['driftling', 20], ['puddlepup', 21]],
-    now: [['puddlepup', 19], ['glimmermoth', 20], ['kitehawk', 21]],
+    now: [['puddlepup', 18], ['glimmermoth', 19], ['kitehawk', 20]],
   },
 };
 
